@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1515" height="663" viewBox="0 0 1515 663"><title>Контекстная диаграмма</title><rect width="100%" height="100%" fill="white"/>
+<rect x="555.0" y="35.0" width="405" height="593" rx="30" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="573.00" y="60.86" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">0</text>
+<text x="757.50" y="325.52" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="26" fill="#1e1e1e">Деятельность</text>
+<text x="757.50" y="355.42" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="26" fill="#1e1e1e">экскурсионного бюро</text>
+<rect x="35.0" y="35.0" width="205" height="430" rx="0" fill="none" stroke="#1e1e1e" stroke-width="3" stroke-linejoin="round"/>
+<text x="53.00" y="60.86" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">1</text>
+<text x="137.50" y="257.59" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="22" fill="#1e1e1e">Клиент</text>
+<rect x="1275.0" y="35.0" width="205" height="165" rx="0" fill="none" stroke="#1e1e1e" stroke-width="3" stroke-linejoin="round"/>
+<text x="1293.00" y="60.86" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">2</text>
+<text x="1377.50" y="125.09" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="22" fill="#1e1e1e">Гид</text>
+<rect x="1275.0" y="211.0" width="205" height="260" rx="0" fill="none" stroke="#1e1e1e" stroke-width="3" stroke-linejoin="round"/>
+<text x="1293.00" y="235.86" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">3</text>
+<text x="1377.50" y="348.59" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="22" fill="#1e1e1e">Администратор</text>
+<rect x="1275.0" y="490.0" width="205" height="138" rx="0" fill="none" stroke="#1e1e1e" stroke-width="3" stroke-linejoin="round"/>
+<text x="1293.00" y="515.87" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">4</text>
+<text x="1377.50" y="566.59" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="22" fill="#1e1e1e">Водитель</text>
+<rect x="35.0" y="500.0" width="205" height="128" rx="0" fill="none" stroke="#1e1e1e" stroke-width="3" stroke-linejoin="round"/>
+<text x="53.00" y="525.87" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">5</text>
+<text x="137.50" y="571.59" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="22" fill="#1e1e1e">Банк-эквайер</text>
+<polyline points="549.00,85.00 246.00,85.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="263.50,77.60 246.00,85.00 263.50,92.40" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="397.50" y="71.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Список доступных экскурсий</text>
+<polyline points="246.00,135.00 549.00,135.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="531.50,142.40 549.00,135.00 531.50,127.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="397.50" y="121.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Выбранная экскурсия</text>
+<polyline points="246.00,190.00 549.00,190.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="531.50,197.40 549.00,190.00 531.50,182.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="397.50" y="176.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Паспортные данные</text>
+<polyline points="549.00,245.00 246.00,245.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="263.50,237.60 246.00,245.00 263.50,252.40" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="397.50" y="231.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Договор и счёт на оплату</text>
+<polyline points="246.00,310.00 549.00,310.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="531.50,317.40 549.00,310.00 531.50,302.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="397.50" y="273.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Способ оплаты</text>
+<text x="397.50" y="296.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">(наличные или карта)</text>
+<polyline points="549.00,375.00 246.00,375.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="263.50,367.60 246.00,375.00 263.50,382.40" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="397.50" y="355.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Квитанция и билет</text>
+<polyline points="246.00,445.00 549.00,445.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="531.50,452.40 549.00,445.00 531.50,437.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="397.50" y="427.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Отзыв участника</text>
+<polyline points="549.00,545.00 246.00,545.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="263.50,537.60 246.00,545.00 263.50,552.40" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="397.50" y="531.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Запрос на оплату картой</text>
+<polyline points="246.00,605.00 549.00,605.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="531.50,612.40 549.00,605.00 531.50,597.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="397.50" y="591.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Результат операции</text>
+<polyline points="966.00,90.00 1269.00,90.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1251.50,97.40 1269.00,90.00 1251.50,82.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="1117.50" y="53.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Маршрут, время проведения</text>
+<text x="1117.50" y="76.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">и список участников</text>
+<polyline points="1269.00,175.00 966.00,175.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="983.50,167.60 966.00,175.00 983.50,182.40" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="1117.50" y="138.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Отчёт об экскурсии</text>
+<text x="1117.50" y="161.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">и список присутствовавших</text>
+<polyline points="1269.00,314.00 966.00,314.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="983.50,306.60 966.00,314.00 983.50,321.40" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="1117.50" y="299.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Расписание экскурсий</text>
+<polyline points="966.00,450.00 1269.00,450.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1251.50,457.40 1269.00,450.00 1251.50,442.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="1117.50" y="412.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Отчёты об экскурсиях</text>
+<text x="1117.50" y="435.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">и оплате</text>
+<polyline points="966.00,565.00 1269.00,565.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1251.50,572.40 1269.00,565.00 1251.50,557.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="1117.50" y="528.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Маршрут, время подачи</text>
+<text x="1117.50" y="551.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">и номер автобуса</text>
+<polyline points="1269.00,258.00 966.00,258.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="983.50,250.60 966.00,258.00 983.50,265.40" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="1117.50" y="220.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Данные о новых точках</text>
+<text x="1117.50" y="243.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">и маршрутах</text>
+<polyline points="1269.00,382.00 966.00,382.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="983.50,374.60 966.00,382.00 983.50,389.40" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="1117.50" y="344.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Данные о добавлении</text>
+<text x="1117.50" y="367.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">и удалении ресурсов</text>
+</svg>

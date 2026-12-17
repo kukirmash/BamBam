@@ -1,0 +1,249 @@
+{
+  "main": {
+    "id": "afdeef5329e91134",
+    "type": "split",
+    "children": [
+      {
+        "id": "3436dcbff0ec2252",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "f0fce129f947b989",
+            "type": "leaf",
+            "state": {
+              "type": "excalidraw",
+              "state": {
+                "file": "Схемы/AS-IS.excalidraw.md"
+              },
+              "icon": "excalidraw-icon",
+              "title": "AS-IS.excalidraw"
+            }
+          },
+          {
+            "id": "a501548f8d1c3f7f",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Предметная область.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Предметная область"
+            }
+          },
+          {
+            "id": "891677dc24572162",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Предметная область.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Предметная область"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "1730487bd4a5b6c1",
+    "type": "split",
+    "children": [
+      {
+        "id": "012dd80a78d0dfd9",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "346a499bb6e5eaf5",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Файловый менеджер"
+            }
+          },
+          {
+            "id": "57a5206b5a702857",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Поиск"
+            }
+          },
+          {
+            "id": "e2f01980ffc3df36",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Закладки"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "7479c6e2b6535f6f",
+    "type": "split",
+    "children": [
+      {
+        "id": "78b8aee4b7b4e1e2",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "9921c7d547fa9923",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "Схемы/AS-IS.excalidraw.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Обратные ссылки"
+            }
+          },
+          {
+            "id": "8aedead1121c800a",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "Схемы/AS-IS.excalidraw.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Исходящие ссылки"
+            }
+          },
+          {
+            "id": "8da6f435b01a69cb",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Теги"
+            }
+          },
+          {
+            "id": "7db8bfc9776a1340",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "Все свойства"
+            }
+          },
+          {
+            "id": "e8b782680897c5f2",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "Схемы/AS-IS.excalidraw.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Структура"
+            }
+          }
+        ],
+        "currentTab": 4
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Меню быстрого перехода": false,
+      "graph:Граф": false,
+      "canvas:Создать новый холст": false,
+      "daily-notes:Сегодняшняя заметка": false,
+      "templates:Вставить шаблон": false,
+      "command-palette:Открыть палитру команд": false,
+      "bases:Создать новую базу": false,
+      "obsidian-excalidraw-plugin:Создать новый чертеж": false
+    }
+  },
+  "active": "f0fce129f947b989",
+  "lastOpenFiles": [
+    "Предметная область.md",
+    "Схемы/AS-IS.excalidraw.md",
+    "AS-IS.md",
+    "Схемы/AS-IS/idef3-3.svg",
+    "Схемы/AS-IS/idef3-2.svg",
+    "Схемы/AS-IS/idef3-1.svg",
+    "Схемы/AS-IS/feo.svg",
+    "Схемы/AS-IS/dfd.svg",
+    "Схемы/AS-IS/context.svg",
+    "Схемы/AS-IS/r.svg",
+    "Схемы/AS-IS/tree.svg",
+    "Схемы/AS-IS/idef3-7.svg",
+    "Схемы/AS-IS/idef3-6.svg",
+    "Схемы/AS-IS — Описание работ IDEF3.md",
+    "Выполненные работы/1.pdf",
+    "Схемы/AS-IS",
+    "file:/home/kukirmash/labs/7sem/TRPO/Выполненные работы/1.pdf",
+    "Выполненные работы/8.pdf",
+    "Выполненные работы/7.pdf",
+    "Выполненные работы/6.pdf",
+    "Выполненные работы/5.pdf",
+    "Выполненные работы/3.pdf",
+    "Выполненные работы/2.pdf",
+    "Выполненные работы",
+    "Без названия/Без названия.md",
+    "BPMN.md",
+    "TO-BE.md",
+    "Требования.md"
+  ]
+}

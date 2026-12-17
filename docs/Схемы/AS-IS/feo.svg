@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2450" height="720" viewBox="0 0 2450 720"><title>FEO — От заявки до формирования группы</title><rect width="100%" height="100%" fill="white"/>
+<rect x="70.0" y="312.0" width="320" height="160" rx="30" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="93.00" y="340.55" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">2</text>
+<text x="230.00" y="381.09" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">Оформить договор</text>
+<text x="230.00" y="405.24" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">и выставить счёт</text>
+<text x="230.00" y="429.39" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">(менеджер)</text>
+<rect x="575.0" y="342.0" width="300" height="100" rx="0" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="633.00,342.00 633.00,442.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="604.00" y="398.55" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">D2</text>
+<text x="754.00" y="387.17" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">Клиенты</text>
+<text x="754.00" y="411.32" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">и договоры</text>
+<rect x="1065.0" y="312.0" width="320" height="160" rx="30" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="1088.00" y="340.55" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">3</text>
+<text x="1225.00" y="381.09" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">Принять оплату</text>
+<text x="1225.00" y="405.24" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">и выдать билет</text>
+<text x="1225.00" y="429.39" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">(менеджер)</text>
+<rect x="1575.0" y="342.0" width="300" height="100" rx="0" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1633.00,342.00 1633.00,442.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="1604.00" y="398.55" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">D3</text>
+<text x="1754.00" y="399.25" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">Оплаты и билеты</text>
+<rect x="2060.0" y="312.0" width="320" height="160" rx="30" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="2083.00" y="340.55" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">4</text>
+<text x="2220.00" y="381.09" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">Сформировать группу</text>
+<text x="2220.00" y="405.24" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">и назначить ресурсы</text>
+<text x="2220.00" y="429.39" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">(менеджер)</text>
+<rect x="80.0" y="46.0" width="300" height="100" rx="0" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="138.00,46.00 138.00,146.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="109.00" y="102.55" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">D1</text>
+<text x="259.00" y="91.17" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">Точки, маршруты</text>
+<text x="259.00" y="115.32" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">и экскурсии</text>
+<rect x="2070.0" y="46.0" width="300" height="100" rx="0" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="2128.00,46.00 2128.00,146.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="2099.00" y="102.55" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">D5</text>
+<text x="2249.00" y="91.17" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">Гиды, водители</text>
+<text x="2249.00" y="115.32" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">и автобусы</text>
+<polyline points="395.00,392.00 570.00,392.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="552.50,399.40 570.00,392.00 552.50,384.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="482.50" y="347.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Клиент</text>
+<text x="482.50" y="370.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">и договор</text>
+<polyline points="880.00,392.00 1060.00,392.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1042.50,399.40 1060.00,392.00 1042.50,384.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="970.00" y="347.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Договор</text>
+<text x="970.00" y="370.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">и сумма</text>
+<polyline points="1390.00,392.00 1570.00,392.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1552.50,399.40 1570.00,392.00 1552.50,384.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="1480.00" y="347.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Оплата</text>
+<text x="1480.00" y="370.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">и билет</text>
+<polyline points="1880.00,392.00 2055.00,392.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="2037.50,399.40 2055.00,392.00 2037.50,384.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="1967.50" y="347.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Именные</text>
+<text x="1967.50" y="370.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">билеты</text>
+<polyline points="230.00,151.00 230.00,307.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="222.60,289.50 230.00,307.00 237.40,289.50" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="340.00" y="220.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Дата, цена</text>
+<text x="340.00" y="243.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">и лимит мест</text>
+<polyline points="385.00,96.00 1960.00,96.00 1960.00,245.00 2140.00,245.00 2140.00,307.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="2132.60,289.50 2140.00,307.00 2147.40,289.50" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="1180.00" y="74.90" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Маршрут и время проведения</text>
+<polyline points="2300.00,151.00 2300.00,307.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="2292.60,289.50 2300.00,307.00 2307.40,289.50" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="2200.00" y="183.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Доступные</text>
+<text x="2200.00" y="206.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">ресурсы</text>
+<polyline points="880.00,270.00 330.00,270.00 330.00,307.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="323.08,290.64 330.00,307.00 336.92,290.64" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="659.00" y="246.90" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Выбор клиента и паспортные данные</text>
+<polyline points="1225.00,155.00 1225.00,307.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1217.60,289.50 1225.00,307.00 1232.40,289.50" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="1340.00" y="228.90" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Способ оплаты</text>
+<polyline points="230.00,477.00 230.00,666.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="222.60,648.50 230.00,666.00 237.40,648.50" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="230.00" y="701.90" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Договор и счёт</text>
+<polyline points="1225.00,477.00 1225.00,666.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1217.60,648.50 1225.00,666.00 1232.40,648.50" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="1225.00" y="701.90" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Квитанция и билет</text>
+<polyline points="2220.00,477.00 2220.00,666.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="2212.60,648.50 2220.00,666.00 2227.40,648.50" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="2220.00" y="701.90" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Список группы</text>
+<polyline points="325.00,477.00 325.00,630.00 1120.00,630.00 1120.00,477.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1127.40,494.50 1120.00,477.00 1112.60,494.50" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="730.00" y="611.90" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Лимит мест</text>
+<polyline points="1730.00,447.00 1730.00,644.00 1330.00,644.00 1330.00,477.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1337.40,494.50 1330.00,477.00 1322.60,494.50" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="1550.00" y="620.90" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Выданные билеты</text>
+</svg>

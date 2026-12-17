@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1970" height="610" viewBox="0 0 1970 610"><title>IDEF3 1 — Учёт маршрутов, экскурсий и ресурсов</title><rect width="100%" height="100%" fill="white"/>
+<rect x="47.0" y="216.0" width="316" height="128" rx="0" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="47.00,310.00 363.00,310.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="120.00,310.00 120.00,344.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<text x="205.00" y="258.17" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">Определить вид</text>
+<text x="205.00" y="282.32" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">изменения</text>
+<text x="83.00" y="332.86" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">1.1</text>
+<text x="241.00" y="332.86" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">администратор</text>
+<rect x="445.0" y="255.0" width="50" height="50" rx="0" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="452.00,255.00 452.00,305.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<text x="473.00" y="289.66" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="28" fill="#1e1e1e">X</text>
+<text x="513.00" y="327.52" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="16" fill="#1e1e1e">J1</text>
+<rect x="722.0" y="51.0" width="316" height="128" rx="0" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="722.00,145.00 1038.00,145.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="795.00,145.00 795.00,179.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<text x="880.00" y="93.17" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">Создать точки и задать</text>
+<text x="880.00" y="117.32" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">их порядок в маршруте</text>
+<text x="758.00" y="167.86" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">1.2</text>
+<text x="916.00" y="167.86" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">администратор</text>
+<rect x="722.0" y="216.0" width="316" height="128" rx="0" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="722.00,310.00 1038.00,310.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="795.00,310.00 795.00,344.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<text x="880.00" y="258.17" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">Указать дату, цену</text>
+<text x="880.00" y="282.32" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">и лимит мест</text>
+<text x="758.00" y="332.86" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">1.3</text>
+<text x="916.00" y="332.86" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">администратор</text>
+<rect x="722.0" y="401.0" width="316" height="128" rx="0" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="722.00,495.00 1038.00,495.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="795.00,495.00 795.00,529.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<text x="880.00" y="443.17" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">Добавить или удалить</text>
+<text x="880.00" y="467.32" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">сотрудника либо автобус</text>
+<text x="758.00" y="517.86" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">1.4</text>
+<text x="916.00" y="517.86" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">администратор</text>
+<rect x="1165.0" y="255.0" width="50" height="50" rx="0" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1208.00,255.00 1208.00,305.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<text x="1187.00" y="289.66" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="28" fill="#1e1e1e">X</text>
+<text x="1233.00" y="327.52" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="16" fill="#1e1e1e">J2</text>
+<rect x="1292.0" y="216.0" width="316" height="128" rx="0" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1292.00,310.00 1608.00,310.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="1365.00,310.00 1365.00,344.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<text x="1450.00" y="258.17" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">Проверить связанные</text>
+<text x="1450.00" y="282.32" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">записи и назначения</text>
+<text x="1328.00" y="332.86" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">1.5</text>
+<text x="1486.00" y="332.86" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">администратор</text>
+<rect x="1705.0" y="255.0" width="50" height="50" rx="0" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1712.00,255.00 1712.00,305.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<text x="1733.00" y="289.66" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="28" fill="#1e1e1e">X</text>
+<text x="1773.00" y="327.52" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="16" fill="#1e1e1e">J3</text>
+<rect x="1572.0" y="426.0" width="316" height="128" rx="0" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1572.00,520.00 1888.00,520.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="1645.00,520.00 1645.00,554.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<text x="1730.00" y="468.17" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">Сохранить изменения</text>
+<text x="1730.00" y="492.32" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">в журнале</text>
+<text x="1608.00" y="542.86" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">1.6</text>
+<text x="1766.00" y="542.86" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">администратор</text>
+<polyline points="369.00,280.00 439.00,280.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="421.50,287.40 439.00,280.00 421.50,272.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="470.00,249.00 470.00,115.00 716.00,115.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="698.50,122.40 716.00,115.00 698.50,107.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="590.00" y="92.55" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Маршрут</text>
+<polyline points="501.00,280.00 716.00,280.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="698.50,287.40 716.00,280.00 698.50,272.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="610.00" y="260.55" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Экскурсия</text>
+<polyline points="470.00,311.00 470.00,465.00 716.00,465.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="698.50,472.40 716.00,465.00 698.50,457.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="595.00" y="446.55" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Ресурсы</text>
+<polyline points="1044.00,115.00 1190.00,115.00 1190.00,249.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1182.60,231.50 1190.00,249.00 1197.40,231.50" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1044.00,280.00 1159.00,280.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1141.50,287.40 1159.00,280.00 1141.50,272.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1044.00,465.00 1190.00,465.00 1190.00,311.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1197.40,328.50 1190.00,311.00 1182.60,328.50" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1221.00,280.00 1286.00,280.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1268.50,287.40 1286.00,280.00 1268.50,272.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1614.00,280.00 1699.00,280.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1681.50,287.40 1699.00,280.00 1681.50,272.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1730.00,311.00 1730.00,420.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1722.60,402.50 1730.00,420.00 1737.40,402.50" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="1818.00" y="384.55" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Согласовано</text>
+<polyline points="1730.00,249.00 1730.00,26.00 205.00,26.00 205.00,210.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="197.60,192.50 205.00,210.00 212.40,192.50" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="1420.00" y="57.55" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Конфликт — пересмотреть изменение</text>
+</svg>

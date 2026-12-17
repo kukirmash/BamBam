@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1810" height="480" viewBox="0 0 1810 480"><title>R-схема — Проверка отзыва</title><rect width="100%" height="100%" fill="white"/>
+<circle cx="65.0" cy="175.0" r="20.0" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="445.0" cy="175.0" r="20.0" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="1295.0" cy="175.0" r="20.0" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="1745.0" cy="175.0" r="20.0" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="90.00,175.00 420.00,175.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="402.50,182.40 420.00,175.00 402.50,167.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="255.00" y="229.94" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="22" fill="#1e1e1e">Найти экскурсию и сверить</text>
+<text x="255.00" y="255.24" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="22" fill="#1e1e1e">автора со списком гида</text>
+<polyline points="470.00,175.00 1270.00,175.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1252.50,182.40 1270.00,175.00 1252.50,167.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="870.00" y="121.93" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="23" fill="#1e1e1e">Экскурсия завершена и автор присутствовал</text>
+<text x="870.00" y="223.59" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="22" fill="#1e1e1e">Зарегистрировать отзыв</text>
+<polyline points="445.00,200.00 445.00,375.00 1295.00,375.00 1295.00,200.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1302.40,217.50 1295.00,200.00 1287.60,217.50" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="870.00" y="342.93" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="23" fill="#1e1e1e">Экскурсия не завершена или автор отсутствовал</text>
+<text x="870.00" y="427.59" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="22" fill="#1e1e1e">Отклонить отзыв</text>
+<polyline points="1320.00,175.00 1720.00,175.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1702.50,182.40 1720.00,175.00 1702.50,167.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="1520.00" y="242.59" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="22" fill="#1e1e1e">Завершить проверку</text>
+</svg>

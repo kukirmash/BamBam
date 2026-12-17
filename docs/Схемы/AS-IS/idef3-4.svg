@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2240" height="735" viewBox="0 0 2240 735"><title>IDEF3 4 — Формирование группы и назначение ресурсов</title><rect width="100%" height="100%" fill="white"/>
+<rect x="47.0" y="121.0" width="316" height="128" rx="0" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="47.00,215.00 363.00,215.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="120.00,215.00 120.00,249.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<text x="205.00" y="163.17" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">Составить список группы</text>
+<text x="205.00" y="187.32" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">по именным билетам</text>
+<text x="83.00" y="237.86" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">4.1</text>
+<text x="241.00" y="237.86" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">менеджер</text>
+<rect x="442.0" y="121.0" width="316" height="128" rx="0" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="442.00,215.00 758.00,215.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="515.00,215.00 515.00,249.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<text x="600.00" y="163.17" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">Проверить занятость гида</text>
+<text x="600.00" y="187.32" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">и определить вид экскурсии</text>
+<text x="478.00" y="237.86" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">4.2</text>
+<text x="636.00" y="237.86" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">менеджер</text>
+<rect x="845.0" y="160.0" width="50" height="50" rx="0" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="852.00,160.00 852.00,210.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<text x="873.00" y="194.66" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="28" fill="#1e1e1e">X</text>
+<text x="913.00" y="232.52" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="16" fill="#1e1e1e">J13</text>
+<rect x="1062.0" y="326.0" width="316" height="128" rx="0" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1062.00,420.00 1378.00,420.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="1135.00,420.00 1135.00,454.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<text x="1220.00" y="368.17" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">Подобрать водителя</text>
+<text x="1220.00" y="392.32" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">и вместительный автобус</text>
+<text x="1098.00" y="442.86" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">4.3</text>
+<text x="1256.00" y="442.86" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">менеджер</text>
+<rect x="1455.0" y="365.0" width="50" height="50" rx="0" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1462.00,365.00 1462.00,415.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<text x="1483.00" y="399.66" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="28" fill="#1e1e1e">X</text>
+<text x="1523.00" y="437.52" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="16" fill="#1e1e1e">J14</text>
+<rect x="1625.0" y="160.0" width="50" height="50" rx="0" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1668.00,160.00 1668.00,210.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<text x="1647.00" y="194.66" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="28" fill="#1e1e1e">X</text>
+<text x="1693.00" y="232.52" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="16" fill="#1e1e1e">J15</text>
+<rect x="1852.0" y="121.0" width="316" height="128" rx="0" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1852.00,215.00 2168.00,215.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="1925.00,215.00 1925.00,249.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<text x="2010.00" y="163.17" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">Закрепить ресурсы</text>
+<text x="2010.00" y="187.32" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">за экскурсией</text>
+<text x="1888.00" y="237.86" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">4.4</text>
+<text x="2046.00" y="237.86" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">менеджер</text>
+<rect x="1852.0" y="476.0" width="316" height="128" rx="0" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1852.00,570.00 2168.00,570.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="1925.00,570.00 1925.00,604.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<text x="2010.00" y="506.10" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">Передать гиду список</text>
+<text x="2010.00" y="530.25" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">и маршрут, водителю —</text>
+<text x="2010.00" y="554.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">данные поездки</text>
+<text x="1888.00" y="592.86" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">4.5</text>
+<text x="2046.00" y="592.86" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">менеджер</text>
+<rect x="845.0" y="590.0" width="50" height="50" rx="0" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="888.00,590.00 888.00,640.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<text x="867.00" y="624.66" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="28" fill="#1e1e1e">X</text>
+<text x="913.00" y="662.52" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="16" fill="#1e1e1e">J16</text>
+<rect x="332.0" y="551.0" width="316" height="128" rx="0" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="332.00,645.00 648.00,645.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="405.00,645.00 405.00,679.00" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linejoin="round"/>
+<text x="490.00" y="593.17" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">Сообщить администратору</text>
+<text x="490.00" y="617.32" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">о нехватке ресурсов</text>
+<text x="368.00" y="667.86" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">4.6</text>
+<text x="526.00" y="667.86" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="17" fill="#1e1e1e">менеджер</text>
+<polyline points="369.00,185.00 436.00,185.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="418.50,192.40 436.00,185.00 418.50,177.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="764.00,185.00 839.00,185.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="821.50,192.40 839.00,185.00 821.50,177.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="901.00,185.00 1619.00,185.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1601.50,192.40 1619.00,185.00 1601.50,177.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="1260.00" y="164.55" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Гид свободен, экскурсия пешеходная</text>
+<polyline points="870.00,216.00 870.00,390.00 1056.00,390.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1038.50,397.40 1056.00,390.00 1038.50,382.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="990.00" y="285.63" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Гид свободен,</text>
+<text x="990.00" y="307.48" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">нужен автобус</text>
+<polyline points="1384.00,390.00 1449.00,390.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1431.50,397.40 1449.00,390.00 1431.50,382.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1511.00,390.00 1650.00,390.00 1650.00,216.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1657.40,233.50 1650.00,216.00 1642.60,233.50" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="1570.00" y="347.63" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Оба</text>
+<text x="1570.00" y="369.48" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">свободны</text>
+<polyline points="1681.00,185.00 1846.00,185.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1828.50,192.40 1846.00,185.00 1828.50,177.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="2010.00,255.00 2010.00,470.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="2002.60,452.50 2010.00,470.00 2017.40,452.50" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="870.00,154.00 870.00,38.00 28.00,38.00 28.00,705.00 870.00,705.00 870.00,646.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="877.40,663.50 870.00,646.00 862.60,663.50" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="375.00" y="698.56" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Свободного гида нет</text>
+<polyline points="1480.00,421.00 1480.00,615.00 901.00,615.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="918.50,607.60 901.00,615.00 918.50,622.40" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="1210.00" y="596.56" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Нет водителя или подходящего автобуса</text>
+<polyline points="839.00,615.00 654.00,615.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="671.50,607.60 654.00,615.00 671.50,622.40" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+</svg>

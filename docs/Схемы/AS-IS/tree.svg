@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3500" height="915" viewBox="0 0 3500 915"><title>Дерево узлов AS-IS</title><rect width="100%" height="100%" fill="white"/>
+<rect x="1510" y="35" width="480" height="100" rx="25.0" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="1750.00" y="92.93" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="23" fill="#1e1e1e">0   Деятельность экскурсионного бюро</text>
+<polyline points="1750.00,135.00 1750.00,210.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="265.00,210.00 3235.00,210.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="265.00,210.00 265.00,273.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<rect x="39" y="273" width="452" height="140" rx="30" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="265.00" y="317.71" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="23" fill="#1e1e1e">1   Учёт маршрутов, экскурсий</text>
+<text x="265.00" y="344.16" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="23" fill="#1e1e1e">и ресурсов</text>
+<text x="265.00" y="387.90" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">(администратор)</text>
+<text x="63.00" y="479.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">1.1</text>
+<text x="108.00" y="479.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Определить вид изменения</text>
+<text x="63.00" y="544.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">1.2</text>
+<text x="108.00" y="544.63" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Создать точки и задать их порядок в</text>
+<text x="108.00" y="566.48" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">маршруте</text>
+<text x="63.00" y="631.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">1.3</text>
+<text x="108.00" y="631.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Указать дату, цену и лимит мест</text>
+<text x="63.00" y="696.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">1.4</text>
+<text x="108.00" y="696.63" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Добавить или удалить сотрудника либо</text>
+<text x="108.00" y="718.48" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">автобус</text>
+<text x="63.00" y="783.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">1.5</text>
+<text x="108.00" y="783.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Проверить связанные записи и назначения</text>
+<text x="63.00" y="859.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">1.6</text>
+<text x="108.00" y="859.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Сохранить изменения в журнале</text>
+<polyline points="760.00,210.00 760.00,273.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<rect x="534" y="273" width="452" height="140" rx="30" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="760.00" y="330.93" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="23" fill="#1e1e1e">2   Заявка, договор и счёт</text>
+<text x="760.00" y="387.90" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">(менеджер)</text>
+<text x="558.00" y="468.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">2.1</text>
+<text x="603.00" y="468.63" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Принять заявку и показать доступные</text>
+<text x="603.00" y="490.48" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">экскурсии</text>
+<text x="558.00" y="544.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">2.2</text>
+<text x="603.00" y="544.63" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Сверить паспорт, возраст и выбранную</text>
+<text x="603.00" y="566.48" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">экскурсию</text>
+<text x="558.00" y="620.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">2.3</text>
+<text x="603.00" y="620.63" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Подготовить договор и показать его</text>
+<text x="603.00" y="642.48" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">клиенту</text>
+<text x="558.00" y="707.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">2.4</text>
+<text x="603.00" y="707.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Подписать договор и выставить счёт</text>
+<text x="558.00" y="783.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">2.5</text>
+<text x="603.00" y="783.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Уточнить замечания к проекту договора</text>
+<text x="558.00" y="848.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">2.6</text>
+<text x="603.00" y="848.63" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Завершить обращение без заключения</text>
+<text x="603.00" y="870.48" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">договора</text>
+<polyline points="1255.00,210.00 1255.00,273.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<rect x="1029" y="273" width="452" height="140" rx="30" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="1255.00" y="317.71" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="23" fill="#1e1e1e">3   Приём оплаты</text>
+<text x="1255.00" y="344.16" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="23" fill="#1e1e1e">и выдача билета</text>
+<text x="1255.00" y="387.90" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">(менеджер)</text>
+<text x="1053.00" y="479.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">3.1</text>
+<text x="1098.00" y="479.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Сверить счёт и проверить наличие места</text>
+<text x="1053.00" y="555.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">3.2</text>
+<text x="1098.00" y="555.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Уточнить способ оплаты</text>
+<text x="1053.00" y="620.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">3.3</text>
+<text x="1098.00" y="620.63" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Пересчитать наличные и сверить сумму со</text>
+<text x="1098.00" y="642.48" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">счётом</text>
+<text x="1053.00" y="696.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">3.4</text>
+<text x="1098.00" y="696.63" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Запросить оплату картой и проверить ответ</text>
+<text x="1098.00" y="718.48" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">банка</text>
+<text x="1053.00" y="783.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">3.5</text>
+<text x="1098.00" y="783.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Учесть оплату и выдать квитанцию и билет</text>
+<text x="1053.00" y="848.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">3.6</text>
+<text x="1098.00" y="848.63" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Сообщить причину отказа и не выдавать</text>
+<text x="1098.00" y="870.48" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">билет</text>
+<polyline points="1750.00,210.00 1750.00,273.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<rect x="1524" y="273" width="452" height="140" rx="30" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="1750.00" y="317.71" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="23" fill="#1e1e1e">4   Формирование группы</text>
+<text x="1750.00" y="344.16" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="23" fill="#1e1e1e">и назначение ресурсов</text>
+<text x="1750.00" y="387.90" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">(менеджер)</text>
+<text x="1548.00" y="468.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">4.1</text>
+<text x="1593.00" y="468.63" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Составить список группы по именным</text>
+<text x="1593.00" y="490.48" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">билетам</text>
+<text x="1548.00" y="544.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">4.2</text>
+<text x="1593.00" y="544.63" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Проверить занятость гида и определить</text>
+<text x="1593.00" y="566.48" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">вид экскурсии</text>
+<text x="1548.00" y="620.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">4.3</text>
+<text x="1593.00" y="620.63" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Подобрать водителя и вместительный</text>
+<text x="1593.00" y="642.48" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">автобус</text>
+<text x="1548.00" y="707.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">4.4</text>
+<text x="1593.00" y="707.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Закрепить ресурсы за экскурсией</text>
+<text x="1548.00" y="772.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">4.5</text>
+<text x="1593.00" y="772.63" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Передать гиду список и маршрут, водителю</text>
+<text x="1593.00" y="794.48" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">— данные поездки</text>
+<text x="1548.00" y="848.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">4.6</text>
+<text x="1593.00" y="848.63" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Сообщить администратору о нехватке</text>
+<text x="1593.00" y="870.48" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">ресурсов</text>
+<polyline points="2245.00,210.00 2245.00,273.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<rect x="2019" y="273" width="452" height="140" rx="30" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="2245.00" y="317.71" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="23" fill="#1e1e1e">5   Учёт результатов</text>
+<text x="2245.00" y="344.16" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="23" fill="#1e1e1e">и проверка отзывов</text>
+<text x="2245.00" y="387.90" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">(менеджер)</text>
+<text x="2043.00" y="468.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">5.1</text>
+<text x="2088.00" y="468.63" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Принять отчёт гида и сверить список</text>
+<text x="2088.00" y="490.48" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">группы</text>
+<text x="2043.00" y="544.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">5.2</text>
+<text x="2088.00" y="544.63" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Зарегистрировать итог экскурсии и</text>
+<text x="2088.00" y="566.48" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">посещаемость</text>
+<text x="2043.00" y="620.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">5.3</text>
+<text x="2088.00" y="620.63" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Сверить автора отзыва со списком и</text>
+<text x="2088.00" y="642.48" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">проверить статус экскурсии</text>
+<text x="2043.00" y="707.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">5.4</text>
+<text x="2088.00" y="707.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Зарегистрировать отзыв участника</text>
+<text x="2043.00" y="783.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">5.5</text>
+<text x="2088.00" y="783.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Отклонить отзыв</text>
+<text x="2043.00" y="859.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">5.6</text>
+<text x="2088.00" y="859.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Завершить учёт без отзыва</text>
+<polyline points="2740.00,210.00 2740.00,273.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<rect x="2514" y="273" width="452" height="140" rx="30" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="2740.00" y="317.71" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="23" fill="#1e1e1e">6   Отчётность об экскурсиях</text>
+<text x="2740.00" y="344.16" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="23" fill="#1e1e1e">и оплате</text>
+<text x="2740.00" y="387.90" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">(менеджер)</text>
+<text x="2538.00" y="479.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">6.1</text>
+<text x="2583.00" y="479.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Определить период и выбрать экскурсии</text>
+<text x="2538.00" y="544.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">6.2</text>
+<text x="2583.00" y="544.63" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Сверить договоры, билеты, оплаты и</text>
+<text x="2583.00" y="566.48" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">посещаемость</text>
+<text x="2538.00" y="620.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">6.3</text>
+<text x="2583.00" y="620.63" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Уточнить расхождения по первичным</text>
+<text x="2583.00" y="642.48" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">документам</text>
+<text x="2538.00" y="696.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">6.4</text>
+<text x="2583.00" y="696.63" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Подсчитать выручку, число экскурсий и</text>
+<text x="2583.00" y="718.48" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">явку</text>
+<text x="2538.00" y="772.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">6.5</text>
+<text x="2583.00" y="772.63" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Составить и передать отчёты</text>
+<text x="2583.00" y="794.48" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">администратору</text>
+<polyline points="3235.00,210.00 3235.00,273.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<rect x="3009" y="273" width="452" height="140" rx="30" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+<text x="3235.00" y="330.93" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="23" fill="#1e1e1e">7   Проведение экскурсии</text>
+<text x="3235.00" y="387.90" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">(гид)</text>
+<text x="3033.00" y="479.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">7.1</text>
+<text x="3078.00" y="479.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Сверить прибывших со списком группы</text>
+<text x="3033.00" y="544.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">7.2</text>
+<text x="3078.00" y="544.63" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Связаться с опоздавшими и отметить</text>
+<text x="3078.00" y="566.48" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">неявки</text>
+<text x="3033.00" y="631.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">7.3</text>
+<text x="3078.00" y="631.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Начать экскурсию и провести программу</text>
+<text x="3033.00" y="696.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">7.4</text>
+<text x="3078.00" y="696.63" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Урегулировать инцидент и уточнить итог</text>
+<text x="3078.00" y="718.48" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">поездки</text>
+<text x="3033.00" y="772.55" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">7.5</text>
+<text x="3078.00" y="772.63" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">Подготовить отчёт и передать менеджеру</text>
+<text x="3078.00" y="794.48" text-anchor="start" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">список присутствовавших</text>
+</svg>
