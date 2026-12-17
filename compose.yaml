@@ -7,7 +7,7 @@ services:
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?}
       - POSTGRES_DB=${POSTGRES_DB:?}
     volumes:
-      - ${PROJECT_ROOT}/out/pgdata:/var/lib/postgresql/data
+      - ${PROJECT_ROOT:-.}/out/pgdata:/var/lib/postgresql/data
     ports:
       - "127.0.0.1:${POSTGRES_PORT:?}:5432"
     healthcheck:
@@ -15,3 +15,35 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  # Применяет и откатывает SQL-миграции, показывает и меняет версию схемы.
+  migrate:
+    image: migrate/migrate:${MIGRATE_VERSION:?}
+    # Обычный docker compose up пропускает сервис. Запускаем его явно через Makefile.
+    profiles: [tools]
+    # Перед подключением ждём успешной проверки готовности PostgreSQL.
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGUSER: ${POSTGRES_USER:?}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
+      PGDATABASE: ${POSTGRES_DB:?}
+    volumes:
+      - ${PROJECT_ROOT:-.}/migrations:/migrations:ro
+    # -path указывает каталог SQL-файлов внутри контейнера.
+    # -database задаёт адрес PostgreSQL в сети Compose. Для локальной разработки TLS отключён.
+    entrypoint: ["migrate", "-path", "/migrations", "-database", "postgres://postgres:5432?sslmode=disable"]
+    # По умолчанию применяем все новые миграции. Makefile может заменить up на down, version или force.
+    command: ["up"]
+
+  # Создаёт пару файлов .up.sql и .down.sql без запуска PostgreSQL.
+  migrate-create:
+    image: migrate/migrate:${MIGRATE_VERSION:?}
+    # Генератор запускается отдельно от основных сервисов проекта.
+    profiles: [tools]
+    volumes:
+      - ${PROJECT_ROOT:-.}/migrations:/migrations
+    # -ext задаёт расширение файлов, -dir — каталог внутри контейнера.
+    # -seq включает последовательную нумерацию. Имя миграции передаёт Makefile через name.
+    entrypoint: ["migrate", "create", "-ext", "sql", "-dir", "/migrations", "-seq"]

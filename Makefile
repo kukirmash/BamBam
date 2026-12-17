@@ -1,6 +1,15 @@
 export PROJECT_ROOT=$(shell pwd)
 
-.PHONY: pg-up pg-down pg-clean
+.PHONY: docker-start docker-stop pg-up pg-down pg-clean
+.PHONY: migrate-create migrate-up migrate-down migrate-down-all migrate-version migrate-force
+
+# Запустить системную службу Docker.
+docker-start:
+	sudo systemctl start docker.service
+
+# Остановить Docker для всей системы и исключить повторный запуск через сокет.
+docker-stop:
+	sudo systemctl stop docker.service docker.socket
 
 # Запустить PostgreSQL и дождаться готовности базы данных.
 pg-up:
@@ -28,3 +37,35 @@ pg-clean:
 			chown -R "$$(id -u):$$(id -g)" /var/lib/postgresql/data; \
 	fi; \
 	rm -rf -- ./out/pgdata
+
+# Создать пару SQL-файлов без запуска базы. Пример: make migrate-create name=init
+migrate-create: export MIGRATION_NAME := $(name)
+migrate-create:
+	@case "$$MIGRATION_NAME" in ''|*[!a-zA-Z0-9_]*) \
+		echo 'Укажите имя миграции, например make migrate-create name=create_users' >&2; exit 1;; \
+	esac; \
+	docker compose run --rm --user "$$(id -u):$$(id -g)" migrate-create "$$MIGRATION_NAME"
+
+# Применить все новые SQL-миграции.
+migrate-up:
+	docker compose run --rm migrate up
+
+# Откатить только последнюю миграцию.
+migrate-down:
+	docker compose run --rm migrate down 1
+
+# Откатить все миграции после встроенного запроса подтверждения (y/N).
+migrate-down-all:
+	docker compose run --rm migrate down
+
+# Показать текущую версию схемы базы данных.
+migrate-version:
+	docker compose run --rm migrate version
+
+# Задать версию без выполнения SQL и снять отметку dirty после ручного восстановления.
+migrate-force: export MIGRATION_VERSION := $(version)
+migrate-force:
+	@case "$$MIGRATION_VERSION" in -1) ;; ''|*[!0-9]*) \
+		echo 'Укажите номер версии, например make migrate-force version=1' >&2; exit 1;; \
+	esac; \
+	docker compose run --rm migrate force "$$MIGRATION_VERSION"
