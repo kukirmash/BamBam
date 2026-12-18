@@ -94,16 +94,19 @@ function bookingData(b) {
     status: b.state,
     score: b.score || 0,
     photo: reviewImage(b) ? 'yes' : 'no',
-    payment: b.issue
-      ? 'Сверка'
-      : b.failed
-        ? 'Отказ банка'
-        : b.refund
-          ? 'Возвращено'
-          : b.state === pending
-            ? 'В обработке'
-            : paid,
+    payment: paymentLabel(b),
   }
+}
+function operationTime(b) {
+  const op = operationsFor(b).at(-1)
+  return op?.at || op?.sent || b.created
+}
+function paymentLabel(b) {
+  const op = operationsFor(b).at(-1)
+  if (b.issue || op?.status === disputed) return 'Сверка'
+  if (b.failed || op?.status === rejected) return 'Отказ банка'
+  if (op?.status === waiting) return 'В обработке'
+  return b.refund ? 'Возвращено' : paid
 }
 function recordData(r) {
   return {
@@ -302,7 +305,7 @@ function filterBookings(list, mode, fn) {
     (b) => {
       const data = bookingData(b)
       if (mode === 'finance') {
-        const time = b.refund || b.payment || b.until - 900000
+        const time = operationTime(b)
         data.date = day(0, time)
         data.start = String(time)
       }

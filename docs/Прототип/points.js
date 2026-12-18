@@ -81,6 +81,7 @@ function removePoint(id) {
     return
   }
   confirmAction('Удалить точку?', esc(p.name), () => {
+    archiveVersion('Точка', p)
     db.points = db.points.filter((x) => x !== p)
     finish('Точка удалена')
   })
@@ -113,10 +114,20 @@ function editPoint(p) {
       if (!v.name || db.points.some((x) => x !== p && x.name.toLowerCase() === v.name.toLowerCase()))
         return 'Укажите уникальное название точки.'
       if (p) {
+        archiveVersion('Точка', p)
         for (const r of db.routes) r.points = r.points.map((name) => (name === p.name ? v.name : name))
         for (const t of db.tours) if (t.point === p.name && t.status === planned) t.point = v.name
         Object.assign(p, v)
-      } else db.points.push({ ...v, id: Math.max(-1, ...db.points.map((x) => x.id)) + 1 })
+      } else
+        db.points.push({
+          ...v,
+          id:
+            Math.max(
+              -1,
+              ...db.points.map((x) => x.id),
+              ...(db.versions || []).filter((v) => v.kind === 'Точка').map((v) => v.item.id),
+            ) + 1,
+        })
       finish('Точка сохранена')
     },
   )

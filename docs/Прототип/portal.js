@@ -83,7 +83,13 @@ function choosePhotos(r) {
   const selected = routeAlbum(r)
   const codes = [...new Set([...selected, ...Object.keys(images)])]
   return (
-    '<details><summary>Фотографии маршрута</summary><p>Первый снимок в списке выбранных станет обложкой.</p><div class="photoChoices">' +
+    '<details><summary>Фотографии маршрута</summary><p>Выберите снимки для галереи.</p>' +
+    select(
+      'Обложка',
+      'coverCode',
+      opt('auto', 'Первое выбранное фото') + codes.map((c) => opt(c, captions[c])).join(''),
+    ) +
+    '<div class="photoChoices">' +
     codes
       .map(
         (code) =>
@@ -166,7 +172,13 @@ const homes = [10, 4, 3, 2]
 function crumbs() {
   const home = homes[role]
   const path = [[home, 'Главная']]
-  if (currentTrip) {
+  if (contractView) {
+    const parent = role ? 1 : 4
+    path.push(
+      [parent, nav[role][parent][1]],
+      [null, contractView.id ? 'Договор № ' + contractView.id : 'Оформление'],
+    )
+  } else if (currentTrip) {
     const parent = role === 1 ? 0 : page === home ? 0 : page
     path.push([parent, nav[role][parent][1]], [null, title(tour(currentTrip))])
   } else if (page !== home) path.push([page, nav[role][page][1]])

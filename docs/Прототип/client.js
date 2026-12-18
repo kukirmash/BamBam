@@ -41,10 +41,20 @@ function account() {
   )
 }
 function profileError(v) {
+  const missing = Object.entries({
+    name: 'Фамилия и имя',
+    passport: 'Паспорт',
+    birthday: 'Дата рождения',
+    phone: 'Телефон',
+  })
+    .filter(([k]) => !v[k]?.trim())
+    .map(([, name]) => name)
+  if (missing.length) return 'Заполните поля профиля · ' + missing.join(', ')
   if (
     !v.name ||
     v.name.trim().split(/\s+/).length < 2 ||
     !v.phone ||
+    !/^[+0-9 ()-]+$/.test(v.phone) ||
     v.phone.replace(/\D/g, '').length < 10 ||
     !/^\d{4} ?\d{6}$/.test(v.passport) ||
     !v.birthday
@@ -58,7 +68,7 @@ function editProfile(b) {
   modal(
     'Личные данные',
     '<p>Используйте вымышленные данные. Они сохраняются в этом браузере и подставляются в новые договоры.</p>' +
-      input('Фамилия и имя', 'name', p.name) +
+      input('Фамилия, имя и отчество (при наличии)', 'name', p.name) +
       input('Дата рождения', 'birthday', p.birthday, 'date') +
       input(
         'Паспорт · серия и номер',
@@ -67,7 +77,7 @@ function editProfile(b) {
         'text',
         'required pattern="[0-9]{4} ?[0-9]{6}"',
       ) +
-      input('Телефон', 'phone', p.phone, 'tel', 'required pattern="[+0-9 ()\\-]{10,20}"') +
+      input('Телефон', 'phone', p.phone, 'tel', 'required minlength="10" maxlength="20"') +
       input('Электронная почта', 'email', p.email, 'email', 'placeholder="Необязательно"'),
     b ? 'Сохранить и обновить проект' : 'Сохранить',
     (v) => {
@@ -76,12 +86,11 @@ function editProfile(b) {
       if (error) return error
       db.profile = v
       expire()
-      for (const draft of db.bookings.filter((x) => x.mine && x.state === reserved)) Object.assign(draft, v)
-      if (b) {
-        save()
-        render()
-        documents(b)
-      } else finish('Данные сохранены')
+      for (const draft of db.bookings.filter((x) => x.mine && x.state === reserved)) {
+        if (Object.keys(v).some((k) => (draft[k] ?? '') !== v[k]))
+          Object.assign(draft, v, { version: draft.version + 1 })
+      }
+      finish(b ? 'Проект договора обновлён' : 'Данные сохранены')
     },
   )
 }
@@ -136,35 +145,26 @@ function catalogCards(items) {
   )
 }
 function reserve(t) {
+  if (contractView?.trip !== t.id || contractView.id) return
   const error = profileError(db.profile)
-  if (error) return modal('Личные данные', '<p>' + error + '</p>' + btn('profile', 'Изменить данные'))
-  modal(
-    'Оформление договора',
-    summary(t) +
-      '<div class="info"><small>Участник из личного кабинета</small><h3>' +
-      esc(db.profile.name) +
-      '</h3><p>' +
-      esc(db.profile.phone) +
-      '</p></div><b>К оплате · ' +
-      money(t.price) +
-      '</b><p>Резерв действует 15 минут. Перед подписанием вы сможете проверить проект договора.</p>',
-    'Зарезервировать место',
-    () => {
-      expire()
-      if (t.status !== planned || !free(t) || group(t).some((x) => x.mine && active(x)))
-        return 'Резерв недоступен. Проверьте договоры или выберите другую дату.'
-      const b = {
-        ...db.profile,
-        id: 1001 + db.bookings.length,
-        t: t.id,
-        mine: true,
-        state: reserved,
-        until: stamp() + 900000,
-      }
-      db.bookings.push(b)
-      save()
-      navigate(1)
-      documents(b)
-    },
-  )
+  if (error) return toast(error)
+  expire()
+  if (t.status !== planned) return toast('Продажи закрыты · ' + t.status)
+  const previous = group(t).find((x) => x.mine && active(x))
+  if (previous) return openContract(previous)
+  if (free(t) <= 0) return toast('Свободных мест нет. Выберите другую дату.')
+  const created = stamp()
+  const b = {
+    ...db.profile,
+    created,
+    version: 1,
+    id: 1001 + db.bookings.length,
+    t: t.id,
+    mine: true,
+    state: reserved,
+    until: created + 900000,
+  }
+  db.bookings.push(b)
+  save()
+  openContract(b)
 }

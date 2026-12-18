@@ -1,26 +1,46 @@
-let currentTrip = null,
+let roleSelected = false,
+  contractView = null,
+  currentTrip = null,
   rosterQuery = '',
   rosterStatus = ''
 function openTrip(t) {
+  if (!t || role === 3 || (role === 2 && (t.g !== who || t.status === off)))
+    return toast('Нет доступа к выезду')
   const state = { role, who, page, filters: filterState() }
   history.replaceState({ ...state, y: scrollY }, '')
   history.pushState({ ...state, trip: t.id }, '', '#excursion-' + t.id)
   restoreTrip(history.state)
 }
 function leaveTrip() {
+  contractView = null
   if (currentTrip) history.replaceState(null, '', location.href.split('#')[0])
   currentTrip = null
 }
 function restoreTrip(state) {
   dialog.close()
+  if (state?.role != null && (state.role !== role || (role >= 2 && state.who !== who)) && roleSelected) {
+    state = { role, who, page: homes[role] }
+    history.replaceState(state, '', '#page-' + role + '-' + state.page)
+  }
+  roleSelected = true
   if (state?.role != null) {
     role = state.role
     who = state.who
     page = state.page
-    if (role >= 2 && !resource(who)) role = page = 0
+    if (role >= 2 && (resource(who)?.kind !== role || resource(who).hidden)) role = page = 0
   }
   if (state?.filters) filterCache.set(filterKey(), state.filters)
+  contractView = null
+  if (state?.contract) {
+    const { id, trip } = state.contract
+    const b = booking(id)
+    if (id ? b && (role === 0 || (role === 1 && b.mine)) : role === 1 && tour(trip))
+      contractView = state.contract
+    else toast('Нет доступа к договору')
+  }
   currentTrip = tour(state?.trip)?.id ?? null
+  if (role === 3 || (role === 2 && (tour(currentTrip)?.g !== who || tour(currentTrip)?.status === off)))
+    currentTrip = null
   rosterQuery = rosterStatus = ''
   render()
   window.scrollTo(0, state?.y || 0)
@@ -81,7 +101,7 @@ function tripPage(t) {
   )
   const staff = block(
     '<div class="tripFacts"><h3>' +
-      (role === 1 ? 'Ваш гид' : 'Назначения') +
+      (role === 1 ? 'Ваш гид' : t.status === off ? 'Назначения сняты' : 'Назначения') +
       '</h3>' +
       (role === 1 ? [t.g] : team(t))
         .map((id) => {
@@ -89,7 +109,21 @@ function tripPage(t) {
           return row(x.kind === 4 ? 'Автобус' : roles[x.kind], x.kind === 4 ? esc(x.name) : person(x))
         })
         .join('') +
-      (role !== 1 && t.d != null ? '<small>Подача автобуса в ' + timeBefore(t, 15) + '</small>' : '') +
+      (role !== 1 && t.d != null ? '<small>Подача автобуса в ' + esc(pickup(t)) + '</small>' : '') +
+      (!role && t.assignments?.length
+        ? '<details><summary>Предыдущие назначения</summary>' +
+          t.assignments
+            .map(
+              (x) =>
+                '<p>До ' +
+                momentLabel(x.at) +
+                ' · ' +
+                x.ids.map((id) => esc(resource(id).name)).join(' · ') +
+                '</p>',
+            )
+            .join('') +
+          '</details>'
+        : '') +
       (!role && t.status !== off ? btn('switch:2:' + t.g, 'Перейти в кабинет гида') : '') +
       '</div>',
   )
@@ -115,7 +149,7 @@ function tripPage(t) {
     facts +
     (role === 1 ? staff : '') +
     '</div></div>' +
-    (role === 1 ? routeReviews(t) : roster(t))
+    (role === 1 ? routeReviews(t) : outcomePanel(t) + (t.status === off ? '' : roster(t)))
   )
 }
 function tripActions(t) {
@@ -124,20 +158,22 @@ function tripActions(t) {
     return (
       '<p>18+ · Полный возврат до начала экскурсии.</p>' +
       (b
-        ? primary('book:' + b.id, 'Мой договор')
+        ? primary('book:' + b.id, 'Мой договор № ' + b.id)
         : t.status !== planned
           ? badge('Продажи закрыты')
           : free(t)
             ? primary('reserve:' + t.id, 'Оформить договор')
-            : badge('Мест нет'))
+            : badge('Мест нет') + btn('page:0', 'Выбрать другую дату'))
     )
   }
   let content = t.report ? '<p>' + esc(t.report) + '</p>' : ''
   for (const entry of t.pastIncidents || [])
-    content += '<p>' + esc(entry.text) + ' · ' + esc(entry.decision) + '</p>'
+    content += '<p>' + momentLabel(entry.at) + ' · ' + esc(entry.text) + ' · ' + esc(entry.decision) + '</p>'
   if (t.incident)
     content +=
       '<p>Инцидент · ' +
+      momentLabel(t.incidentAt) +
+      ' · ' +
       esc(t.incident) +
       '</p>' +
       (t.decision
@@ -161,7 +197,8 @@ function tripActions(t) {
 }
 function roster(t) {
   const list = tickets(t)
-  if (!list.length) return empty('Нет действующих билетов')
+  const scan = role === 2 && t.status === planned ? btn('scan:' + t.id, 'Проверить QR или номер') : ''
+  if (!list.length) return scan + empty('Нет действующих билетов')
   return (
     '<div class="spread rosterTitle"><h2>Участники · ' +
     list.length +
@@ -170,6 +207,7 @@ function roster(t) {
     ' из ' +
     list.length +
     '</b>' +
+    scan +
     btn('toTrip', 'К выезду ↑', 'bare') +
     '</div>' +
     '<div class="rosterFilters">' +
@@ -179,7 +217,7 @@ function roster(t) {
       'attendance',
       opt('', 'Все участники') +
         opt('yes', 'Присутствовали', rosterStatus) +
-        opt('no', t.status === planned ? 'Без отметки' : 'Не явились', rosterStatus),
+        opt('no', t.status === planned ? 'Не проверен' : 'Не явились', rosterStatus),
     ) +
     '</div>' +
     '<section class="participants"><div class="member captions"><span>Билет</span><span>Участник</span><span>Телефон</span><span>Регистрация</span></div>' +
@@ -200,8 +238,8 @@ function roster(t) {
             : t.status !== planned
               ? badge('Не явился')
               : role === 2
-                ? btn('present:' + b.id, 'Отметить')
-                : 'Без отметки') +
+                ? '<small>Не проверен</small>' + btn('present:' + b.id, 'Отметить')
+                : 'Не проверен') +
           '</div></div>',
       )
       .join('') +
@@ -286,6 +324,11 @@ function reviewForm(b) {
       '</div>',
     'Опубликовать',
     (v) => {
+      if (!Number.isInteger(+v.score) || +v.score < 1 || +v.score > 5)
+        return 'Выберите целую оценку от 1 до 5.'
+      if (b.score) return 'Отзыв уже опубликован.'
+      if (!b.present) return 'Нет отметки о присутствии.'
+      if (tour(b.t).status !== done) return 'Оставить отзыв можно только после проведения экскурсии.'
       if (loading) return 'Дождитесь обработки фото.'
       if (
         !b.mine ||
@@ -357,4 +400,125 @@ function reviewForm(b) {
       if (token === version) loading = publish.disabled = false
     }
   }
+}
+
+function verifyTicket(t, value) {
+  const id = String(value).trim().replace(/^№\s*/, '')
+  if (!/^\d+$/.test(id)) return 'Введите номер билета.'
+  const b = booking(id)
+  if (!b?.issued) return 'Билет не найден.'
+  if (b.t !== t.id) return 'Билет другого выезда.'
+  if (b.state !== paid) return 'Билет аннулирован.'
+  if (b.present) return 'Этот участник уже отмечен.'
+  if (t.status !== planned) return 'Регистрация закрыта.'
+  if (role !== 2 || who !== t.g) return 'Нет доступа к регистрации.'
+}
+function checkTicket(t, value) {
+  const error = verifyTicket(t, value)
+  if (error) {
+    if (dialog.open) dialog.querySelector('.error').textContent = error
+    else toast(error)
+    return
+  }
+  const b = booking(String(value).replace('№', '').trim())
+  confirmAction('Подтвердить личность', esc(b.name) + ' · Билет № ' + b.id + ' · ' + esc(b.phone), () => {
+    const problem = verifyTicket(t, b.id)
+    if (problem) return problem
+    Object.assign(b, { present: true, checkedAt: stamp(), checkedBy: who })
+    rosterQuery = rosterStatus = ''
+    finish('Явка отмечена')
+  })
+}
+async function scanTicket(t) {
+  modal(
+    'Проверка билета',
+    '<video muted playsinline hidden></video><small role="status">Разрешите доступ к камере или введите номер вручную.</small>' +
+      input(
+        'Номер билета',
+        'number',
+        /^\d+$/.test(rosterQuery) ? rosterQuery : '',
+        'text',
+        'required inputmode="numeric"',
+      ),
+    'Проверить',
+    (v) => checkTicket(t, v.number),
+  )
+  const video = dialog.querySelector('video')
+  const stop = () => video.srcObject?.getTracks().forEach((track) => track.stop())
+  const active = () => dialog.open && video.isConnected
+  dialog.addEventListener('close', stop, { once: true })
+  try {
+    video.srcObject = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 720 } },
+      audio: false,
+    })
+    if (!active()) return stop()
+    video.hidden = false
+    await video.play()
+    const canvas = document.createElement('canvas'),
+      ctx = canvas.getContext('2d', { willReadFrequently: true })
+    canvas.width = video.videoWidth
+    canvas.height = video.videoHeight
+    while (active()) {
+      ctx.drawImage(video, 0, 0)
+      const code = jsQR(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height)
+      if (code) {
+        checkTicket(t, code.data)
+        break
+      }
+      await new Promise((resolve) => setTimeout(resolve, 150))
+    }
+  } catch {
+    if (active())
+      dialog.querySelector('[role=status]').textContent = 'Камера недоступна. Введите номер билета.'
+  } finally {
+    stop()
+    video.hidden = true
+  }
+}
+function outcomePanel(t) {
+  if (t.status === off && !role)
+    return (
+      '<h2>Обработка договоров</h2>' +
+      block(
+        ...group(t).map((b) =>
+          row(
+            '№ ' + b.id,
+            esc(b.name),
+            badge(b.state),
+            b.payment ? badge(paymentLabel(b)) : '',
+            btn('book:' + b.id, 'Детали'),
+          ),
+        ),
+      )
+    )
+  if (![done, cut].includes(t.status)) return ''
+  const list = tickets(t),
+    n = list.filter((b) => b.present).length
+  const entries = [
+    ...(t.pastIncidents || []),
+    ...(t.incident ? [{ at: t.incidentAt, text: t.incident, decision: t.decision }] : []),
+  ]
+  return (
+    '<h2>Отчёт гида · № ' +
+    t.id +
+    '</h2>' +
+    block(
+      row(person(resource(t.g)), badge(t.status), hours(workMinutes(t))),
+      row(
+        'Начало',
+        momentLabel(t.started || +new Date(t.date + 'T' + t.start)),
+        'Окончание',
+        momentLabel(t.ended || +new Date(t.date + 'T' + t.end)),
+      ),
+      row('Присутствовали · ' + n, 'Не явились · ' + (list.length - n)),
+      row(t.status === cut ? 'Причина прерывания' : 'Выполнение и отклонения', esc(t.report)),
+      ...entries.map((x) => row(momentLabel(x.at), esc(x.text), badge(x.decision))),
+      ...(!role
+        ? list
+            .filter((b) => b.score)
+            .map((b) => row(esc(b.name), badge('★ ' + b.score), esc(b.text), photoThumb(b)))
+        : []),
+    )
+  )
 }

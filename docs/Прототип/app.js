@@ -19,7 +19,7 @@ const select = (label, name, options) => field(label, `<select name="${name}" re
 const row = (...items) =>
   '<div class="row">' +
   items
-    .filter(Boolean)
+    .filter((x) => x || x === 0)
     .map((x) => (String(x).startsWith('<') ? x : '<span>' + x + '</span>'))
     .join(' ') +
   '</div>'
@@ -157,6 +157,11 @@ function render() {
     $('#workspace footer')?.remove()
     $('#workspace').append(footer)
   } else $('#workspace footer')?.remove()
+  if (contractView) {
+    main.innerHTML = contractPage(booking(contractView.id), tour(contractView.trip))
+    tick()
+    return
+  }
   if (currentTrip) {
     main.innerHTML = tripPage(tour(currentTrip))
     filterRoster()
@@ -272,8 +277,14 @@ function directory(k) {
     )
   )
 }
-const linked = (k, id) =>
-  db.tours.some((t) => [live, planned].includes(t.status) && (k ? team(t).includes(id) : t.r === id))
+const dependencies = (k, id) =>
+  db.tours.filter((t) => [live, planned].includes(t.status) && (k ? team(t).includes(id) : t.r === id))
+const linked = (k, id) => dependencies(k, id).length > 0
+const dependencyMessage = (k, id) =>
+  'Сначала измените назначения или отмените выезды · ' +
+  dependencies(k, id)
+    .map((t) => '№ ' + t.id + ' ' + title(t))
+    .join(', ')
 function edit(k, id) {
   const old = id == null ? null : k ? resource(id) : route(id),
     r = old || {}
@@ -295,7 +306,7 @@ function edit(k, id) {
           select(
             'Доступность',
             'available',
-            opt(1, 'Доступен', +r.available) + opt(0, 'Недоступен', +r.available),
+            opt(1, 'Доступен', +(r.available ?? true)) + opt(0, 'Недоступен', +r.available),
           )) +
       (old ? btn('archive:' + k + ':' + id, 'Убрать из справочника', 'danger') : ''),
     'Сохранить',
@@ -309,6 +320,8 @@ function edit(k, id) {
         return 'Заполните название или ФИО без дублирования.'
       if (!k) {
         v.photos = [...dialog.querySelectorAll('.photoChoices input:checked')].map((el) => el.value)
+        if (v.coverCode !== 'auto') v.photos = [v.coverCode, ...v.photos.filter((c) => c !== v.coverCode)]
+        delete v.coverCode
         v.bus = !!+v.bus
         v.points = [...dialog.querySelectorAll('.stops select')].map((el) => el.value)
         if (new Set(v.points).size !== v.points.length) return 'Точки маршрута не должны повторяться.'
@@ -317,6 +330,8 @@ function edit(k, id) {
         v.kind = +v.kind || 4
         v.available = !!+v.available
         if (k === 4) v.seats = +v.seats
+        else if (v.name.split(/\s+/).length < 2 || v.phone.replace(/\D/g, '').length < 10)
+          return 'Укажите фамилию, имя и телефон сотрудника.'
       }
       if (
         old &&
@@ -326,13 +341,24 @@ function edit(k, id) {
           v.kind !== r.kind ||
           db.tours.some((t) => t.v === r.id && [live, planned].includes(t.status) && t.cap > v.seats))
       )
-        return 'Есть активные назначения. Сначала замените ресурс или отмените выезд.'
+        return dependencyMessage(k, r.id)
+      if (old) archiveVersion(k ? 'Ресурс' : 'Маршрут', old)
       if (old) Object.assign(r, v)
       else list.push({ ...v, id: list.length })
       finish('Изменения сохранены')
     },
   )
-  if (!k) setupPicker()
+  if (!k) {
+    setupPicker()
+    const cover = dialog.querySelector('[name=coverCode]')
+    cover.onchange = () => {
+      const el = dialog.querySelector('.photoChoices input[value="' + cover.value + '"]')
+      if (el) el.checked = true
+    }
+    dialog.querySelector('.photoChoices').onchange = (e) => {
+      if (!e.target.checked && cover.value === e.target.value) cover.value = 'auto'
+    }
+  }
 }
 function plan() {
   modal(
@@ -349,12 +375,18 @@ function plan() {
       row(input('Начало', 'start', '10:00', 'time'), input('Окончание', 'end', '13:00', 'time')) +
       row(
         input('Лимит мест', 'cap', 20, 'number', 'required min="1"'),
-        input('Цена билета, ₽', 'price', 1500, 'number', 'required min="1"'),
+        input('Цена билета, ₽', 'price', 1500, 'number', 'required min="0.01" step="0.01"'),
       ) +
-      input('Место сбора и подачи', 'point', '', 'text', 'placeholder="По умолчанию первая точка маршрута"'),
+      input('Место сбора', 'point', '', 'text', 'placeholder="Первая точка маршрута"') +
+      '<fieldset id="pickup"><legend>Подача автобуса</legend>' +
+      input('Место подачи', 'pickupPoint', '') +
+      input('Время подачи', 'pickupTime', '', 'time') +
+      '</fieldset>',
     'Подобрать ресурсы',
     (v) => {
       if (v.start >= v.end) return 'Окончание должно быть позже начала.'
+      if (route(v.r).bus && (!v.pickupPoint?.trim() || !v.pickupTime))
+        return 'Укажите место и время подачи автобуса.'
       assign({
         ...v,
         id: db.tours.length + 1,
@@ -366,6 +398,30 @@ function plan() {
       })
     },
   )
+  const form = dialog.querySelector('form'),
+    f = form.elements
+  function sync() {
+    const r = route(f.r.value)
+    const pickupBox = $('#pickup')
+    pickupBox.hidden = pickupBox.disabled = !r?.bus
+    if (!r) return
+    f.pickupPoint.value = f.point.value.trim() || r.points[0]
+    if (f.start.value) f.pickupTime.value = timeBefore({ start: f.start.value, date: today }, 15)
+  }
+  f.r.onchange = sync
+  f.start.onchange = () => {
+    if (!f.pickupTime.dataset.custom && f.start.value)
+      f.pickupTime.value = timeBefore({ start: f.start.value, date: today }, 15)
+  }
+  f.point.onchange = () => {
+    if (!f.pickupPoint.dataset.custom)
+      f.pickupPoint.value = f.point.value.trim() || route(f.r.value).points[0]
+  }
+  for (const el of [f.pickupPoint, f.pickupTime])
+    el.oninput = () => {
+      el.dataset.custom = 'yes'
+    }
+  sync()
 }
 function assign(t) {
   const old = tour(t.id)
@@ -392,12 +448,28 @@ function assign(t) {
         )
         .join('') +
       (options.some((x) => !x.length)
-        ? '<p>Комплект неполный. Измените время, лимит или доступность ресурсов.</p>'
+        ? '<p class="error">Нет ресурсов на ' +
+          t.start +
+          ' – ' +
+          t.end +
+          ' · ' +
+          keys
+            .filter((k, i) => !options[i].length)
+            .map((k) => labels[k])
+            .join(', ') +
+          '</p>'
         : '<p>Предложен подходящий состав. Вы можете выбрать замену из доступных вариантов.</p>') +
       (!old ? btn('back', 'Изменить параметры') : ''),
     old ? 'Сохранить назначения' : 'Открыть продажи',
     (v) => {
       if (keys.some((k, i) => !choices(t, i + 2).some((r) => r.id === +v[k]))) return 'Конфликт назначений'
+      if (old) {
+        if (t.status !== planned) return 'Замена недоступна'
+        ;(t.assignments ??= []).push({ at: stamp(), ids: team(t) })
+        for (const k of ['g', 'd'])
+          if (t[k] != null && +v[k] !== t[k])
+            notify(resource(t[k]).kind, 'Назначение снято · № ' + t.id + ' ' + title(t), t[k])
+      }
       keys.forEach((k) => (t[k] = +v[k]))
       t.reminded = false
       if (!old) db.tours.push(t)
@@ -413,7 +485,9 @@ function assign(t) {
   if (!old)
     $('[data-action="back"]').onclick = () => {
       plan()
-      for (const el of dialog.querySelectorAll('[name]')) el.value = t[el.name]
+      dialog.querySelector('[name=r]').value = t.r
+      dialog.querySelector('[name=r]').onchange()
+      for (const el of dialog.querySelectorAll('[name]')) el.value = t[el.name] ?? ''
     }
 }
 function cards(items, action) {
@@ -460,77 +534,209 @@ function qr(b) {
   code.make()
   return code.createSvgTag(5, 16)
 }
-const bankOptions = () =>
+const bankOptions = (allowMismatch = true) =>
   select(
     'Ответ банка · симуляция',
     'outcome',
-    opt('yes', 'Подтверждение') + opt('no', 'Отказ банка') + opt('wait', 'Задержка ответа'),
+    opt('yes', 'Подтверждение') +
+      opt('no', 'Отказ банка') +
+      opt('wait', 'Задержка ответа') +
+      (allowMismatch ? opt('mismatch', 'Расхождение суммы') + opt('wrongCode', 'Другой код запроса') : ''),
   )
-function documents(b) {
-  expire()
-  const t = tour(b.t),
-    can = role === 1 && b.mine
-  const ticking = [reserved, signed].includes(b.state)
-  modal(
-    (b.state === reserved ? 'Проект договора' : 'Договор') + ' № ' + b.id,
-    summary(t) +
-      badge(b.state) +
-      '<p>' +
-      esc(b.name) +
-      ' · ' +
-      esc(b.phone) +
-      (can && b.passport
-        ? '<br>Дата рождения · ' + esc(b.birthday) + '<br>Паспорт · ' + esc(b.passport)
+function openContract(b, t = b && tour(b.t)) {
+  const preview = contractView && !contractView.id
+  const back = preview ? contractView.back : currentTrip ? 'К экскурсии' : nav[role][page][1]
+  if (!preview)
+    history.replaceState(
+      { ...history.state, role, who, page, trip: currentTrip, y: scrollY, filters: filterState() },
+      '',
+    )
+  const state = { role, who, page: role ? 1 : 4, contract: { id: b?.id, trip: t.id, back } }
+  history[preview ? 'replaceState' : 'pushState'](state, '', b ? '#contract-' + b.id : '#checkout-' + t.id)
+  restoreTrip(state)
+}
+function contractPage(b, t) {
+  const can = role === 1
+  const client = b || db.profile
+  const title = b
+    ? (b.state === reserved ? 'Проект договора' : 'Договор') + ' № ' + b.id
+    : 'Оформление договора'
+  const details = (title, body) => block('<div class="tripFacts"><h2>' + title + '</h2>' + body + '</div>')
+  const program = details(
+    'Экскурсия',
+    '<div class="contractTrip">' +
+      cover(route(t.r), true) +
+      '<div>' +
+      summary(t) +
+      '</div></div>' +
+      row('Выезд № ' + t.id, transport(route(t.r))) +
+      '<p>До начала программы можно отказаться с полным возвратом. После начала отмена недоступна.</p>',
+  )
+  const participant = details(
+    'Участник',
+    row('ФИО', esc(client.name)) +
+      row('Телефон', esc(client.phone)) +
+      (can && client.passport
+        ? row('Дата рождения', esc(client.birthday.split('-').reverse().join('.'))) +
+          row('Паспорт', esc(client.passport))
         : '') +
-      '</p><b>Стоимость услуги · ' +
-      money(t.price) +
-      '</b>' +
-      '<p>До начала программы можно отказаться с полным возвратом. После начала отмена недоступна.</p>' +
-      (ticking ? '<b id="timer" data-until="' + b.until + '"></b>' : '') +
-      (b.signedAt || b.payment ? '<div>Подписано · Счёт № ' + b.id + ' · ' + money(t.price) + '</div>' : '') +
-      (b.payment
-        ? '<div>Квитанция № ' +
-          b.id +
-          ' · ' +
-          money(t.price) +
-          ' · ' +
-          new Date(b.payment).toLocaleString('ru') +
-          '</div>'
-        : '') +
-      (b.state === paid
-        ? '<div class="ticket">' + qr(b) + '<b>Билет № ' + b.id + ' · ' + esc(b.name) + '</b></div>'
-        : '') +
-      (b.refund
-        ? badge('Возврат подтверждён')
-        : b.issue
-          ? 'Возврат на сверке'
-          : b.failed
-            ? 'Возврат отклонён'
+      (can && client.email ? row('Электронная почта', esc(client.email)) : '') +
+      (!b ? btn('profile', 'Изменить данные профиля') : ''),
+  )
+  const docs = b
+    ? details(
+        'Документы',
+        row('Версия ' + b.version, 'Создан ' + momentLabel(b.created)) +
+          (b.signedAt
+            ? row('Подписана версия ' + (b.signedVersion || b.version), momentLabel(b.signedAt)) +
+              row('Счёт № ' + b.id + ' от ' + momentLabel(b.signedAt), money(t.price))
             : '') +
-      (can && b.state === reserved
-        ? row(btn('profile:' + b.id, 'Данные профиля'), primary('sign:' + b.id, 'Подписать договор'))
+          (b.payment
+            ? row('Квитанция № ' + b.id + ' · ' + b.bankCode, momentLabel(b.payment), money(t.price))
+            : ''),
+      )
+    : ''
+  const checkout = b
+    ? contractActions(b, t)
+    : '<p>Место будет закреплено за вами на 15 минут. За это время проверьте договор, подпишите его и начните оплату.</p>' +
+      (profileError(client)
+        ? '<p class="error">' + esc(profileError(client)) + '</p>'
+        : primary('confirmReserve:' + t.id, 'Зарезервировать место'))
+  const paymentBox = block(
+    '<div class="tripFacts">' +
+      (b ? badge(b.state) : '<small>Один участник</small>') +
+      '<h2>' +
+      money(t.price) +
+      '</h2>' +
+      (b && [reserved, signed].includes(b.state)
+        ? '<div class="reserveClock"><b id="timer" data-until="' +
+          b.until +
+          '"></b><small>Начните оплату до ' +
+          momentLabel(b.until) +
+          '</small></div>'
         : '') +
-      (can && b.state === signed
-        ? bankOptions() + primary('pay:' + b.id, 'Оплатить ' + money(t.price))
-        : '') +
-      (b.state === pending
-        ? '<p>Место удерживается до ответа банка. Повторное списание исключено.</p>' +
-          bankOptions() +
-          primary('pay:' + b.id, 'Уточнить статус')
-        : '') +
-      (can && active(b) && t.status === planned && !b.cancelRequested
-        ? btn('cancel:' + b.id, 'Отказаться от участия', 'danger')
-        : '') +
-      (b.cancelRequested && b.state === pending ? 'Отмена ожидает ответа банка' : '') +
-      (can && t.status === done && b.present && !b.score ? primary('review:' + b.id, 'Оставить отзыв') : '') +
-      btn('print', 'Печать / PDF'),
+      '<div class="error contractError" role="alert"></div>' +
+      checkout +
+      '</div>',
   )
-  tick()
+  return (
+    btn('return', icon('left') + esc(contractView.back), 'backLink bare') +
+    heading(title, b ? btn('print', 'Печать / PDF') : '') +
+    '<div class="contractLayout"><div>' +
+    program +
+    participant +
+    docs +
+    '</div><div>' +
+    paymentBox +
+    '</div>' +
+    (b ? '<div class="contractHistory">' + contractHistory(b) + '</div>' : '') +
+    '</div>'
+  )
+}
+function contractActions(b, t) {
+  const can = role === 1
+  const ops = operationsFor(b)
+  const conflict = ops.some((o) => o.status === disputed)
+  const refundPending = ops.some((o) => o.original && o.status === waiting)
+  return (
+    (b.state === paid && b.issued
+      ? '<div class="ticket">' +
+        qr(b) +
+        '<b>Билет № ' +
+        b.id +
+        ' · ' +
+        esc(b.name) +
+        '</b><small>Выезд № ' +
+        t.id +
+        ' · Выдан ' +
+        momentLabel(b.issued) +
+        ' · ' +
+        (b.present ? 'Присутствовал' : t.status === planned ? 'Действует' : 'Не явился') +
+        '</small></div>'
+      : '') +
+    (b.issued && b.state === cancelled
+      ? badge('Билет аннулирован')
+      : b.late
+        ? 'Билет не выдавался · списание после отмены'
+        : '') +
+    (!role && !b.issued && !b.late && b.state === paid
+      ? primary('restoreTicket:' + b.id, 'Восстановить билет')
+      : '') +
+    (b.zeroRefund ? 'К возврату 0,00 ₽' : '') +
+    (refundPending ? bankOptions(false) + primary('checkRefund:' + b.id, 'Уточнить возврат') : '') +
+    (b.issue && !role ? primary('retry:' + b.id, 'Сверить возврат') : '') +
+    (returnedSum(b) ? badge('Возвращено · ' + money(returnedSum(b) / 100)) : '') +
+    (b.issue ? 'Возврат на сверке' : b.failed ? 'Возврат отклонён · ' + esc(b.failed) : '') +
+    (can && b.state === reserved
+      ? row(
+          btn('profile:' + b.id, 'Данные профиля'),
+          primary('sign:' + b.id + ':' + b.version, 'Подписать договор'),
+        )
+      : '') +
+    (can && b.state === signed
+      ? '<small>Оплата картой · учебный режим</small>' +
+        bankOptions() +
+        primary('pay:' + b.id, 'Оплатить ' + money(t.price))
+      : '') +
+    (conflict ? badge('На сверке у администратора') : '') +
+    (b.state === pending && (!conflict || !role)
+      ? '<p>Место удерживается до ответа банка. Повторное списание исключено.</p>' +
+        bankOptions() +
+        primary('pay:' + b.id, 'Уточнить статус')
+      : '') +
+    (can && active(b) && t.status === planned && !b.cancelRequested
+      ? btn(
+          'cancel:' + b.id,
+          b.state === reserved ? 'Отказаться от подписания' : 'Отказаться от участия',
+          'danger',
+        )
+      : '') +
+    (b.cancelRequested && b.state === pending ? 'Отмена ожидает ответа банка' : '') +
+    (can && t.status === done && b.present && !b.score ? primary('review:' + b.id, 'Оставить отзыв') : '')
+  )
+}
+function contractHistory(b) {
+  const ops = operationsFor(b)
+  const body =
+    (ops.length
+      ? '<div class="banklog"><h3>Операции</h3>' +
+        ops
+          .map(
+            (o) =>
+              '<article><b>' +
+              (o.original ? 'Возврат' : 'Оплата') +
+              ' · ' +
+              money(o.amount / 100) +
+              '</b><small>' +
+              o.request +
+              ' · ' +
+              momentLabel(o.sent) +
+              '</small><small>' +
+              o.code +
+              (o.original ? ' по ' + o.original : '') +
+              '</small>' +
+              badge(o.status) +
+              (o.history || [])
+                .map((h) => '<small>' + momentLabel(h.at) + ' · ' + esc(h.reason || h.to) + '</small>')
+                .join('') +
+              '</article>',
+          )
+          .join('') +
+        '</div>'
+      : '') +
+    (!role && b.changes
+      ? '<details><summary>История договора</summary>' +
+        b.changes
+          .map((h) => '<p>' + momentLabel(h.at) + ' · ' + h.actor + ' · ' + h.from + ' → ' + h.to + '</p>')
+          .join('') +
+        '</details>'
+      : '')
+  return body ? block('<div class="tripFacts">' + body + '</div>') : ''
 }
 function finance() {
   return (
     heading('Платежи и возвраты') +
-    filterBookings(db.bookings.filter((b) => b.payment || b.state === pending).reverse(), 'finance', (list) =>
+    filterBookings(db.bookings.filter((b) => operationsFor(b).length).reverse(), 'finance', (list) =>
       block(
         ...list.map((b) =>
           row(
@@ -541,20 +747,10 @@ function finance() {
               '<p>' +
               esc(title(tour(b.t))) +
               ' · ' +
-              new Date(b.refund || b.payment || b.until - 900000).toLocaleDateString('ru') +
+              new Date(operationTime(b)).toLocaleDateString('ru') +
               '</p></div>',
             money(tour(b.t).price),
-            b.issue
-              ? primary('retry:' + b.id, 'Сверить возврат')
-              : badge(
-                  b.failed
-                    ? 'Отказ банка'
-                    : b.refund
-                      ? 'Возвращено'
-                      : b.state === pending
-                        ? 'В обработке'
-                        : paid,
-                ),
+            b.issue ? primary('retry:' + b.id, 'Сверить возврат') : badge(paymentLabel(b)),
             btn('book:' + b.id, 'Детали'),
           ),
         ),
@@ -610,7 +806,7 @@ function duties() {
               .join(' · ') +
             '</p>' +
             (role === 3
-              ? '<b>Подача в ' + timeBefore(t, 15) + ' · ' + esc(t.point) + '</b>'
+              ? '<b>Подача в ' + esc(pickup(t)) + '</b>'
               : primary('group:' + t.id, 'Список группы · ' + tickets(t).length)),
         ),
     )
@@ -632,6 +828,32 @@ document.addEventListener('click', (e) => {
     id = Number(value)
   const t = tour(id),
     b = booking(id)
+  if (
+    [
+      'edit',
+      'point',
+      'removePoint',
+      'archive',
+      'new',
+      'assign',
+      'remind',
+      'cancelTour',
+      'retry',
+      'continue',
+      'stop',
+      'report',
+    ].includes(action) &&
+    role !== 0
+  )
+    return toast('Только для администратора')
+  if (
+    ['profile', 'confirmReserve', 'reserve', 'sign', 'cancel', 'review'].includes(action) &&
+    (role !== 1 || (b && !b.mine))
+  )
+    return toast('Действие недоступно')
+  if (['book', 'pay', 'checkRefund'].includes(action) && (!b || role > 1 || (role === 1 && !b.mine)))
+    return toast('Нет доступа к договору')
+  if (action === 'pay' && !role && b.state !== pending) return
   switch (action) {
     case 'credits':
       credits()
@@ -643,9 +865,11 @@ document.addEventListener('click', (e) => {
       downloadTable(button)
       break
     case 'contact':
+      if (role < 2) break
       modal('Контактный телефон', input('Телефон', 'phone', resource(who).phone, 'tel'), 'Сохранить', (v) => {
         if (!/^\+?[0-9 ()-]+$/.test(v.phone) || v.phone.replace(/\D/g, '').length < 10)
           return 'Проверьте номер телефона.'
+        archiveVersion('Ресурс', resource(who))
         resource(who).phone = v.phone.trim()
         finish('Телефон обновлён')
       })
@@ -661,6 +885,7 @@ document.addEventListener('click', (e) => {
       history.back()
       break
     case 'photo':
+      if (role > 1 || !b?.score) break
       modal(
         'Фото к отзыву',
         '<img class="fullPhoto" src="' +
@@ -793,6 +1018,7 @@ document.addEventListener('click', (e) => {
         salaryEnd = today
         salaryRoute = ''
       } else {
+        indicators = Object.keys(sections)
         reportStart = day(-7)
         reportEnd = today
         reportRoute = ''
@@ -807,10 +1033,11 @@ document.addEventListener('click', (e) => {
       break
     case 'archive':
       if (linked(id, +extra)) {
-        dialog.querySelector('.error').textContent = 'Есть активные выезды.'
+        dialog.querySelector('.error').textContent = dependencyMessage(id, +extra)
         break
       }
       confirmAction('Убрать запись?', 'История проведённых экскурсий сохранится.', () => {
+        archiveVersion(id ? 'Ресурс' : 'Маршрут', id ? resource(extra) : route(extra))
         Object.assign(id ? resource(extra) : route(extra), { hidden: true, available: false })
         finish()
       })
@@ -830,6 +1057,8 @@ document.addEventListener('click', (e) => {
           '<p>Продажи закроются. Назначения будут сняты, билеты аннулированы, оплаты возвращены.</p>',
         'Отменить экскурсию',
         (v) => {
+          if (!v.reason.trim() || t.status !== planned)
+            return 'Укажите причину отмены запланированного выезда.'
           t.status = off
           t.report = v.reason
           group(t).forEach((b) => {
@@ -837,35 +1066,45 @@ document.addEventListener('click', (e) => {
             cancel(b)
           })
           for (const id of [t.g, t.d])
-            if (id != null) notify(resource(id).kind, 'Выезд отменён: ' + title(t), id)
+            if (id != null)
+              notify(resource(id).kind, 'Выезд № ' + t.id + ' отменён · ' + title(t) + ' · ' + v.reason, id)
+          t.reminded = true
           finish('Выезд отменён')
         },
       )
       break
     case 'reserve':
+      openContract(null, t)
+      break
+    case 'confirmReserve':
       reserve(t)
       break
     case 'book':
-      documents(b)
+      openContract(b)
       break
     case 'sign':
       expire()
+      if (+extra !== b.version) {
+        render()
+        $('.contractError').textContent =
+          'Версия устарела. Проверьте проект № ' + b.id + ' версии ' + b.version
+        return
+      }
       if (b.state === reserved) {
-        b.state = signed
+        recordChange(b, signed, 'Клиент')
+        b.signedVersion = b.version
         b.signedAt = stamp()
       }
       save()
       render()
-      documents(b)
       break
     case 'pay': {
-      const result = $('[name=outcome]').value
+      const result = main.querySelector('[name=outcome]').value
       expire()
-      payment(b, result)
+      const error = payment(b, result)
       save()
       render()
-      documents(b)
-      if (result === 'no') $('.error').textContent = 'Банк отклонил платёж. Списания нет.'
+      if (error) $('.contractError').textContent = error
       break
     }
     case 'cancel':
@@ -873,46 +1112,81 @@ document.addEventListener('click', (e) => {
         'Отказ от участия',
         summary(tour(b.t)) +
           (b.payment
-            ? select('Возврат · симуляция', 'outcome', opt('ok', 'Подтверждён') + opt('no', 'Банк отказал'))
+            ? select(
+                'Возврат · симуляция',
+                'outcome',
+                opt('ok', 'Подтверждён') + opt('no', 'Банк отказал') + opt('wait', 'Задержка ответа'),
+              )
             : '<p>Резерв будет снят после завершения банковских операций.</p>'),
         'Подтвердить отказ',
         (v) => {
-          cancel(b, v.outcome === 'no')
+          if (tour(b.t).status !== planned) return 'После начала программы отмена недоступна.'
+          cancel(b, v.outcome, 'Клиент')
           finish('Отказ зарегистрирован')
         },
       )
       break
+    case 'checkRefund':
+      if (operationsFor(b).some((o) => o.original && o.status === waiting))
+        refund(b, main.querySelector('[name=outcome]').value)
+      save()
+      render()
+      break
+    case 'restoreTicket':
+      if (role || b.issued || b.late || b.state !== paid || b.cancelRequested) break
+      confirmAction(
+        'Восстановить билет?',
+        'Подтверждённая оплата сохранится. Повторного списания не будет.',
+        () => {
+          const op = operationsFor(b).find(
+            (o) => o.code === b.bankCode && o.status === confirmed && !o.original,
+          )
+          if (!op || op.amount !== kopecks(tour(b.t).price)) return 'Проверьте реквизиты оплаты.'
+          b.issued = op.at
+          finish('Билет восстановлен по оплате ' + op.code)
+        },
+      )
+      break
     case 'retry':
+      if (role || !b.issue || b.retried) break
       modal(
         'Сверка с банком',
         '<p>Возврат ещё не учтён. Повторный запрос возможен один раз.</p>' +
           select(
             'Результат сверки',
             'result',
-            opt(1, 'Причина устранена, повтор успешен') +
+            opt(1, 'Возврата нет, причина устранена · повтор успешен') +
               opt(2, 'Уже возвращено банком') +
-              opt(3, 'Отказ банка после проверки'),
+              opt(3, 'Возврата нет, причина устранена · повторный отказ') +
+              opt(4, 'Причину устранить невозможно'),
           ),
         'Зафиксировать',
         (v) => {
-          if (v.result === '3') {
+          if (!b.issue || b.retried) return 'Сверка уже выполнена'
+          if (v.result === '4') finalRefusal(b, 'Не удалось устранить причину отказа банка')
+          else if (v.result === '2') {
+            const op = operationsFor(b).findLast((o) => o.original && o.status === rejected)
+            settle(op, confirmed)
+            b.refund = op.at
             b.issue = false
-            b.failed = true
-            notify(1, 'Возврат № ' + id + ' отклонён банком после проверки реквизитов.')
-          } else refund(b)
+            if (b.mine) notify(1, 'Возврат № ' + b.id + ' подтверждён · ' + money(op.amount / 100))
+          } else {
+            b.retried = true
+            refund(b, v.result === '3' ? 'no' : 'ok')
+          }
           finish('Сверка завершена')
         },
       )
       break
     case 'review':
+      if (!b?.mine || !b.present || b.score || tour(b.t).status !== done) return toast('Отзыв недоступен')
       reviewForm(b)
       break
+    case 'scan':
+      if (role === 2 && who === t.g) scanTicket(t)
+      break
     case 'present':
-      confirmAction('Подтвердить личность', esc(b.name) + ' · Билет № ' + b.id, () => {
-        if (b.state === paid && !b.present && tour(b.t).status === planned) b.present = true
-        rosterQuery = ''
-        finish('Явка отмечена')
-      })
+      checkTicket(tour(currentTrip), id)
       break
     case 'start':
       if (role !== 2 || who !== t.g || t.status !== planned) break
@@ -928,6 +1202,7 @@ document.addEventListener('click', (e) => {
             if (b.state === paid) b.present = !!b.present
             else cancel(b)
           })
+          t.closedAt = stamp()
           t.status = live
           t.started = stamp()
           finish('Регистрация закрыта')
@@ -949,7 +1224,9 @@ document.addEventListener('click', (e) => {
         'Сообщить администратору',
         (v) => {
           if (!v.text.trim()) return 'Опишите происшествие.'
-          if (t.incident) (t.pastIncidents ??= []).push({ text: t.incident, decision: t.decision })
+          if (t.incident)
+            (t.pastIncidents ??= []).push({ at: t.incidentAt, text: t.incident, decision: t.decision })
+          t.incidentAt = stamp()
           t.incident = v.text
           t.decision = ''
           notify(0, 'Инцидент: ' + title(t) + ' · ' + v.text)
@@ -959,6 +1236,7 @@ document.addEventListener('click', (e) => {
       break
     case 'continue':
     case 'stop':
+      if (!t?.incident || t.status !== live || t.decision) break
       t.decision = action === 'stop' ? 'Прекратить' : 'Продолжить'
       notify(2, title(t) + ' · ' + t.decision, t.g)
       finish()
@@ -974,18 +1252,12 @@ document.addEventListener('click', (e) => {
             (t.decision === 'Прекратить' ? '' : opt(done, 'Программа выполнена')) +
               opt(cut, 'Программа прервана'),
           ) +
-          input(
-            'Продолжительность при прерывании, мин',
-            'workMinutes',
-            duration(t),
-            'number',
-            'min="0" max="' + duration(t) + '"',
-          ) +
+          input('Продолжительность при прерывании, мин', 'workMinutes', '', 'number', 'min="1"') +
           input('Итог, отклонения или причина прекращения', 'text'),
         'Сохранить отчёт',
         (v) => {
-          if (!v.text.trim()) return 'Заполните отчёт'
-          if (v.status === cut && !v.workMinutes) return 'Укажите фактические минуты.'
+          if (!v.text.trim()) return v.status === cut ? 'Укажите причину прерывания.' : 'Заполните отчёт'
+          if (v.status === cut && !(+v.workMinutes > 0)) return 'Укажите фактические минуты.'
           t.workMinutes = v.status === cut ? +v.workMinutes : duration(t)
           t.status = v.status
           t.report = v.text
@@ -1012,6 +1284,9 @@ document.addEventListener('click', (e) => {
         salaryEnd = z
         salaryRoute = $('[name=routeFilter]').value
       } else {
+        const selected = [...document.querySelectorAll('[name=indicator]:checked')].map((el) => el.value)
+        if (!selected.length) return toast('Выберите хотя бы один показатель')
+        indicators = selected
         reportStart = a
         reportEnd = z
         reportRoute = $('[name=routeFilter]').value
@@ -1034,14 +1309,13 @@ document.addEventListener('input', (e) => {
 })
 function tick() {
   const timer = $('#timer')
-  if (!timer || !dialog.open) return
+  if (!timer) return
   const left = Math.max(0, Math.ceil((+timer.dataset.until - stamp()) / 1000))
   timer.textContent = left ? 'Осталось ' + pad(Math.floor(left / 60)) + ':' + pad(left % 60) : 'Резерв истёк'
 }
 setInterval(() => {
   tick()
   if (expire()) {
-    if (dialog.querySelector('#timer')) dialog.close()
     render()
     toast('Срок резерва истёк')
   }

@@ -4,11 +4,23 @@
     "type": "split",
     "children": [
       {
-        "id": "5fba59ec3e202d0a",
+        "id": "4ce62f191d65ef5d",
         "type": "tabs",
         "children": [
           {
-            "id": "e4987feb9648d69a",
+            "id": "e9d0614f36b729da",
+            "type": "leaf",
+            "state": {
+              "type": "excalidraw",
+              "state": {
+                "file": "Схемы/UML.excalidraw.md"
+              },
+              "icon": "excalidraw-icon",
+              "title": "UML.excalidraw"
+            }
+          },
+          {
+            "id": "10dcf551d12ffb6b",
             "type": "leaf",
             "state": {
               "type": "pdf",
@@ -19,7 +31,8 @@
               "title": "5"
             }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -81,7 +94,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300
+    "width": 201.71878051757812
   },
   "right": {
     "id": "7479c6e2b6535f6f",
@@ -188,12 +201,23 @@
       "obsidian-excalidraw-plugin:Создать новый чертеж": false
     }
   },
-  "active": "e4987feb9648d69a",
+  "active": "10dcf551d12ffb6b",
   "lastOpenFiles": [
-    "Задания/5 REQ.pdf",
+    "Прототип/sedIuvKd3",
+    "Прототип/check.py",
+    "Прототип/sedNyYFhL",
+    "Прототип/sedthDesv",
+    "Прототип/sedqII78W",
+    "Прототип/sed47Cbr5",
+    "Прототип/sedTPf288",
+    "Прототип/sedlayNxw",
+    "Прототип/sed3iVVok",
+    "Прототип/vendor/jsQR.js",
+    "Прототип/vendor/jsQR-LICENSE.txt",
+    "Схемы/UML.excalidraw.md",
+    "REQ.md",
+    "UML.md",
     "Прототип.md",
-    "Выполненные работы/5.pdf",
-    "sedzKl8pt",
     "Схемы/Прототип/wireframes.svg",
     "Схемы/Прототип/report.jpg",
     "Схемы/Прототип/attendance.jpg",
@@ -201,16 +225,8 @@
     "Схемы/Прототип/home.jpg",
     "Схемы/Прототип/assignment.jpg",
     "Схемы/Прототип/schedule.jpg",
-    "Схемы/Прототип",
     "Требования.md",
-    "Прототип/sedQsMrTF",
     "Предметная область.md",
-    "Прототип/home.js",
-    "Прототип/filters.js",
-    "Прототип/sedPF7mmJ",
-    "Прототип/sedOAm2nA",
-    "Прототип/sedarFmN1",
-    "Прототип/portal.js",
     "Прототип/photos/9-2.webp",
     "Прототип/photos/6-1.webp",
     "Прототип/photos/5-3.webp",

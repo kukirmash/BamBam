@@ -131,7 +131,7 @@ const tour = (id) => db.tours.find((t) => t.id === +id),
   resource = (id) => db.resources.find((r) => r.id === +id),
   booking = (id) => db.bookings.find((b) => b.id === +id),
   group = (t) => db.bookings.filter((b) => b.t === t.id),
-  tickets = (t) => group(t).filter((b) => b.state === paid),
+  tickets = (t) => group(t).filter((b) => b.state === paid && b.issued != null),
   free = (t) => t.cap - group(t).filter(active).length,
   title = (t) => route(t.r).name,
   team = (t) => [t.g, t.d, t.v].filter((x) => x != null),
@@ -145,7 +145,7 @@ function expire() {
   let changed = false
   for (const b of db.bookings) {
     if ([reserved, signed].includes(b.state) && b.until <= stamp()) {
-      b.state = expired
+      recordChange(b, expired, 'Истечение резерва')
       changed = true
       notify(1, 'Срок резерва по договору № ' + b.id + ' истёк')
     }
@@ -175,17 +175,24 @@ function remind(t) {
   if (t.status !== planned) return
   const text = title(t) + ' · ' + dateLabel(t.date) + ' в ' + t.start + '. Сбор: ' + t.point
   if (tickets(t).some((b) => b.mine && !b.reminded)) {
-    notify(1, text)
+    notify(1, text + ' · Бюро +7 000 000-00-00')
     tickets(t).forEach((b) => (b.reminded = true))
   }
   if (!t.reminded) {
-    notify(2, text + '. Группа: ' + tickets(t).length + '. ' + route(t.r).points.join(' → '), t.g)
-    if (t.d != null)
-      notify(
-        3,
-        title(t) + ' · ' + resource(t.v).name + '. Подача в ' + timeBefore(t, 15) + ', ' + t.point,
-        t.d,
-      )
+    notify(
+      2,
+      text +
+        '. Группа: ' +
+        tickets(t).length +
+        '. ' +
+        route(t.r).points.join(' → ') +
+        ' · ' +
+        tickets(t)
+          .map((b) => '№ ' + b.id + ' ' + b.name)
+          .join(', '),
+      t.g,
+    )
+    if (t.d != null) notify(3, title(t) + ' · ' + resource(t.v).name + '. Подача в ' + pickup(t), t.d)
     t.reminded = true
   }
 }
@@ -195,41 +202,152 @@ function reminders() {
   }
   save()
 }
-function refund(b) {
-  if (!b.payment || b.refund) return
-  b.refund = stamp()
-  b.issue = false
-  if (b.mine) notify(1, 'Возврат по договору № ' + b.id + ' подтверждён. ' + money(tour(b.t).price))
+const kopecks = (n) => Math.round(n * 100)
+const momentLabel = (time) => (time ? new Date(time).toLocaleString('ru') : '—')
+const pickup = (t) => (t.pickupTime || timeBefore(t, 15)) + ' · ' + (t.pickupPoint || t.point)
+const tripDate = (t) => (t.started ? day(0, t.started) : t.date)
+const waiting = 'Ожидает подтверждения',
+  confirmed = 'Подтверждена',
+  rejected = 'Отказ банка',
+  disputed = 'На сверке'
+function archiveVersion(kind, item) {
+  ;(db.versions ??= []).push({ kind, at: stamp(), item: structuredClone(item) })
 }
-function cancel(b, fail = false) {
-  if (!active(b)) return
-  if (b.state === pending) {
-    b.cancelRequested = true
+function recordChange(b, next, actor) {
+  if (b.state === next) return
+  ;(b.changes ??= []).push({ at: stamp(), from: b.state, to: next, actor })
+  b.state = next
+}
+const operationsFor = (b) => db.bank.filter((o) => o.contract === b.id)
+const returnedSum = (b) =>
+  [
+    ...new Map(
+      operationsFor(b)
+        .filter((o) => o.original && o.status === confirmed)
+        .map((o) => [o.code, o.amount]),
+    ).values(),
+  ].reduce((s, n) => s + n, 0)
+function requestBank(b, amount, original = null, time = stamp()) {
+  const id = db.bank.length + 1
+  const op = {
+    request: 'REQ-' + id,
+    code: 'BANK-' + id,
+    contract: b.id,
+    trip: b.t,
+    amount,
+    original,
+    sent: time,
+    status: waiting,
+  }
+  db.bank.push(op)
+  return op
+}
+function settle(op, status, reason = '', at = stamp()) {
+  if (op.status === confirmed) return
+  ;(op.history ??= []).push({ from: op.status, to: status, reason, at })
+  Object.assign(op, { status, reason, at })
+}
+// Существующие договоры получают реквизиты без повторной продажи.
+if (!db.bank) {
+  db.bank = []
+  for (const b of db.bookings) {
+    b.version = 1
+    b.created = b.until ? b.until - 900000 : b.payment
+    if (b.payment || b.state === pending) {
+      b.signedAt ??= b.created
+      const op = requestBank(b, kopecks(tour(b.t).price), null, b.payment || b.signedAt)
+      if (!b.payment) continue
+      settle(op, confirmed, '', b.payment)
+      b.bankCode = op.code
+      b.late = !!b.cancelRequested
+      if (!b.late) b.issued = b.payment
+      if (b.refund || b.issue || b.failed) {
+        const ret = requestBank(b, op.amount, op.code, b.refund || b.payment)
+        settle(ret, b.refund ? confirmed : rejected, b.refund ? '' : 'Отказ банка', ret.sent)
+      }
+    }
+  }
+}
+function refund(b, outcome = 'ok') {
+  if (!b.payment || b.failed || (b.issue && !b.retried)) return
+  const ops = operationsFor(b)
+  const paidOp = ops.find((o) => o.code === b.bankCode && o.status === confirmed)
+  if (!paidOp) return
+  const due = Math.max(0, Math.min(b.entitlement ?? paidOp.amount, paidOp.amount - returnedSum(b)))
+  let op = ops.find((o) => o.original && o.status === waiting)
+  if (!op) {
+    if (!due) {
+      b.zeroRefund = !b.refund
+      return
+    }
+    op = requestBank(b, due, paidOp.code)
+  }
+  if (outcome === 'wait') return
+  if (outcome === 'no') {
+    settle(op, rejected, 'Банк отклонил возврат по исходной операции')
+    if (b.retried) return finalRefusal(b, op.reason)
+    b.issue = true
+    notify(0, 'Возврат по договору № ' + b.id + ' · ' + op.code + ' · ' + op.reason)
     return
   }
-  b.state = cancelled
-  if (fail && b.payment) {
-    b.issue = true
-    notify(0, 'Банк отклонил возврат № ' + b.id + '. Нужна сверка.')
-  } else refund(b)
+  settle(op, confirmed)
+  b.refund = op.at
+  b.issue = false
+  if (b.mine) notify(1, 'Возврат по договору № ' + b.id + ' подтверждён. ' + money(op.amount / 100))
 }
-function payment(b, outcome) {
+function finalRefusal(b, reason) {
+  b.issue = false
+  b.failed = reason
+  if (b.mine) notify(1, 'Возврат № ' + b.id + ' отклонён. ' + reason)
+}
+function cancel(b, outcome = 'ok', actor = 'Бюро') {
+  if (!active(b) || b.cancelRequested) return
+  b.cancelRequested = stamp()
+  if (b.state === pending) return
+  recordChange(b, cancelled, actor)
+  refund(b, outcome)
+}
+function payment(b, outcome, amount = tour(b.t).price) {
+  expire()
   const t = tour(b.t)
-  if (![signed, pending].includes(b.state)) return
-  if (outcome === 'wait') {
-    b.state = pending
+  if (![signed, pending].includes(b.state)) return 'Оплата недоступна · ' + b.state
+  let op = operationsFor(b).find((o) => !o.original && [waiting, disputed].includes(o.status))
+  if (b.state === signed) {
+    if (t.status !== planned || b.cancelRequested) return 'Продажи закрыты'
+    if (kopecks(amount) !== kopecks(t.price)) return 'Оплатите полную сумму счёта · ' + money(t.price)
+    op = requestBank(b, kopecks(t.price))
+    recordChange(b, pending, 'Клиент')
+  }
+  if (!op || (op.status === disputed && role !== 0)) return 'Требуется сверка администратором'
+  if (outcome === 'wait') return
+  if (outcome === 'mismatch' || outcome === 'wrongCode') {
+    settle(
+      op,
+      disputed,
+      outcome === 'mismatch' ? 'Сумма ответа банка не совпадает со счётом' : 'Код запроса не совпадает',
+    )
+    notify(0, 'Проверьте платёж ' + op.code + ' по договору № ' + b.id)
     return
   }
   if (outcome === 'no') {
-    b.state = b.cancelRequested || t.status !== planned ? cancelled : b.until <= stamp() ? expired : signed
-    return
+    settle(op, rejected, 'Банк отклонил платёж. Списания нет.')
+    recordChange(
+      b,
+      b.cancelRequested || t.status !== planned ? cancelled : b.until <= stamp() ? expired : signed,
+      'Банк',
+    )
+    return op.reason
   }
-  b.payment = stamp()
+  settle(op, confirmed)
+  b.payment = op.at
+  b.bankCode = op.code
   if (t.status !== planned || b.cancelRequested) {
-    b.state = cancelled
+    b.late = true
+    recordChange(b, cancelled, 'Банк')
     refund(b)
     return
   }
-  b.state = paid
+  b.issued = stamp()
+  recordChange(b, paid, 'Банк')
   notify(1, 'Выдан билет № ' + b.id + ' · ' + title(t))
 }
