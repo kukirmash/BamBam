@@ -1,0 +1,175 @@
+classDiagram
+    direction TB
+
+    class Person["Физическое лицо"] {
+        <<abstract>>
+        +код: String
+        +фамилия: String
+        +имя: String
+        +отчество: String [0..1]
+        +датаРождения: Date
+        +телефон: String
+        +email: String [0..1]
+    }
+
+    class Driver["Водитель"] {
+        +доступен: Boolean
+        +часоваяСтавка: Decimal
+    }
+
+    class Guide["Гид"] {
+        +доступен: Boolean
+        +часоваяСтавка: Decimal
+    }
+
+    class Admin["Администратор"]
+    class Client["Клиент"] {
+        +серияПаспорта: String
+        +номерПаспорта: String
+    }
+
+    class Incident["Происшествие"] {
+        +времяСобытия: DateTime
+        +описание: String
+        +решениеАдминистратора: String [0..1]
+    }
+
+    class Review["Отзыв"] {
+        +оценка: Integer
+        +текст: String [0..1]
+        +фото: String [0..1]
+        +датаПубликации: DateTime
+    }
+
+    class Attendance["Отметка явки"] {
+        +результат: String
+        +времяОтметки: DateTime
+        +кодГида: String
+    }
+
+    class Bus["Автобус"] {
+        +код: String
+        +госномер: String
+        +пассажирскихМест: Integer
+        +доступен: Boolean
+    }
+
+    class Assignment["Назначение"] {
+        +начало: DateTime
+        +окончание: DateTime
+        +статус: String
+    }
+
+    class Tour["Экскурсия (выезд)"] {
+        +код: String
+        +начало: DateTime
+        +окончание: DateTime
+        +цена: Decimal
+        +лимитМест: Integer
+        +местоПодачи: String [0..1]
+        +времяПодачи: DateTime [0..1]
+        +статус: String
+        +продажиОткрыты: Boolean
+        +причинаОтмены: String [0..1]
+    }
+
+    class Contract["Договор"] {
+        +номер: String
+        +версия: Integer
+        +сумма: Decimal
+        +датаСоздания: DateTime
+        +срокРезерва: DateTime
+        +условияОтмены: String
+        +подтверждение: String [0..1]
+        +времяПодписания: DateTime [0..1]
+        +статус: String
+    }
+
+    class Ticket["Именной билет"] {
+        +номер: String
+        +фиоУчастника: String
+        +qrКод: String
+        +времяВыдачи: DateTime
+        +статус: String
+        +времяАннулирования: DateTime [0..1]
+    }
+
+    class Route["Маршрут"] {
+        +код: String
+        +название: String
+        +форматЭкскурсии: String
+        +программа: String
+    }
+
+    class Point["Точка"] {
+        +код: String
+        +название: String
+        +широта: Float
+        +долгота: Float
+    }
+
+    class Report["Отчёт гида"] {
+        +фактическоеНачало: DateTime
+        +фактическийКонец: DateTime
+        +итогПрограммы: String
+        +отклоненияОтМаршрута: String [0..1]
+        +причинаПрерывания: String [0..1]
+    }
+
+    class Invoice["Счёт"] {
+        +номер: String
+        +датаВыставления: Date
+        +полнаяСумма: Decimal
+    }
+
+    class Payment["Попытка оплаты"] {
+        +кодЗапроса: String
+        +времяЗапроса: DateTime
+        +сумма: Decimal
+        +статус: String
+        +кодОперацииБанка: String [0..1]
+        +времяПодтверждения: DateTime [0..1]
+        +причинаОтказа: String [0..1]
+    }
+
+    class Receipt["Квитанция"] {
+        +номер: String
+        +датаВыдачи: DateTime
+        +кодОперацииБанка: String
+        +сумма: Decimal
+    }
+
+    class Refund["Запрос на возврат"] {
+        +кодЗапроса: String
+        +времяЗапроса: DateTime
+        +сумма: Decimal
+        +статус: String
+        +кодОперацииБанка: String [0..1]
+        +времяПодтверждения: DateTime [0..1]
+        +причинаОтказа: String [0..1]
+    }
+
+    Person <|-- Driver
+    Person <|-- Guide
+    Person <|-- Admin
+    Person <|-- Client
+    Driver "0..1" --o "0..*" Assignment : водитель
+    Guide "1" --o "0..*" Assignment : гид
+    Bus "0..1" --o "0..*" Assignment
+    Assignment "0..*" -- "1" Tour : закреплено за
+    Admin "0..1" -- "0..*" Incident : принимает решение
+    Incident "0..*" --* "1" Tour
+    Tour "0..*" -- "1" Route : проводится по
+    Tour "0..*" o-- "1" Point : местоСбора
+    Route "0..*" o-- "1..*" Point : содержит {ordered}
+    Tour "1" -- "0..1" Report
+    Client "1" -- "0..*" Contract : заключает
+    Tour "1" -- "0..*" Contract
+    Contract "1" -- "0..1" Ticket
+    Ticket "1" -- "0..1" Attendance
+    Attendance "1" -- "0..1" Review
+    Client "1" -- "0..*" Review : публикует
+    Contract "1" -- "0..1" Invoice
+    Invoice "1" -- "0..*" Payment
+    Payment "1" -- "0..1" Receipt
+    Payment "1" -- "0..2" Refund

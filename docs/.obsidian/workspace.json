@@ -4,11 +4,11 @@
     "type": "split",
     "children": [
       {
-        "id": "4ce62f191d65ef5d",
+        "id": "f3d2a72b72adee36",
         "type": "tabs",
         "children": [
           {
-            "id": "e9d0614f36b729da",
+            "id": "fd7107c030197ede",
             "type": "leaf",
             "state": {
               "type": "excalidraw",
@@ -20,19 +20,18 @@
             }
           },
           {
-            "id": "10dcf551d12ffb6b",
+            "id": "eddef138d56dccb6",
             "type": "leaf",
             "state": {
               "type": "pdf",
               "state": {
-                "file": "Выполненные работы/5.pdf"
+                "file": "Выполненные работы/6.pdf"
               },
               "icon": "lucide-file-text",
-              "title": "5"
+              "title": "6"
             }
           }
-        ],
-        "currentTab": 1
+        ]
       }
     ],
     "direction": "vertical"
@@ -94,7 +93,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 201.71878051757812
+    "width": 300
   },
   "right": {
     "id": "7479c6e2b6535f6f",
@@ -110,7 +109,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "Схемы/AS-IS.excalidraw.md",
+                "file": "Выполненные работы/6.pdf",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -129,7 +128,7 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "Схемы/AS-IS.excalidraw.md",
+                "file": "Выполненные работы/6.pdf",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
@@ -172,7 +171,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "Выполненные работы/5.pdf",
+                "file": "Схемы/UML.excalidraw.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -186,8 +185,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300,
-    "collapsed": true
+    "width": 300
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -201,40 +199,39 @@
       "obsidian-excalidraw-plugin:Создать новый чертеж": false
     }
   },
-  "active": "10dcf551d12ffb6b",
+  "active": "fd7107c030197ede",
   "lastOpenFiles": [
-    "Прототип/sedIuvKd3",
-    "Прототип/check.py",
-    "Прототип/sedNyYFhL",
-    "Прототип/sedthDesv",
-    "Прототип/sedqII78W",
-    "Прототип/sed47Cbr5",
-    "Прототип/sedTPf288",
-    "Прототип/sedlayNxw",
-    "Прототип/sed3iVVok",
-    "Прототип/vendor/jsQR.js",
-    "Прототип/vendor/jsQR-LICENSE.txt",
+    "Выполненные работы/6.pdf",
     "Схемы/UML.excalidraw.md",
-    "REQ.md",
-    "UML.md",
-    "Прототип.md",
-    "Схемы/Прототип/wireframes.svg",
-    "Схемы/Прототип/report.jpg",
-    "Схемы/Прототип/attendance.jpg",
-    "Схемы/Прототип/trip.jpg",
-    "Схемы/Прототип/home.jpg",
-    "Схемы/Прототип/assignment.jpg",
-    "Схемы/Прототип/schedule.jpg",
-    "Требования.md",
-    "Предметная область.md",
-    "Прототип/photos/9-2.webp",
-    "Прототип/photos/6-1.webp",
-    "Прототип/photos/5-3.webp",
-    "Прототип/README.md",
+    "Схемы/UML-classes.mmd",
     "BPMN.md",
-    "Схемы/BPMN.excalidraw.md",
+    "REQ.md",
     "TO-BE.md",
+    "Предметная область.md",
+    "Прототип.md",
+    "UML.md",
+    "Требования.md",
+    "Схемы/BPMN.excalidraw.md",
+    "Схемы/Прототип/wireframes.svg",
+    "Схемы/Прототип/trip.jpg",
+    "Схемы/Прототип/schedule.jpg",
+    "Схемы/Прототип/report.jpg",
+    "Схемы/Прототип/home.jpg",
+    "Схемы/Прототип/attendance.jpg",
+    "Схемы/Прототип/assignment.jpg",
+    "Схемы/Прототип",
+    "Схемы/TO-BE/swimlane.svg",
+    "Схемы/TO-BE/org.svg",
+    "Схемы/TO-BE/idef3-refund.svg",
+    "Схемы/TO-BE",
     "Схемы/TO-BE.excalidraw.md",
+    "Схемы/BPMN/10-analytics.bpmn",
+    "Схемы/BPMN/09-reviews.bpmn",
+    "Схемы/BPMN/08-results.bpmn",
+    "Схемы/BPMN/07-tour.bpmn",
+    "Схемы/BPMN/06-reminders.bpmn",
+    "Схемы/BPMN/05-refund.bpmn",
+    "Прототип/README.md",
     "Схемы/AS-IS.excalidraw.md",
     "AS-IS.md",
     "Схемы/AS-IS — Описание работ IDEF3.md",
