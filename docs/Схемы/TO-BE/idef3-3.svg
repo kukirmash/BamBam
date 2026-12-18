@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1080" viewBox="0 0 2000 1080"><title>IDEF3 3 — Оформление договора и резервирование места</title><rect width="100%" height="100%" fill="white"/><g stroke="#1e1e1e" fill="none" stroke-width="2">
+<rect x="59" y="36" width="302" height="146" rx="0"/>
+<polyline points="59,148 361,148" stroke-width="1"/>
+<polyline points="128,148 128,182" stroke-width="1"/>
+<text x="210.0" y="87.9" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Войти или создать</text>
+<text x="210.0" y="110.9" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">профиль, указать</text>
+<text x="210.0" y="133.89999999999998" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">паспортные данные</text>
+<text x="94.0" y="170.86500000000035" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">3.1</text>
+<text x="244.0" y="170.86500000000035" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">клиент</text>
+<rect x="454" y="36" width="302" height="146" rx="0"/>
+<polyline points="454,148 756,148" stroke-width="1"/>
+<polyline points="523,148 523,182" stroke-width="1"/>
+<text x="605.0" y="99.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Выбрать экскурсию</text>
+<text x="605.0" y="122.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">из каталога</text>
+<text x="489.0" y="170.86500000000035" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">3.2</text>
+<text x="639.0" y="170.86500000000035" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">клиент</text>
+<rect x="849" y="36" width="302" height="146" rx="0"/>
+<polyline points="849,148 1151,148" stroke-width="1"/>
+<polyline points="918,148 918,182" stroke-width="1"/>
+<text x="1000.0" y="87.9" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Проверить данные,</text>
+<text x="1000.0" y="110.9" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">возраст от 18 лет</text>
+<text x="1000.0" y="133.89999999999998" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">и отсутствие дубля</text>
+<text x="884.0" y="170.86500000000035" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">3.3</text>
+<text x="1034.0" y="170.86500000000035" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">ИС</text>
+<rect x="1365" y="79" width="60" height="60" rx="0"/>
+<polyline points="1373,79 1373,139" stroke-width="1"/>
+<text x="1398.6666666666667" y="118.65999999999964" font-family="Arial, Liberation Sans, sans-serif" font-size="28" stroke="none" fill="#1e1e1e" text-anchor="middle">X</text>
+<rect x="1639" y="36" width="302" height="146" rx="0"/>
+<polyline points="1639,148 1941,148" stroke-width="1"/>
+<polyline points="1708,148 1708,182" stroke-width="1"/>
+<text x="1790.0" y="99.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Сообщить причину</text>
+<text x="1790.0" y="122.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">отказа в оформлении</text>
+<text x="1674.0" y="170.86500000000035" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">3.4</text>
+<text x="1824.0" y="170.86500000000035" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">ИС</text>
+<rect x="1244" y="311" width="302" height="146" rx="0"/>
+<polyline points="1244,423 1546,423" stroke-width="1"/>
+<polyline points="1313,423 1313,457" stroke-width="1"/>
+<text x="1395.0" y="362.9" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Проверить остаток мест</text>
+<text x="1395.0" y="385.9" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">и создать договор</text>
+<text x="1395.0" y="408.9" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">при наличии места</text>
+<text x="1279.0" y="445.86500000000035" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">3.5</text>
+<text x="1429.0" y="445.86500000000035" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">ИС</text>
+<rect x="970" y="354" width="60" height="60" rx="0"/>
+<polyline points="978,354 978,414" stroke-width="1"/>
+<text x="1003.6666666666666" y="393.6599999999996" font-family="Arial, Liberation Sans, sans-serif" font-size="28" stroke="none" fill="#1e1e1e" text-anchor="middle">X</text>
+<rect x="454" y="311" width="302" height="146" rx="0"/>
+<polyline points="454,423 756,423" stroke-width="1"/>
+<polyline points="523,423 523,457" stroke-width="1"/>
+<text x="605.0" y="374.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Предложить другую</text>
+<text x="605.0" y="397.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">дату или маршрут</text>
+<text x="489.0" y="445.86500000000035" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">3.6</text>
+<text x="639.0" y="445.86500000000035" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">ИС</text>
+<rect x="849" y="586" width="302" height="146" rx="0"/>
+<polyline points="849,698 1151,698" stroke-width="1"/>
+<polyline points="918,698 918,732" stroke-width="1"/>
+<text x="1000.0" y="637.9" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Установить статус</text>
+<text x="1000.0" y="660.9" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">«Зарезервирован»</text>
+<text x="1000.0" y="683.9" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">на 15 минут</text>
+<text x="884.0" y="720.8650000000004" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">3.7</text>
+<text x="1034.0" y="720.8650000000004" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">ИС</text>
+<rect x="1244" y="586" width="302" height="146" rx="0"/>
+<polyline points="1244,698 1546,698" stroke-width="1"/>
+<polyline points="1313,698 1313,732" stroke-width="1"/>
+<text x="1395.0" y="649.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Проверить проект</text>
+<text x="1395.0" y="672.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">договора на своё имя</text>
+<text x="1279.0" y="720.8650000000004" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">3.8</text>
+<text x="1429.0" y="720.8650000000004" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">клиент</text>
+<rect x="1760" y="629" width="60" height="60" rx="0"/>
+<polyline points="1768,629 1768,689" stroke-width="1"/>
+<text x="1793.6666666666667" y="668.6599999999996" font-family="Arial, Liberation Sans, sans-serif" font-size="28" stroke="none" fill="#1e1e1e" text-anchor="middle">X</text>
+<rect x="1639" y="311" width="302" height="146" rx="0"/>
+<polyline points="1639,423 1941,423" stroke-width="1"/>
+<polyline points="1708,423 1708,457" stroke-width="1"/>
+<text x="1790.0" y="374.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Исправить данные</text>
+<text x="1790.0" y="397.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">и обновить проект</text>
+<text x="1674.0" y="445.86500000000035" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">3.9</text>
+<text x="1824.0" y="445.86500000000035" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">клиент и ИС</text>
+<rect x="1639" y="861" width="302" height="146" rx="0"/>
+<polyline points="1639,973 1941,973" stroke-width="1"/>
+<polyline points="1708,973 1708,1007" stroke-width="1"/>
+<text x="1790.0" y="924.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Подписать договор</text>
+<text x="1790.0" y="947.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">в электронном виде</text>
+<text x="1674.0" y="995.8650000000004" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">3.10</text>
+<text x="1824.0" y="995.8650000000004" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">клиент</text>
+<rect x="1244" y="861" width="302" height="146" rx="0"/>
+<polyline points="1244,973 1546,973" stroke-width="1"/>
+<polyline points="1313,973 1313,1007" stroke-width="1"/>
+<text x="1395.0" y="912.9" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Установить статус</text>
+<text x="1395.0" y="935.9" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">«Ожидает оплаты»</text>
+<text x="1395.0" y="958.9" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">и выставить счёт</text>
+<text x="1279.0" y="995.8650000000004" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">3.11</text>
+<text x="1429.0" y="995.8650000000004" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">ИС</text>
+<rect x="59" y="586" width="302" height="146" rx="0"/>
+<polyline points="59,698 361,698" stroke-width="1"/>
+<polyline points="128,698 128,732" stroke-width="1"/>
+<text x="210.0" y="637.9" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Снять резерв и указать</text>
+<text x="210.0" y="660.9" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">«Отменён» или</text>
+<text x="210.0" y="683.9" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">«Срок истёк»</text>
+<text x="94.0" y="720.8650000000004" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">3.12</text>
+<text x="244.0" y="720.8650000000004" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">ИС</text>
+<polyline points="365,109 450,109" stroke-width="2"/>
+<polyline points="437.0,104.0 450,109 437.0,114.0"/>
+<polyline points="760,109 845,109" stroke-width="2"/>
+<polyline points="832.0,104.0 845,109 832.0,114.0"/>
+<polyline points="1155,109 1361,109" stroke-width="2"/>
+<polyline points="1348.0,104.0 1361,109 1348.0,114.0"/>
+<polyline points="1429,109 1635,109" stroke-width="2"/>
+<polyline points="1622.0,104.0 1635,109 1622.0,114.0"/>
+<polyline points="1395,143 1395,307" stroke-width="2"/>
+<polyline points="1400.0,294.0 1395,307 1390.0,294.0"/>
+<polyline points="1240,384 1034,384" stroke-width="2"/>
+<polyline points="1047.0,389.0 1034,384 1047.0,379.0"/>
+<polyline points="966,384 760,384" stroke-width="2"/>
+<polyline points="773.0,389.0 760,384 773.0,379.0"/>
+<polyline points="605,307 605,186" stroke-width="2"/>
+<polyline points="600.0,199.0 605,186 610.0,199.0"/>
+<polyline points="1000,418 1000,582" stroke-width="2"/>
+<polyline points="1005.0,569.0 1000,582 995.0,569.0"/>
+<polyline points="1155,659 1240,659" stroke-width="2"/>
+<polyline points="1227.0,654.0 1240,659 1227.0,664.0"/>
+<polyline points="1550,659 1756,659" stroke-width="2"/>
+<polyline points="1743.0,654.0 1756,659 1743.0,664.0"/>
+<polyline points="1790,625 1790,461" stroke-width="2"/>
+<polyline points="1785.0,474.0 1790,461 1795.0,474.0"/>
+<polyline points="1635,384 1595,384 1595,542 1395,542 1395,582" stroke-width="2"/>
+<polyline points="1400.0,569.0 1395,582 1390.0,569.0"/>
+<polyline points="1790,693 1790,857" stroke-width="2"/>
+<polyline points="1795.0,844.0 1790,857 1785.0,844.0"/>
+<polyline points="1635,934 1550,934" stroke-width="2"/>
+<polyline points="1563.0,939.0 1550,934 1563.0,929.0"/>
+<polyline points="1824,659 1960,659 1960,1044 210,1044 210,736" stroke-width="2"/>
+<polyline points="205.0,749.0 210,736 215.0,749.0"/>
+<text x="1445.0" y="154.52000000000018" font-family="Arial, Liberation Sans, sans-serif" font-size="16" stroke="none" fill="#1e1e1e" text-anchor="middle">J1</text>
+<text x="1050.0" y="429.5200000000002" font-family="Arial, Liberation Sans, sans-serif" font-size="16" stroke="none" fill="#1e1e1e" text-anchor="middle">J2</text>
+<text x="1840.0" y="704.5200000000002" font-family="Arial, Liberation Sans, sans-serif" font-size="16" stroke="none" fill="#1e1e1e" text-anchor="middle">J3</text>
+<text x="1532.0" y="93.55499999999982" font-family="Arial, Liberation Sans, sans-serif" font-size="19" stroke="none" fill="#1e1e1e" text-anchor="middle">Ошибка</text>
+<text x="1287.0" y="231.5549999999998" font-family="Arial, Liberation Sans, sans-serif" font-size="19" stroke="none" fill="#1e1e1e" text-anchor="middle">Проверка пройдена</text>
+<text x="863.0" y="368.55499999999984" font-family="Arial, Liberation Sans, sans-serif" font-size="19" stroke="none" fill="#1e1e1e" text-anchor="middle">Нет мест</text>
+<text x="934.0" y="506.55499999999984" font-family="Arial, Liberation Sans, sans-serif" font-size="19" stroke="none" fill="#1e1e1e" text-anchor="middle">Есть место</text>
+<text x="1706.0" y="549.5549999999998" font-family="Arial, Liberation Sans, sans-serif" font-size="19" stroke="none" fill="#1e1e1e" text-anchor="middle">Есть замечания</text>
+<text x="1700.0" y="781.5549999999998" font-family="Arial, Liberation Sans, sans-serif" font-size="19" stroke="none" fill="#1e1e1e" text-anchor="middle">Согласие в срок</text>
+<text x="732.0" y="1026.5549999999998" font-family="Arial, Liberation Sans, sans-serif" font-size="19" stroke="none" fill="#1e1e1e" text-anchor="middle">Отказ или срок истёк</text>
+<text x="210.0" y="56.86499999999991" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">0 руб. / 2 мин</text>
+<text x="605.0" y="56.86499999999991" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">0 руб. / 1 мин</text>
+<text x="1000.0" y="56.86499999999991" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">0,2 руб. / 2 с</text>
+<text x="1790.0" y="56.86499999999991" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">0,1 руб. / 1 с</text>
+<text x="1395.0" y="331.8649999999999" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">0,2 руб. / 2 с</text>
+<text x="605.0" y="331.8649999999999" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">0,1 руб. / 1 с</text>
+<text x="1000.0" y="606.8649999999999" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">0,1 руб. / 1 с</text>
+<text x="1395.0" y="606.8649999999999" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">0 руб. / 1 мин</text>
+<text x="1790.0" y="331.8649999999999" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">0,2 руб. / 32 с</text>
+<text x="1790.0" y="881.8650000000004" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">0 руб. / 20 с</text>
+<text x="1395.0" y="881.8650000000004" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">0,2 руб. / 2 с</text>
+<text x="210.0" y="606.8649999999999" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">0,1 руб. / 1 с</text>
+</g></svg>

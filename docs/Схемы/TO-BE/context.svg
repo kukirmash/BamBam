@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="982" viewBox="0 0 2000 982"><title>Контекстная диаграмма</title><rect width="100%" height="100%" fill="white"/><g stroke="#1e1e1e" fill="none" stroke-width="2">
+<rect x="780" y="36" width="440" height="910" rx="20"/>
+<text x="800.0" y="60.86500000000002" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">0</text>
+<text x="1000.0" y="490.71000000000004" font-family="Arial, Liberation Sans, sans-serif" font-size="23" stroke="none" fill="#1e1e1e" text-anchor="middle">Информационная система</text>
+<text x="1000.0" y="517.16" font-family="Arial, Liberation Sans, sans-serif" font-size="23" stroke="none" fill="#1e1e1e" text-anchor="middle">экскурсионного бюро</text>
+<rect x="45" y="82" width="250" height="184" rx="0"/>
+<text x="65.0" y="106.86500000000002" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">1</text>
+<text x="170.0" y="180.9" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Клиент</text>
+<polyline points="300,131 776,131" stroke-width="2"/>
+<polyline points="763.0,126.0 776,131 763.0,136.0"/>
+<text x="538.0" y="93.17000000000002" font-family="Arial, Liberation Sans, sans-serif" font-size="21" stroke="none" fill="#1e1e1e" text-anchor="middle">Данные профиля, выбор, согласие,</text>
+<text x="538.0" y="117.32000000000002" font-family="Arial, Liberation Sans, sans-serif" font-size="21" stroke="none" fill="#1e1e1e" text-anchor="middle">оплата, отказ от участия, отзыв</text>
+<polyline points="776,223 300,223" stroke-width="2"/>
+<polyline points="313.0,228.0 300,223 313.0,218.0"/>
+<text x="538.0" y="185.17000000000002" font-family="Arial, Liberation Sans, sans-serif" font-size="21" stroke="none" fill="#1e1e1e" text-anchor="middle">Каталог, договор, счёт, квитанция,</text>
+<text x="538.0" y="209.32000000000002" font-family="Arial, Liberation Sans, sans-serif" font-size="21" stroke="none" fill="#1e1e1e" text-anchor="middle">билет, напоминание, статус возврата</text>
+<rect x="45" y="407" width="250" height="184" rx="0"/>
+<text x="65.0" y="431.865" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">3</text>
+<text x="170.0" y="505.9" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Администратор</text>
+<polyline points="300,456 776,456" stroke-width="2"/>
+<polyline points="763.0,451.0 776,456 763.0,461.0"/>
+<text x="538.0" y="418.17" font-family="Arial, Liberation Sans, sans-serif" font-size="21" stroke="none" fill="#1e1e1e" text-anchor="middle">Точки, маршруты, ресурсы, расписание,</text>
+<text x="538.0" y="442.32000000000005" font-family="Arial, Liberation Sans, sans-serif" font-size="21" stroke="none" fill="#1e1e1e" text-anchor="middle">замены, отмены и параметры отчёта</text>
+<polyline points="776,548 300,548" stroke-width="2"/>
+<polyline points="313.0,553.0 300,548 313.0,543.0"/>
+<text x="538.0" y="510.17" font-family="Arial, Liberation Sans, sans-serif" font-size="21" stroke="none" fill="#1e1e1e" text-anchor="middle">Назначения, конфликты,</text>
+<text x="538.0" y="534.32" font-family="Arial, Liberation Sans, sans-serif" font-size="21" stroke="none" fill="#1e1e1e" text-anchor="middle">инциденты и отчёты</text>
+<rect x="45" y="732" width="250" height="184" rx="0"/>
+<text x="65.0" y="756.865" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">5</text>
+<text x="170.0" y="830.9" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Банк-эквайер</text>
+<polyline points="300,781 776,781" stroke-width="2"/>
+<polyline points="763.0,776.0 776,781 763.0,786.0"/>
+<text x="538.0" y="755.245" font-family="Arial, Liberation Sans, sans-serif" font-size="21" stroke="none" fill="#1e1e1e" text-anchor="middle">Результаты платежей и возвратов</text>
+<polyline points="776,873 300,873" stroke-width="2"/>
+<polyline points="313.0,878.0 300,873 313.0,868.0"/>
+<text x="538.0" y="847.245" font-family="Arial, Liberation Sans, sans-serif" font-size="21" stroke="none" fill="#1e1e1e" text-anchor="middle">Запросы на оплату и возврат</text>
+<rect x="1705" y="174" width="250" height="184" rx="0"/>
+<text x="1725.0" y="198.865" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">2</text>
+<text x="1830.0" y="272.9" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Гид</text>
+<polyline points="1700,223 1224,223" stroke-width="2"/>
+<polyline points="1237.0,228.0 1224,223 1237.0,218.0"/>
+<text x="1462.0" y="185.17000000000002" font-family="Arial, Liberation Sans, sans-serif" font-size="21" stroke="none" fill="#1e1e1e" text-anchor="middle">Данные билета, явка, начало,</text>
+<text x="1462.0" y="209.32000000000002" font-family="Arial, Liberation Sans, sans-serif" font-size="21" stroke="none" fill="#1e1e1e" text-anchor="middle">инциденты и итоговый отчёт</text>
+<polyline points="1224,315 1700,315" stroke-width="2"/>
+<polyline points="1687.0,310.0 1700,315 1687.0,320.0"/>
+<text x="1462.0" y="277.17" font-family="Arial, Liberation Sans, sans-serif" font-size="21" stroke="none" fill="#1e1e1e" text-anchor="middle">Задание, маршрут, список группы,</text>
+<text x="1462.0" y="301.32000000000005" font-family="Arial, Liberation Sans, sans-serif" font-size="21" stroke="none" fill="#1e1e1e" text-anchor="middle">результат проверки и напоминание</text>
+<rect x="1705" y="625" width="250" height="184" rx="0"/>
+<text x="1725.0" y="649.865" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">4</text>
+<text x="1830.0" y="723.9" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Водитель</text>
+<polyline points="1224,717 1700,717" stroke-width="2"/>
+<polyline points="1687.0,712.0 1700,717 1687.0,722.0"/>
+<text x="1462.0" y="679.1700000000001" font-family="Arial, Liberation Sans, sans-serif" font-size="21" stroke="none" fill="#1e1e1e" text-anchor="middle">Время и место подачи, маршрут,</text>
+<text x="1462.0" y="703.32" font-family="Arial, Liberation Sans, sans-serif" font-size="21" stroke="none" fill="#1e1e1e" text-anchor="middle">номер автобуса и напоминание</text>
+<text x="1000.0" y="96.86" font-family="Arial, Liberation Sans, sans-serif" font-size="18" stroke="none" fill="#1e1e1e" text-anchor="middle">7 202,9 руб. / 5 ч 4 мин 39 с</text>
+<text x="1000.0" y="117.56" font-family="Arial, Liberation Sans, sans-serif" font-size="18" stroke="none" fill="#1e1e1e" text-anchor="middle">на цикл из 20 продаж</text>
+</g></svg>

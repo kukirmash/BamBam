@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1034" viewBox="0 0 2000 1034"><title>Организационная диаграмма</title><rect width="100%" height="100%" fill="white"/><g stroke="#1e1e1e" fill="none" stroke-width="2">
+<rect x="715" y="36" width="570" height="158" rx="0"/>
+<text x="1000.0" y="94.875" font-family="Arial, Liberation Sans, sans-serif" font-size="25" stroke="none" fill="#1e1e1e" text-anchor="middle">Администратор</text>
+<text x="1000.0" y="123.625" font-family="Arial, Liberation Sans, sans-serif" font-size="25" stroke="none" fill="#1e1e1e" text-anchor="middle">Маршруты, ресурсы, расписание,</text>
+<text x="1000.0" y="152.375" font-family="Arial, Liberation Sans, sans-serif" font-size="25" stroke="none" fill="#1e1e1e" text-anchor="middle">замены и контроль отчётности</text>
+<rect x="145" y="340" width="540" height="160" rx="0"/>
+<text x="415.0" y="399.875" font-family="Arial, Liberation Sans, sans-serif" font-size="25" stroke="none" fill="#1e1e1e" text-anchor="middle">Гид</text>
+<text x="415.0" y="428.625" font-family="Arial, Liberation Sans, sans-serif" font-size="25" stroke="none" fill="#1e1e1e" text-anchor="middle">Сбор группы, контроль явки,</text>
+<text x="415.0" y="457.375" font-family="Arial, Liberation Sans, sans-serif" font-size="25" stroke="none" fill="#1e1e1e" text-anchor="middle">проведение и отчёт</text>
+<polyline points="1000,268 415,268 415,338" stroke-width="1"/>
+<polyline points="415,502 415,596" stroke-width="1" stroke-dasharray="10 7"/>
+<rect x="1315" y="340" width="540" height="160" rx="0"/>
+<text x="1585.0" y="399.875" font-family="Arial, Liberation Sans, sans-serif" font-size="25" stroke="none" fill="#1e1e1e" text-anchor="middle">Водитель</text>
+<text x="1585.0" y="428.625" font-family="Arial, Liberation Sans, sans-serif" font-size="25" stroke="none" fill="#1e1e1e" text-anchor="middle">Подача автобуса и перевозка</text>
+<text x="1585.0" y="457.375" font-family="Arial, Liberation Sans, sans-serif" font-size="25" stroke="none" fill="#1e1e1e" text-anchor="middle">по назначенному маршруту</text>
+<polyline points="1000,268 1585,268 1585,338" stroke-width="1"/>
+<polyline points="1585,502 1585,596" stroke-width="1" stroke-dasharray="10 7"/>
+<polyline points="1000,196 1000,268" stroke-width="1"/>
+<polyline points="1000,268 1000,596" stroke-width="1" stroke-dasharray="10 7"/>
+<rect x="145" y="598" width="1710" height="166" rx="0"/>
+<text x="1000.0" y="675.25" font-family="Arial, Liberation Sans, sans-serif" font-size="25" stroke="none" fill="#1e1e1e" text-anchor="middle">Информационная система экскурсионного бюро</text>
+<text x="1000.0" y="704.0" font-family="Arial, Liberation Sans, sans-serif" font-size="25" stroke="none" fill="#1e1e1e" text-anchor="middle">Личные кабинеты   •   Назначения   •   Договоры   •   Платежи и возвраты   •   Билеты   •   Напоминания   •   Аналитика</text>
+<rect x="145" y="868" width="540" height="130" rx="0"/>
+<text x="415.0" y="927.7099999999992" font-family="Arial, Liberation Sans, sans-serif" font-size="23" stroke="none" fill="#1e1e1e" text-anchor="middle">Клиент</text>
+<text x="415.0" y="954.1599999999993" font-family="Arial, Liberation Sans, sans-serif" font-size="23" stroke="none" fill="#1e1e1e" text-anchor="middle">Оформление, оплата, отмена и отзыв</text>
+<polyline points="415,766 415,866" stroke-width="1" stroke-dasharray="10 7"/>
+<rect x="1315" y="868" width="540" height="130" rx="0"/>
+<text x="1585.0" y="927.7099999999992" font-family="Arial, Liberation Sans, sans-serif" font-size="23" stroke="none" fill="#1e1e1e" text-anchor="middle">Банк-эквайер</text>
+<text x="1585.0" y="954.1599999999993" font-family="Arial, Liberation Sans, sans-serif" font-size="23" stroke="none" fill="#1e1e1e" text-anchor="middle">Проведение платежей и возвратов</text>
+<polyline points="1585,766 1585,866" stroke-width="1" stroke-dasharray="10 7"/>
+</g></svg>

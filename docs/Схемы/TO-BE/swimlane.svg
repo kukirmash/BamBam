@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1070" viewBox="0 0 2000 1070"><title>Swimlane — Онлайн-оплата</title><rect width="100%" height="100%" fill="white"/><g stroke="#1e1e1e" fill="none" stroke-width="2">
+<rect x="40" y="35" width="1920" height="330" rx="0"/>
+<polyline points="271,35 271,365" stroke-width="1"/>
+<text x="156.0" y="208.28000000000074" font-family="Arial, Liberation Sans, sans-serif" font-size="24" stroke="none" fill="#1e1e1e" text-anchor="middle">Клиент</text>
+<rect x="40" y="370" width="1920" height="330" rx="0"/>
+<polyline points="271,370 271,700" stroke-width="1"/>
+<text x="156.0" y="543.2800000000008" font-family="Arial, Liberation Sans, sans-serif" font-size="24" stroke="none" fill="#1e1e1e" text-anchor="middle">ИС бюро</text>
+<rect x="40" y="705" width="1920" height="330" rx="0"/>
+<polyline points="271,705 271,1035" stroke-width="1"/>
+<text x="156.0" y="878.2800000000008" font-family="Arial, Liberation Sans, sans-serif" font-size="24" stroke="none" fill="#1e1e1e" text-anchor="middle">Банк-эквайер</text>
+<rect x="332.5" y="138" width="265" height="124" rx="0"/>
+<text x="465.0" y="208.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Выбрать счёт</text>
+<text x="465.0" y="231.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">и нажать «Оплатить»</text>
+<rect x="332.5" y="473" width="265" height="124" rx="0"/>
+<text x="465.0" y="543.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Проверить договор,</text>
+<text x="465.0" y="566.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">сумму и срок</text>
+<rect x="662.5" y="473" width="265" height="124" rx="0"/>
+<text x="795.0" y="543.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Запросить оплату</text>
+<text x="795.0" y="566.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">на полную сумму</text>
+<rect x="662.5" y="808" width="265" height="124" rx="0"/>
+<text x="795.0" y="878.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Проверить платёж</text>
+<text x="795.0" y="901.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">и вернуть результат</text>
+<rect x="987.5" y="473" width="265" height="124" rx="0"/>
+<text x="1120.0" y="543.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Проверить</text>
+<text x="1120.0" y="566.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">ответ банка</text>
+<rect x="1320" y="505" width="60" height="60" rx="0"/>
+<polyline points="1328,505 1328,565" stroke-width="1"/>
+<text x="1353.6666666666665" y="544.6599999999996" font-family="Arial, Liberation Sans, sans-serif" font-size="28" stroke="none" fill="#1e1e1e" text-anchor="middle">X</text>
+<rect x="1597.5" y="473" width="265" height="124" rx="0"/>
+<text x="1730.0" y="543.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Учесть оплату</text>
+<text x="1730.0" y="566.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">и выдать документы</text>
+<rect x="1597.5" y="138" width="265" height="124" rx="0"/>
+<text x="1730.0" y="208.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Получить квитанцию</text>
+<text x="1730.0" y="231.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">и именной QR-билет</text>
+<rect x="970" y="138" width="300" height="124" rx="0"/>
+<text x="1120.0" y="208.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Увидеть отказ</text>
+<text x="1120.0" y="231.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">и возможность повтора</text>
+<polyline points="465,266 465,469" stroke-width="2"/>
+<polyline points="470.0,456.0 465,469 460.0,456.0"/>
+<polyline points="601,535 659,535" stroke-width="2"/>
+<polyline points="646.0,530.0 659,535 646.0,540.0"/>
+<polyline points="795,601 795,804" stroke-width="2"/>
+<polyline points="800.0,791.0 795,804 790.0,791.0"/>
+<polyline points="931,870 1120,870 1120,601" stroke-width="2"/>
+<polyline points="1115.0,614.0 1120,601 1125.0,614.0"/>
+<polyline points="1256,535 1316,535" stroke-width="2"/>
+<polyline points="1303.0,530.0 1316,535 1303.0,540.0"/>
+<polyline points="1384,535 1593,535" stroke-width="2"/>
+<polyline points="1580.0,530.0 1593,535 1580.0,540.0"/>
+<polyline points="1730,469 1730,266" stroke-width="2"/>
+<polyline points="1725.0,279.0 1730,266 1735.0,279.0"/>
+<polyline points="1350,501 1350,330 1120,330 1120,266" stroke-width="2"/>
+<polyline points="1115.0,279.0 1120,266 1125.0,279.0"/>
+<polyline points="966,200 602,200" stroke-width="2"/>
+<polyline points="615.0,205.0 602,200 615.0,195.0"/>
+<text x="1400.0" y="580.5199999999993" font-family="Arial, Liberation Sans, sans-serif" font-size="16" stroke="none" fill="#1e1e1e" text-anchor="middle">J1</text>
+<text x="1486.0" y="517.5550000000007" font-family="Arial, Liberation Sans, sans-serif" font-size="19" stroke="none" fill="#1e1e1e" text-anchor="middle">Подтверждено</text>
+<text x="1240.0" y="312.55500000000075" font-family="Arial, Liberation Sans, sans-serif" font-size="19" stroke="none" fill="#1e1e1e" text-anchor="middle">Отказ</text>
+<text x="785.0" y="184.55500000000072" font-family="Arial, Liberation Sans, sans-serif" font-size="19" stroke="none" fill="#1e1e1e" text-anchor="middle">Повторить в срок</text>
+<text x="465.0" y="161.86500000000035" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">0 руб. / 15 с</text>
+<text x="465.0" y="496.86500000000035" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">0,2 руб. / 2 с</text>
+<text x="795.0" y="496.86500000000035" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">0,1 руб. / 1 с</text>
+<text x="795.0" y="831.8650000000004" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">30 руб. / 10 с</text>
+<text x="1120.0" y="496.86500000000035" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">0,1 руб. / 1 с</text>
+<text x="1730.0" y="496.86500000000035" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">0,3 руб. / 3 с</text>
+<text x="1730.0" y="161.86500000000035" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">0 руб. / 0 с</text>
+<text x="1120.0" y="161.86500000000035" font-family="Arial, Liberation Sans, sans-serif" font-size="17" stroke="none" fill="#1e1e1e" text-anchor="middle">0,1 руб. / 1 с</text>
+</g></svg>
