@@ -11,14 +11,12 @@
             "id": "e4987feb9648d69a",
             "type": "leaf",
             "state": {
-              "type": "markdown",
+              "type": "pdf",
               "state": {
-                "file": "BPMN.md",
-                "mode": "source",
-                "source": false
+                "file": "Выполненные работы/5.pdf"
               },
-              "icon": "lucide-file",
-              "title": "BPMN"
+              "icon": "lucide-file-text",
+              "title": "5"
             }
           }
         ]
@@ -161,7 +159,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "BPMN.md",
+                "file": "Выполненные работы/5.pdf",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -192,36 +190,38 @@
   },
   "active": "e4987feb9648d69a",
   "lastOpenFiles": [
+    "Задания/5 REQ.pdf",
+    "Прототип.md",
     "Выполненные работы/5.pdf",
-    "Схемы/BPMN.excalidraw.md",
+    "sedzKl8pt",
+    "Схемы/Прототип/wireframes.svg",
+    "Схемы/Прототип/report.jpg",
+    "Схемы/Прототип/attendance.jpg",
+    "Схемы/Прототип/trip.jpg",
+    "Схемы/Прототип/home.jpg",
+    "Схемы/Прототип/assignment.jpg",
+    "Схемы/Прототип/schedule.jpg",
+    "Схемы/Прототип",
+    "Требования.md",
+    "Прототип/sedQsMrTF",
+    "Предметная область.md",
+    "Прототип/home.js",
+    "Прототип/filters.js",
+    "Прототип/sedPF7mmJ",
+    "Прототип/sedOAm2nA",
+    "Прототип/sedarFmN1",
+    "Прототип/portal.js",
+    "Прототип/photos/9-2.webp",
+    "Прототип/photos/6-1.webp",
+    "Прототип/photos/5-3.webp",
+    "Прототип/README.md",
     "BPMN.md",
-    "Схемы/BPMN.excalidraw.tmp",
-    "Схемы/BPMN.excalidraw.restore",
-    "Выполненные работы/3.pdf",
+    "Схемы/BPMN.excalidraw.md",
     "TO-BE.md",
     "Схемы/TO-BE.excalidraw.md",
-    "Схемы/BPMN/10-analytics.bpmn",
-    "Схемы/BPMN/09-reviews.bpmn",
-    "Схемы/BPMN/08-results.bpmn",
-    "Схемы/BPMN/07-tour.bpmn",
-    "Схемы/BPMN/06-reminders.bpmn",
-    "Схемы/BPMN/05-refund.bpmn",
-    "Схемы/BPMN/04-payment.bpmn",
     "Схемы/AS-IS.excalidraw.md",
     "AS-IS.md",
-    "Схемы/TO-BE/swimlane.svg",
-    "Схемы/TO-BE/org.svg",
-    "Схемы/TO-BE/idef3-7.svg",
-    "Схемы/TO-BE/idef3-6.svg",
-    "Схемы/TO-BE/idef3-5.svg",
-    "Схемы/TO-BE/idef3-refund.svg",
-    "Схемы/TO-BE/idef3-4.svg",
-    "Схемы/TO-BE/idef3-3.svg",
-    "Схемы/TO-BE/idef3-2.svg",
-    "Схемы/TO-BE/idef3-1.svg",
-    "Предметная область.md",
     "Схемы/AS-IS — Описание работ IDEF3.md",
-    "Без названия/Без названия.md",
-    "Требования.md"
+    "Без названия/Без названия.md"
   ]
 }
