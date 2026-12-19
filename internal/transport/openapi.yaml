@@ -95,10 +95,142 @@ paths:
         '403': {description: Требуется роль ADMIN}
         '409': {$ref: '#/components/responses/Conflict'}
         '422': {$ref: '#/components/responses/Invalid'}
+  /points:
+    get:
+      tags: [Точки]
+      summary: Получить страницу справочника точек (ADMIN)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: page, in: query, schema: {type: integer, minimum: 1, default: 1}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+      responses:
+        '200':
+          description: Точки по названию и идентификатору
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Point'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Требуется роль ADMIN}
+    post:
+      tags: [Точки]
+      summary: Создать точку (ADMIN)
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PointInput'}
+      responses:
+        '201': {$ref: '#/components/responses/PointResult'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Требуется роль ADMIN}
+        '422': {$ref: '#/components/responses/Invalid'}
+  /points/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    get:
+      tags: [Точки]
+      summary: Получить точку (ADMIN)
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {$ref: '#/components/responses/PointResult'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Требуется роль ADMIN}
+        '404': {description: Точка не найдена}
+    put:
+      tags: [Точки]
+      summary: Заменить карточку точки (ADMIN)
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PointInput'}
+      responses:
+        '200': {$ref: '#/components/responses/PointResult'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Требуется роль ADMIN}
+        '404': {description: Точка не найдена}
+        '422': {$ref: '#/components/responses/Invalid'}
+    patch:
+      tags: [Точки]
+      summary: Изменить отдельные поля точки (ADMIN)
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PointPatch'}
+      responses:
+        '200': {$ref: '#/components/responses/PointResult'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Требуется роль ADMIN}
+        '404': {description: Точка не найдена}
+        '422': {$ref: '#/components/responses/Invalid'}
+    delete:
+      tags: [Точки]
+      summary: Удалить неиспользуемую точку (ADMIN)
+      security: [{bearerAuth: []}]
+      responses:
+        '204': {description: Точка удалена}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Требуется роль ADMIN}
+        '404': {description: Точка не найдена}
+        '409':
+          description: Точка используется в маршрутах
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  routeIds:
+                    type: array
+                    items: {type: string, format: uuid}
 components:
   securitySchemes:
     bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}
   schemas:
+    PointPatch:
+      type: object
+      minProperties: 1
+      properties:
+        name: {type: string, minLength: 1, example: Исаакиевская площадь}
+        description: {type: string, example: Осмотр ансамбля площади}
+        latitude: {type: number, format: double, minimum: -90, maximum: 90, example: 59.9329}
+        longitude: {type: number, format: double, minimum: -180, maximum: 180, example: 30.3086}
+        photos:
+          type: array
+          items: {type: string, format: uri}
+          example: ['https://example.org/square.jpg']
+        cover:
+          type: string
+          format: uri
+          nullable: true
+          description: URL из photos. Передайте null для снятия обложки.
+          example: 'https://example.org/square.jpg'
+    PointInput:
+      allOf:
+        - $ref: '#/components/schemas/PointPatch'
+        - type: object
+          required: [name, latitude, longitude]
+    Point:
+      allOf:
+        - $ref: '#/components/schemas/PointInput'
+        - type: object
+          required: [id, description, photos, cover]
+          properties:
+            id: {type: string, format: uuid}
     Phone: {type: string, pattern: '^\+7[0-9]{10}$', example: '+79000000001'}
     Credentials:
       type: object
@@ -132,6 +264,11 @@ components:
         email: {type: string}
         birthDate: {type: string, format: date-time}
   responses:
+    PointResult:
+      description: Карточка точки
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Point'}
     Tokens:
       description: Access действует до 15 минут, сессия до 30 дней с момента входа
       content:

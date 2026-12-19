@@ -8,6 +8,7 @@ import (
 	"bambam/internal/config"
 	"bambam/internal/repository"
 	"bambam/internal/service"
+	"bambam/internal/token"
 	"bambam/internal/transport"
 )
 
@@ -39,8 +40,12 @@ func run() error {
 	}
 	defer pool.Close()
 
-	repo := repository.New(db)
-	auth, err := service.New(repo, cfg.JWTSecret, cfg.PassportKey)
+	repo := repository.NewAuthRepository(db)
+	tokens, err := token.NewJWTManager(cfg.JWTSecret)
+	if err != nil {
+		return err
+	}
+	auth, err := service.NewAuthService(repo, tokens, cfg.PassportKey)
 	if err != nil {
 		return err
 	}
@@ -48,5 +53,6 @@ func run() error {
 	if len(os.Args) > 1 {
 		return transport.RunCommand(context.Background(), auth, os.Args[1], os.Stdin)
 	}
-	return transport.Serve(auth, cfg.TLSCert, cfg.TLSKey)
+	points := service.NewPointService(repository.NewPointRepository(db))
+	return transport.Serve(auth, points, cfg.TLSCert, cfg.TLSKey)
 }

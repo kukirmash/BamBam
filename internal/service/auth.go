@@ -29,18 +29,32 @@ var (
 )
 
 // ------------------------------------------------------------------------------
-// Auth управляет регистрацией, проверкой учётных данных и сессиями пользователей.
-type Auth struct {
+// AuthRepository описывает операции хранения, необходимые сервису авторизации.
+type AuthRepository interface {
+	CreateClient(context.Context, model.Client) error
+	CreateAdmin(context.Context, model.Admin) error
+	CreateGuide(context.Context, model.Guide) error
+	CreateDriver(context.Context, model.Driver) error
+	ByPhone(ctx context.Context, phone string) (model.User, error)
+	BySession(ctx context.Context, id, userID uuid.UUID) (model.User, error)
+	Start(context.Context, *model.Session) error
+	Rotate(ctx context.Context, id, oldID, newID uuid.UUID) error
+	End(ctx context.Context, id uuid.UUID) error
+}
+
+// ------------------------------------------------------------------------------
+// AuthService управляет регистрацией, проверкой учётных данных и сессиями пользователей.
+type AuthService struct {
 	repo     AuthRepository
-	secret   []byte
+	tokens   TokenManager
 	passport cipher.AEAD
 }
 
 // ------------------------------------------------------------------------------
-// New проверяет ключи и настраивает шифрование паспортных данных с помощью AES-GCM.
-func New(r AuthRepository, secret, key []byte) (*Auth, error) {
-	if len(secret) < 32 || len(key) != 32 || string(secret) == string(key) {
-		return nil, errors.New("use separate JWT and passport keys of 32 bytes")
+// NewAuthService подключает хранилище, менеджер токенов и шифрование паспортных данных.
+func NewAuthService(r AuthRepository, tokens TokenManager, key []byte) (*AuthService, error) {
+	if len(key) != 32 {
+		return nil, errors.New("passport key must be 32 bytes")
 	}
 	block, err := aes.NewCipher(key)
 	if err != nil {
@@ -50,7 +64,7 @@ func New(r AuthRepository, secret, key []byte) (*Auth, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Auth{r, secret, aead}, nil
+	return &AuthService{repo: r, tokens: tokens, passport: aead}, nil
 }
 
 // ------------------------------------------------------------------------------
@@ -97,13 +111,13 @@ func (a Account) user(role model.Role) (*model.User, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &model.User{ID: uuid.NewString(), Role: role, FirstName: first, LastName: last, MiddleName: a.MiddleName,
+	return &model.User{ID: uuid.New(), Role: role, FirstName: first, LastName: last, MiddleName: a.MiddleName,
 		Phone: a.Phone, Email: a.Email, BirthDate: birth, PasswordHash: string(hash)}, nil
 }
 
 // ------------------------------------------------------------------------------
 // Register создаёт профиль клиента и шифрует каждое паспортное поле перед сохранением.
-func (s *Auth) Register(ctx context.Context, in ClientInput) (*model.User, error) {
+func (s *AuthService) Register(ctx context.Context, in ClientInput) (*model.User, error) {
 	if !seriesPattern.MatchString(in.PassportSeries) || !numberPattern.MatchString(in.PassportNumber) {
 		return nil, ErrInvalid
 	}
@@ -112,14 +126,14 @@ func (s *Auth) Register(ctx context.Context, in ClientInput) (*model.User, error
 		return nil, err
 	}
 	client := model.Client{User: *u,
-		PassportSeries: s.passport.Seal(nil, nil, []byte(in.PassportSeries), []byte(u.ID+":series")),
-		PassportNumber: s.passport.Seal(nil, nil, []byte(in.PassportNumber), []byte(u.ID+":number"))}
+		PassportSeries: s.passport.Seal(nil, nil, []byte(in.PassportSeries), []byte(u.ID.String()+":series")),
+		PassportNumber: s.passport.Seal(nil, nil, []byte(in.PassportNumber), []byte(u.ID.String()+":number"))}
 	return u, s.repo.CreateClient(ctx, client)
 }
 
 // ------------------------------------------------------------------------------
 // CreateStaff проверяет права администратора и регистрирует гида или водителя.
-func (s *Auth) CreateStaff(ctx context.Context, actor model.User, in StaffInput) (*model.User, error) {
+func (s *AuthService) CreateStaff(ctx context.Context, actor model.User, in StaffInput) (*model.User, error) {
 	if actor.Role != model.RoleAdmin {
 		return nil, ErrForbidden
 	}
@@ -144,7 +158,7 @@ func (s *Auth) CreateStaff(ctx context.Context, actor model.User, in StaffInput)
 
 // ------------------------------------------------------------------------------
 // CreateAdmin создаёт администратора по запросу локальной команды.
-func (s *Auth) CreateAdmin(ctx context.Context, in Account) error {
+func (s *AuthService) CreateAdmin(ctx context.Context, in Account) error {
 	u, err := in.user(model.RoleAdmin)
 	if err != nil {
 		return err

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
 )
 
@@ -29,7 +30,7 @@ const (
 // ------------------------------------------------------------------------------
 // User объединяет поля Person из UML и данные для входа.
 type User struct {
-	ID           string    `json:"id" gorm:"primaryKey;type:uuid"`
+	ID           uuid.UUID `json:"id" gorm:"primaryKey;type:uuid"`
 	Role         Role      `json:"role"`
 	LastName     string    `json:"lastName"`
 	FirstName    string    `json:"firstName"`
@@ -73,8 +74,8 @@ type Driver struct {
 // ------------------------------------------------------------------------------
 // Session связывает отдельный вход пользователя с текущим refresh-токеном и сроком действия сессии.
 type Session struct {
-	ID        string `gorm:"primaryKey;type:uuid"`
-	UserID    string
-	RefreshID string
+	ID        uuid.UUID `gorm:"primaryKey;type:uuid"`
+	UserID    uuid.UUID `gorm:"type:uuid"`
+	RefreshID uuid.UUID `gorm:"type:uuid"`
 	ExpiresAt time.Time
 }

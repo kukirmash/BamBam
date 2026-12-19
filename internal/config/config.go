@@ -1,6 +1,7 @@
 package config
 
 import (
+	"bytes"
 	"encoding/hex"
 	"errors"
 	"net/url"
@@ -48,6 +49,9 @@ func Load() (Config, error) {
 	key, err := hex.DecodeString(os.Getenv("PASSPORT_KEY"))
 	if err != nil || len(key) != 32 {
 		return Config{}, errors.New("PASSPORT_KEY must be 64 hex characters")
+	}
+	if bytes.Equal(secret, key) {
+		return Config{}, errors.New("JWT_SECRET and PASSPORT_KEY must be different")
 	}
 	dsn := url.URL{Scheme: "postgres", Host: "127.0.0.1:" + os.Getenv("POSTGRES_PORT"),
 		User: url.UserPassword(os.Getenv("POSTGRES_USER"), os.Getenv("POSTGRES_PASSWORD")),

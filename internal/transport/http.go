@@ -29,8 +29,8 @@ var spec []byte
 type AuthService interface {
 	Register(context.Context, service.ClientInput) (*model.User, error)
 	CreateStaff(context.Context, model.User, service.StaffInput) (*model.User, error)
-	Login(ctx context.Context, phone, password string) (service.Tokens, error)
-	Refresh(ctx context.Context, token string) (service.Tokens, error)
+	Login(ctx context.Context, phone, password string) (model.Tokens, error)
+	Refresh(ctx context.Context, token string) (model.Tokens, error)
 	Authenticate(ctx context.Context, token string) (service.Principal, error)
 	Logout(context.Context, service.Principal) error
 }
@@ -43,7 +43,7 @@ type handler struct {
 
 // ------------------------------------------------------------------------------
 // New настраивает маршруты Gin, журналирование запросов и Swagger UI.
-func New(auth AuthService) *gin.Engine {
+func New(auth AuthService, points PointService) *gin.Engine {
 	// Отклоняем лишние поля, например role при самостоятельной регистрации.
 	gin.EnableJsonDecoderDisallowUnknownFields()
 
@@ -79,6 +79,7 @@ func New(auth AuthService) *gin.Engine {
 	api.GET("/auth/me", h.protected(h.me))
 	api.POST("/auth/logout", h.protected(h.logout))
 	api.POST("/staff", h.protected(h.staff))
+	registerPoints(api, h, points)
 
 	return r
 }
@@ -217,4 +218,16 @@ func (h handler) logout(c *gin.Context, p service.Principal) {
 		return
 	}
 	c.Status(204)
+}
+
+// ------------------------------------------------------------------------------
+// adminOnly допускает к группе маршрутов только администратора с действующей сессией.
+func (h handler) adminOnly() gin.HandlerFunc {
+	return h.protected(func(c *gin.Context, p service.Principal) {
+		if p.User.Role != model.RoleAdmin {
+			fail(c, service.ErrForbidden)
+			return
+		}
+		c.Next()
+	})
 }
