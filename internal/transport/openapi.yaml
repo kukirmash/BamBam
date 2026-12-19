@@ -800,10 +800,697 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {description: Недостаточно прав}
         '404': {description: Запись не найдена}
+  /catalog:
+    get:
+      tags: [Договоры]
+      summary: Доступные выезды и остаток мест (CLIENT)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: page, in: query, schema: {type: integer, format: int64}}
+        - {name: limit, in: query, schema: {type: integer, format: int64}}
+        - {name: from, in: query, schema: {type: string, format: date-time}}
+        - {name: to, in: query, schema: {type: string, format: date-time}}
+        - {name: format, in: query, schema: {type: string}}
+        - {name: maxPrice, in: query, schema: {type: string, example: '1250.00'}}
+        - {name: maxMinutes, in: query, schema: {type: integer, format: int64}}
+        - {name: seats, in: query, schema: {type: integer, format: int64}}
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Catalog'}
+        '400': {description: Некорректный запрос}
+        '401': {description: Требуется аутентификация}
+        '403': {description: Недостаточно прав}
+        '404': {description: Документ не найден}
+        '409': {description: Конфликт состояния}
+        '422': {description: Проверьте параметры}
+  /notifications:
+    get:
+      tags: [Договоры]
+      summary: Уведомления и напоминания (CLIENT, GUIDE, DRIVER)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: page, in: query, schema: {type: integer, format: int64}}
+        - {name: limit, in: query, schema: {type: integer, format: int64}}
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/Notice'}}
+        '400': {description: Некорректный запрос}
+        '401': {description: Требуется аутентификация}
+        '403': {description: Недостаточно прав}
+        '404': {description: Документ не найден}
+        '409': {description: Конфликт состояния}
+        '422': {description: Проверьте параметры}
+  /assignments:
+    get:
+      tags: [Договоры]
+      summary: Свои задания и начисления (GUIDE, DRIVER)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: page, in: query, schema: {type: integer, format: int64}}
+        - {name: limit, in: query, schema: {type: integer, format: int64}}
+        - {name: from, in: query, schema: {type: string, format: date-time}}
+        - {name: to, in: query, schema: {type: string, format: date-time}}
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/Assignment'}}
+        '400': {description: Некорректный запрос}
+        '401': {description: Требуется аутентификация}
+        '403': {description: Недостаточно прав}
+        '404': {description: Документ не найден}
+        '409': {description: Конфликт состояния}
+        '422': {description: Проверьте параметры}
+  /contracts:
+    post:
+      tags: [Договоры]
+      summary: Оформить резерв на 15 минут (CLIENT)
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Reserve'}
+      responses:
+        '201':
+          description: Успешная операция
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Contract'}
+        '400': {description: Некорректный запрос}
+        '401': {description: Требуется аутентификация}
+        '403': {description: Недостаточно прав}
+        '404': {description: Документ не найден}
+        '409': {description: Конфликт состояния}
+        '422': {description: Проверьте параметры}
+    get:
+      tags: [Договоры]
+      summary: Список договоров (CLIENT, ADMIN)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: page, in: query, schema: {type: integer, format: int64}}
+        - {name: limit, in: query, schema: {type: integer, format: int64}}
+        - {name: tourId, in: query, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/Contract'}}
+        '400': {description: Некорректный запрос}
+        '401': {description: Требуется аутентификация}
+        '403': {description: Недостаточно прав}
+        '404': {description: Документ не найден}
+  /contracts/{id}:
+    get:
+      tags: [Договоры]
+      summary: Договор по номеру (владелец, ADMIN)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Contract'}
+        '400': {description: Некорректный запрос}
+        '401': {description: Требуется аутентификация}
+        '403': {description: Недостаточно прав}
+        '404': {description: Документ не найден}
+  /contracts/{id}/revise:
+    post:
+      tags: [Договоры]
+      summary: Обновить проект по профилю (владелец)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Contract'}
+        '400': {description: Некорректный запрос}
+        '401': {description: Требуется аутентификация}
+        '403': {description: Недостаточно прав}
+        '404': {description: Документ не найден}
+        '409': {description: Конфликт состояния}
+        '422': {description: Проверьте параметры}
+  /contracts/{id}/sign:
+    post:
+      tags: [Договоры]
+      summary: Подписать версию (владелец)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Signature'}
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Contract'}
+        '400': {description: Некорректный запрос}
+        '401': {description: Требуется аутентификация}
+        '403': {description: Недостаточно прав}
+        '404': {description: Документ не найден}
+        '409': {description: Конфликт состояния}
+        '422': {description: Проверьте параметры}
+  /contracts/{id}/payments:
+    post:
+      tags: [Договоры]
+      summary: Начать полную оплату (владелец)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Charge'}
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Contract'}
+        '400': {description: Некорректный запрос}
+        '401': {description: Требуется аутентификация}
+        '403': {description: Недостаточно прав}
+        '404': {description: Документ не найден}
+        '409': {description: Конфликт состояния}
+        '422': {description: Проверьте параметры}
+    get:
+      tags: [Договоры]
+      summary: Попытки оплаты (владелец, ADMIN)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/Payment'}}
+        '400': {description: Некорректный запрос}
+        '401': {description: Требуется аутентификация}
+        '403': {description: Недостаточно прав}
+        '404': {description: Документ не найден}
+  /contracts/{id}/cancel:
+    post:
+      tags: [Договоры]
+      summary: Отказаться от участия (владелец)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CancelContract'}
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Contract'}
+        '400': {description: Некорректный запрос}
+        '401': {description: Требуется аутентификация}
+        '403': {description: Недостаточно прав}
+        '404': {description: Документ не найден}
+        '409': {description: Конфликт состояния}
+        '422': {description: Проверьте параметры}
+  /contracts/{id}/refunds/retry:
+    post:
+      tags: [Договоры]
+      summary: Повторить возврат после сверки (ADMIN)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RetryRefund'}
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Contract'}
+        '400': {description: Некорректный запрос}
+        '401': {description: Требуется аутентификация}
+        '403': {description: Недостаточно прав}
+        '404': {description: Документ не найден}
+        '409': {description: Конфликт состояния}
+        '422': {description: Проверьте параметры}
+  /contracts/{id}/invoice:
+    get:
+      tags: [Договоры]
+      summary: Счёт (владелец, ADMIN)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Invoice'}
+        '400': {description: Некорректный запрос}
+        '401': {description: Требуется аутентификация}
+        '403': {description: Недостаточно прав}
+        '404': {description: Документ не найден}
+  /contracts/{id}/ticket:
+    get:
+      tags: [Договоры]
+      summary: Именной билет (владелец, ADMIN)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Ticket'}
+        '400': {description: Некорректный запрос}
+        '401': {description: Требуется аутентификация}
+        '403': {description: Недостаточно прав}
+        '404': {description: Документ не найден}
+  /contracts/{id}/ticket/qr:
+    get:
+      tags: [Договоры]
+      summary: QR действующего билета (владелец, ADMIN)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            image/png:
+              schema: {type: string, format: binary}
+        '400': {description: Некорректный запрос}
+        '401': {description: Требуется аутентификация}
+        '403': {description: Недостаточно прав}
+        '404': {description: Документ не найден}
+  /contracts/{id}/receipt:
+    get:
+      tags: [Договоры]
+      summary: Квитанция (владелец, ADMIN)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Receipt'}
+        '400': {description: Некорректный запрос}
+        '401': {description: Требуется аутентификация}
+        '403': {description: Недостаточно прав}
+        '404': {description: Документ не найден}
+  /contracts/{id}/refunds:
+    get:
+      tags: [Договоры]
+      summary: История возвратов (владелец, ADMIN)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/Refund'}}
+        '400': {description: Некорректный запрос}
+        '401': {description: Требуется аутентификация}
+        '403': {description: Недостаточно прав}
+        '404': {description: Документ не найден}
+  /bank/requests:
+    get:
+      tags: [Банк]
+      summary: Очередь операций по исходным UUID (адаптер)
+      security: [{bankKey: []}]
+      parameters:
+        - {name: page, in: query, schema: {type: integer, format: int64}}
+        - {name: limit, in: query, schema: {type: integer, format: int64}}
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/BankRequest'}}
+        '400': {description: Некорректный запрос}
+        '401': {description: Требуется аутентификация}
+        '403': {description: Недостаточно прав}
+        '404': {description: Документ не найден}
+        '503': {description: Ключ адаптера не задан}
+  /bank/requests/{id}/result:
+    post:
+      tags: [Банк]
+      summary: Принять результат по коду запроса (адаптер)
+      security: [{bankKey: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/BankResult'}
+      responses:
+        '204':
+          description: Успешная операция
+        '400': {description: Некорректный запрос}
+        '401': {description: Требуется аутентификация}
+        '403': {description: Недостаточно прав}
+        '404': {description: Документ не найден}
+        '409': {description: Конфликт состояния}
+        '422': {description: Проверьте параметры}
+        '503': {description: Ключ адаптера не задан}
+  /bank/issues:
+    get:
+      tags: [Банк]
+      summary: Операции для сверки (ADMIN)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: page, in: query, schema: {type: integer, format: int64}}
+        - {name: limit, in: query, schema: {type: integer, format: int64}}
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/BankRequest'}}
+        '400': {description: Некорректный запрос}
+        '401': {description: Требуется аутентификация}
+        '403': {description: Недостаточно прав}
+        '404': {description: Документ не найден}
+  /tours/{id}/group:
+    get:
+      tags: [Проведение]
+      summary: Список группы или поиск по ФИО, номеру и QR (GUIDE)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: q, in: query, schema: {type: string}}
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/Participant'}}
+        '400': {description: Некорректный запрос}
+        '401': {description: Требуется аутентификация}
+        '403': {description: Недостаточно прав}
+        '404': {description: Документ не найден}
+  /tours/{id}/check-in:
+    post:
+      tags: [Проведение]
+      summary: Подтвердить явку по билету (GUIDE)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CheckIn'}
+      responses:
+        '204':
+          description: Успешная операция
+        '400': {description: Некорректный запрос}
+        '401': {description: Требуется аутентификация}
+        '403': {description: Недостаточно прав}
+        '404': {description: Документ не найден}
+        '409': {description: Конфликт состояния}
+        '422': {description: Проверьте параметры}
+  /tours/{id}/report:
+    post:
+      tags: [Проведение]
+      summary: Принять итог программы и закрыть выезд (GUIDE)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Finish'}
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Report'}
+        '400': {description: Некорректный запрос}
+        '401': {description: Требуется аутентификация}
+        '403': {description: Недостаточно прав}
+        '404': {description: Документ не найден}
+        '409': {description: Конфликт состояния}
+        '422': {description: Проверьте параметры}
+    get:
+      tags: [Проведение]
+      summary: Итоговый отчёт (GUIDE, ADMIN)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Report'}
+        '400': {description: Некорректный запрос}
+        '401': {description: Требуется аутентификация}
+        '403': {description: Недостаточно прав}
+        '404': {description: Документ не найден}
+        '409': {description: Конфликт состояния}
+        '422': {description: Проверьте параметры}
 components:
   securitySchemes:
     bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}
+    bankKey: {type: apiKey, in: header, name: X-Bank-Key}
   schemas:
+    Reserve:
+      type: object
+      required: [tourId]
+      properties:
+        tourId: {type: string, format: uuid}
+    Signature:
+      type: object
+      required: [version]
+      properties:
+        version: {type: integer, format: int64}
+    Charge:
+      type: object
+      required: [amount]
+      properties:
+        amount: {type: string, example: '1250.00'}
+    CancelContract:
+      type: object
+      required: [reason]
+      properties:
+        reason: {type: string}
+    RetryRefund:
+      type: object
+      required: [refundId]
+      properties:
+        refundId: {type: string, format: uuid}
+    Passenger:
+      type: object
+      properties:
+        name: {type: string}
+        phone: {type: string}
+        birthDate: {type: string}
+        email: {type: string}
+    Invoice:
+      type: object
+      properties:
+        number: {type: string}
+        contractNumber: {type: integer, format: int64}
+        issuedAt: {type: string, format: date-time}
+        amount: {type: string, example: '1250.00'}
+    Ticket:
+      type: object
+      properties:
+        number: {type: string}
+        name: {type: string}
+        tourId: {type: string, format: uuid}
+        qrCode: {type: string, format: uuid}
+        issuedAt: {type: string, format: date-time}
+        status: {type: string}
+        voidedAt: {type: string, format: date-time}
+    Receipt:
+      type: object
+      properties:
+        number: {type: string}
+        bankCode: {type: string}
+        issuedAt: {type: string, format: date-time}
+        amount: {type: string, example: '1250.00'}
+    Refund:
+      type: object
+      properties:
+        requestId: {type: string, format: uuid}
+        requestedAt: {type: string, format: date-time}
+        amount: {type: string, example: '1250.00'}
+        status: {type: string}
+        bankCode: {type: string}
+        confirmedAt: {type: string, format: date-time}
+        reason: {type: string}
+        originalCode: {type: string}
+        absenceChecked: {type: boolean}
+    Payment:
+      type: object
+      properties:
+        requestId: {type: string, format: uuid}
+        requestedAt: {type: string, format: date-time}
+        amount: {type: string, example: '1250.00'}
+        status: {type: string}
+        bankCode: {type: string}
+        confirmedAt: {type: string, format: date-time}
+        reason: {type: string}
+        receipt: {$ref: '#/components/schemas/Receipt'}
+        refunds: {type: array, items: {$ref: '#/components/schemas/Refund'}}
+    BankRequest:
+      type: object
+      properties:
+        requestId: {type: string, format: uuid}
+        contractNumber: {type: integer, format: int64}
+        kind: {type: string}
+        amount: {type: string, example: '1250.00'}
+        originalCode: {type: string}
+        status: {type: string}
+        requestedAt: {type: string, format: date-time}
+        discrepancy: {type: string}
+    BankResult:
+      type: object
+      required: [requestId, amount, status]
+      properties:
+        requestId: {type: string, format: uuid}
+        amount: {type: string, example: '1250.00'}
+        status: {type: string, enum: [Ожидает подтверждения, Подтверждена, Отклонена]}
+        bankCode: {type: string}
+        confirmedAt: {type: string, format: date-time}
+        reason: {type: string}
+        absenceChecked: {type: boolean}
+    Contract:
+      type: object
+      properties:
+        number: {type: integer, format: int64}
+        version: {type: integer, format: int64}
+        tourId: {type: string, format: uuid}
+        clientId: {type: string, format: uuid}
+        passenger: {$ref: '#/components/schemas/Passenger'}
+        amount: {type: string, example: '1250.00'}
+        status: {type: string}
+        terms: {type: string}
+        createdAt: {type: string, format: date-time}
+        expiresAt: {type: string, format: date-time}
+        secondsLeft: {type: integer, format: int64}
+        signedAt: {type: string, format: date-time}
+        cancellationReason: {type: string}
+        ticket: {$ref: '#/components/schemas/Ticket'}
+        invoice: {$ref: '#/components/schemas/Invoice'}
+        payments: {type: array, items: {$ref: '#/components/schemas/Payment'}}
+    Participant:
+      type: object
+      properties:
+        number: {type: string}
+        name: {type: string}
+        phone: {type: string}
+        attendance: {type: string}
+    CheckIn:
+      type: object
+      required: [ticket, identityConfirmed]
+      properties:
+        ticket: {type: string, description: Номер билета или содержимое QR-кода}
+        identityConfirmed: {type: boolean}
+    Finish:
+      type: object
+      required: [status]
+      properties:
+        status: {type: string, enum: [Проведена, Прервана]}
+        reason: {type: string}
+        deviations: {type: string}
+    ReportIncident:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        description: {type: string}
+        occurredAt: {type: string, format: date-time}
+        decision: {type: string}
+    Report:
+      type: object
+      properties:
+        tourId: {type: string, format: uuid}
+        guideId: {type: string, format: uuid}
+        actualStart: {type: string, format: date-time}
+        actualEnd: {type: string, format: date-time}
+        outcome: {type: string}
+        deviations: {type: string}
+        reason: {type: string}
+        present: {type: integer, format: int64}
+        absent: {type: integer, format: int64}
+        incidents: {type: array, items: {$ref: '#/components/schemas/ReportIncident'}}
+    Departure:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        routeId: {type: string, format: uuid}
+        route: {type: string}
+        description: {type: string}
+        format: {type: string}
+        photos: {type: array, items: {type: string}}
+        startsAt: {type: string, format: date-time}
+        endsAt: {type: string, format: date-time}
+        minutes: {type: integer, format: int64}
+        price: {type: string, example: '1250.00'}
+        freeSeats: {type: integer, format: int64}
+        guide: {type: string}
+        meetingPoint: {type: string}
+    Catalog:
+      type: object
+      properties:
+        total: {type: integer, format: int64}
+        items: {type: array, items: {$ref: '#/components/schemas/Departure'}}
+    Notice:
+      type: object
+      properties:
+        tourId: {type: string, format: uuid}
+        message: {type: string}
+        availableAt: {type: string, format: date-time}
+    Assignment:
+      type: object
+      properties:
+        tourId: {type: string, format: uuid}
+        route: {type: string}
+        guide: {type: string}
+        plate: {type: string}
+        pickupPlace: {type: string}
+        pickupAt: {type: string, format: date-time}
+        startsAt: {type: string, format: date-time}
+        endsAt: {type: string, format: date-time}
+        actualStart: {type: string, format: date-time}
+        actualEnd: {type: string, format: date-time}
+        status: {type: string}
+        hourlyRate: {type: string, example: '1250.00'}
+        minutes: {type: integer, format: int64}
+        earnings: {type: string, example: '1250.00'}
     ReviewChanges:
       type: object
       properties:

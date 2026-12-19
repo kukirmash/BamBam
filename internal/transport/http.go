@@ -55,6 +55,8 @@ type Services struct {
 	Incidents IncidentService
 	Tours     TourService
 	Reviews   ReviewService
+	Bookings  BookingService
+	BankKey   string
 }
 
 // ------------------------------------------------------------------------------
@@ -105,6 +107,7 @@ func New(services Services) *gin.Engine {
 	registerIncidents(api, h, services.Incidents)
 	registerTours(api, h, services.Tours)
 	registerReviews(api, h, services.Reviews)
+	registerBookings(api, h, services)
 
 	return r
 }

@@ -43,12 +43,6 @@ classDiagram
         +датаПубликации: DateTime
     }
 
-    class Attendance["Отметка явки"] {
-        +результат: String
-        +времяОтметки: DateTime
-        +кодГида: Uuid
-    }
-
     class Bus["Автобус"] {
         +код: Uuid
         +госномер: String
@@ -66,14 +60,12 @@ classDiagram
     }
 
     class Contract["Договор"] {
-        +номер: String
+        +номер: Integer
         +версия: Integer
         +сумма: Decimal
         +датаСоздания: DateTime
-        +срокРезерва: DateTime
-        +условияОтмены: String
-        +подтверждение: String [0..1]
-        +времяПодписания: DateTime [0..1]
+        +причинаОтмены: String [0..1]
+        +датаПодписания: Date [0..1]
         +статус: String
     }
 
@@ -162,8 +154,6 @@ classDiagram
     Client "1" -- "0..*" Contract : заключает
     Tour "1" -- "0..*" Contract
     Contract "1" -- "0..1" Ticket
-    Ticket "1" -- "0..1" Attendance
-    Attendance "1" -- "0..1" Review
     Client "1" -- "0..*" Review : публикует
     Tour "1" -- "0..*" Review : относится к
     Contract "1" -- "0..1" Invoice

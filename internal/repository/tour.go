@@ -191,7 +191,10 @@ func saveTour(tx *gorm.DB, item tour.Tour, create bool) error {
 	if errors.Is(err, gorm.ErrForeignKeyViolated) {
 		return tour.Invalid("Место сбора не найдено")
 	}
-	return err
+	if err != nil {
+		return err
+	}
+	return scheduleStaff(tx, state)
 }
 
 // ------------------------------------------------------------------------------
@@ -225,11 +228,28 @@ func (r *TourRepository) Reschedule(ctx context.Context, id uuid.UUID, prepare f
 		if err != nil {
 			return err
 		}
+		if err = checkSeats(tx, id, plan.SeatLimit); err != nil {
+			return err
+		}
 		result, err = schedule(tx, id, plan)
 		if err != nil {
 			return err
 		}
-		return saveTour(tx, result, false)
+		if err = saveTour(tx, result, false); err != nil {
+			return err
+		}
+		before, after := old.Snapshot(), result.Snapshot()
+		if before.GuideID != after.GuideID {
+			if err = notify(tx, uuid.NewString(), before.GuideID, id, "Назначение гида снято."); err != nil {
+				return err
+			}
+		}
+		if before.DriverID != nil && (after.DriverID == nil || *before.DriverID != *after.DriverID) {
+			if err = notify(tx, uuid.NewString(), *before.DriverID, id, "Назначение водителя снято."); err != nil {
+				return err
+			}
+		}
+		return notifyStaff(tx, result.Snapshot(), "План выезда обновлён.")
 	})
 	return result, err
 }
@@ -245,7 +265,24 @@ func (r *TourRepository) ChangeStatus(ctx context.Context, id uuid.UUID, change 
 		if err = change(&item); err != nil {
 			return err
 		}
-		return saveTour(tx, item, false)
+		if err = settleTrip(tx, item.Snapshot()); err != nil {
+			return err
+		}
+		if err = saveTour(tx, item, false); err != nil {
+			return err
+		}
+		state := item.Snapshot()
+		if state.Status == tour.Completed || state.Status == tour.Interrupted {
+			report, err := buildReport(tx, item)
+			if err != nil {
+				return err
+			}
+			return tx.Table("tour_reports").Create(&reportRow{TourID: id, Report: report}).Error
+		}
+		if state.Status == tour.Cancelled {
+			return notifyStaff(tx, state, "Выезд отменён. "+*state.Reason)
+		}
+		return nil
 	})
 }
 
@@ -258,6 +295,12 @@ func (r *TourRepository) Delete(ctx context.Context, id uuid.UUID) error {
 			return err
 		}
 		if err = item.CanDelete(); err != nil {
+			return err
+		}
+		if err = checkSeats(tx, id, 0); err != nil {
+			return err
+		}
+		if err = tx.Exec("DELETE FROM notifications WHERE tour_id=? AND event_key LIKE 'reminder-%'", id).Error; err != nil {
 			return err
 		}
 		return tx.Table("tours").Where("id = ?", id).Update("deleted_at", gorm.Expr("now()")).Error

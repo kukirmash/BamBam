@@ -60,6 +60,8 @@ func run() error {
 		Buses:     service.NewBusService(repository.NewBusRepository(db)),
 		Tours:     service.NewTourService(repository.NewTourRepository(db)),
 		Reviews:   service.NewReviewService(repository.NewReviewRepository(db)),
+		Bookings:  service.NewBookingService(repository.NewBookingRepository(db)),
+		BankKey:   cfg.BankKey,
 		Incidents: service.NewIncidentService(repository.NewIncidentRepository(db)),
 	}
 	return transport.Serve(services, cfg.TLSCert, cfg.TLSKey)

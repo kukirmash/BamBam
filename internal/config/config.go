@@ -15,6 +15,7 @@ import (
 // Config содержит настройки PostgreSQL, ключи для JWT и паспортных данных, а также пути к файлам TLS.
 type Config struct {
 	DSN                    string
+	BankKey                string
 	JWTSecret, PassportKey []byte
 	TLSCert, TLSKey        string
 }
@@ -57,5 +58,5 @@ func Load() (Config, error) {
 		User: url.UserPassword(os.Getenv("POSTGRES_USER"), os.Getenv("POSTGRES_PASSWORD")),
 		Path: "/" + os.Getenv("POSTGRES_DB"), RawQuery: "sslmode=disable"}
 
-	return Config{DSN: dsn.String(), JWTSecret: secret, PassportKey: key, TLSCert: os.Getenv("TLS_CERT"), TLSKey: os.Getenv("TLS_KEY")}, nil
+	return Config{DSN: dsn.String(), BankKey: os.Getenv("BANK_API_KEY"), JWTSecret: secret, PassportKey: key, TLSCert: os.Getenv("TLS_CERT"), TLSKey: os.Getenv("TLS_KEY")}, nil
 }

@@ -59,7 +59,7 @@ func newFleetFixture(t *testing.T) fleetFixture {
 	if err != nil {
 		t.Fatal(err)
 	}
-	r := New(Services{Auth: auth, Reviews: service.NewReviewService(repository.NewReviewRepository(db)), Tours: service.NewTourService(repository.NewTourRepository(db)), Buses: service.NewBusService(repository.NewBusRepository(db)), Incidents: service.NewIncidentService(repository.NewIncidentRepository(db))})
+	r := New(Services{Auth: auth, Bookings: service.NewBookingService(repository.NewBookingRepository(db)), BankKey: strings.Repeat("b", 32), Reviews: service.NewReviewService(repository.NewReviewRepository(db)), Tours: service.NewTourService(repository.NewTourRepository(db)), Buses: service.NewBusService(repository.NewBusRepository(db)), Incidents: service.NewIncidentService(repository.NewIncidentRepository(db))})
 	account := service.Account{FirstName: "Анна", LastName: "Иванова", Phone: "+79000000000", BirthDate: "1990-01-01", Password: "admin-test"}
 	if err = auth.CreateAdmin(ctx, account); err != nil {
 		t.Fatal(err)

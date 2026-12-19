@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"time"
 
+	"bambam/internal/domain/booking"
 	"bambam/internal/domain/identity"
 	"bambam/internal/domain/tour"
 	"bambam/internal/service"
@@ -46,9 +47,12 @@ func registerTours(api *gin.RouterGroup, auth handler, tours TourService) {
 // ------------------------------------------------------------------------------
 // tourError различает ошибки ввода, прав и конфликты расписания.
 func tourError(c *gin.Context, err error) {
+	var conflict booking.Conflict
 	var invalid tour.Invalid
 	var shortage *tour.Shortage
 	switch {
+	case errors.As(err, &conflict):
+		problem(c, 409, err.Error())
 	case errors.Is(err, tour.ErrNotAssigned):
 		fail(c, service.ErrForbidden)
 	case errors.Is(err, tour.ErrTourNotFound):
