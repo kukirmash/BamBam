@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"bambam/internal/domain/identity"
+	"bambam/internal/domain/review"
 	"bambam/internal/service"
 
 	"github.com/gin-gonic/gin"
@@ -53,6 +54,7 @@ type Services struct {
 	Buses     BusService
 	Incidents IncidentService
 	Tours     TourService
+	Reviews   ReviewService
 }
 
 // ------------------------------------------------------------------------------
@@ -65,7 +67,11 @@ func New(services Services) *gin.Engine {
 	// В журнал пишем шаблон маршрута и статус. Тело запроса и токены остаются вне логов.
 	r.Use(func(c *gin.Context) {
 		start := time.Now()
-		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 16384)
+		limit := int64(16384)
+		if c.ContentType() == "multipart/form-data" && (c.FullPath() == "/api/v1/reviews" || c.FullPath() == "/api/v1/reviews/:id") {
+			limit += review.MaxPhotoSize
+		}
+		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, limit)
 		defer func() {
 			if recover() != nil {
 				fail(c, errors.New("panic"))
@@ -98,6 +104,7 @@ func New(services Services) *gin.Engine {
 	registerBuses(api, h, services.Buses)
 	registerIncidents(api, h, services.Incidents)
 	registerTours(api, h, services.Tours)
+	registerReviews(api, h, services.Reviews)
 
 	return r
 }
