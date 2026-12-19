@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -14,6 +15,7 @@ import (
 	"bambam/internal/service"
 
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 	swaggerFiles "github.com/swaggo/files/v2"
 )
 
@@ -43,7 +45,7 @@ type handler struct {
 
 // ------------------------------------------------------------------------------
 // New настраивает маршруты Gin, журналирование запросов и Swagger UI.
-func New(auth AuthService, points PointService) *gin.Engine {
+func New(auth AuthService, points PointService, routes RouteService) *gin.Engine {
 	// Отклоняем лишние поля, например role при самостоятельной регистрации.
 	gin.EnableJsonDecoderDisallowUnknownFields()
 
@@ -80,6 +82,7 @@ func New(auth AuthService, points PointService) *gin.Engine {
 	api.POST("/auth/logout", h.protected(h.logout))
 	api.POST("/staff", h.protected(h.staff))
 	registerPoints(api, h, points)
+	registerRoutes(api, h, routes)
 
 	return r
 }
@@ -230,4 +233,29 @@ func (h handler) adminOnly() gin.HandlerFunc {
 		}
 		c.Next()
 	})
+}
+
+// ------------------------------------------------------------------------------
+// withID разбирает UUID из пути до передачи запроса обработчику.
+func withID(next func(*gin.Context, uuid.UUID)) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		id, err := uuid.Parse(c.Param("id"))
+		if err != nil || id == uuid.Nil {
+			problem(c, 400, "Некорректный UUID")
+			return
+		}
+		next(c, id)
+	}
+}
+
+// ------------------------------------------------------------------------------
+// pagination проверяет номер страницы и размер выборки для справочников.
+func pagination(c *gin.Context) (int, int, bool) {
+	page, errPage := strconv.ParseInt(c.DefaultQuery("page", "1"), 10, 32)
+	limit, errLimit := strconv.Atoi(c.DefaultQuery("limit", "20"))
+	if errPage != nil || errLimit != nil || page < 1 || limit < 1 || limit > 100 {
+		problem(c, 400, "Укажите page от 1 и limit от 1 до 100")
+		return 0, 0, false
+	}
+	return int(page), limit, true
 }

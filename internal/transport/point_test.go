@@ -35,10 +35,17 @@ func (pointAuth) Authenticate(_ context.Context, token string) (service.Principa
 }
 
 // ------------------------------------------------------------------------------
-// pointRequest выполняет запрос и проверяет его HTTP-статус.
+// pointRequest выполняет запрос к справочнику точек.
 func pointRequest(t *testing.T, r *gin.Engine, token, method, path, body string, want int) string {
 	t.Helper()
-	req := httptest.NewRequest(method, "/api/v1/points"+path, strings.NewReader(body))
+	return catalogRequest(t, r, token, method, "/points"+path, body, want)
+}
+
+// ------------------------------------------------------------------------------
+// catalogRequest выполняет запрос к API и проверяет статус ответа.
+func catalogRequest(t *testing.T, r *gin.Engine, token, method, path, body string, want int) string {
+	t.Helper()
+	req := httptest.NewRequest(method, "/api/v1"+path, strings.NewReader(body))
 	if token != "" {
 		req.Header.Set("Authorization", "Bearer "+token)
 	}
@@ -54,7 +61,7 @@ func pointRequest(t *testing.T, r *gin.Engine, token, method, path, body string,
 // ------------------------------------------------------------------------------
 // TestPointAccess проверяет запрет доступа и отклонение неверных данных до вызова БД.
 func TestPointAccess(t *testing.T) {
-	r := New(pointAuth{}, service.NewPointService(nil))
+	r := New(pointAuth{}, service.NewPointService(nil), nil)
 	for _, method := range []string{"GET", "POST", "PUT", "PATCH", "DELETE"} {
 		path := ""
 		if method != "GET" && method != "POST" {
@@ -81,8 +88,8 @@ func TestPointAccess(t *testing.T) {
 }
 
 // ------------------------------------------------------------------------------
-// pointDB создаёт временную схему и проверяет обе миграции справочника.
-func pointDB(t *testing.T) *gorm.DB {
+// catalogDB создаёт временную схему и проверяет миграции справочников.
+func catalogDB(t *testing.T) *gorm.DB {
 	t.Helper()
 	dsn := os.Getenv("TEST_DATABASE_URL")
 	if dsn == "" {
@@ -138,6 +145,18 @@ func pointDB(t *testing.T) *gorm.DB {
 	if err := pool.QueryRow("SELECT id FROM point_history WHERE point_id=$1 AND revision=$2", oldPoint, oldID).Scan(&historyID); err != nil || historyID == uuid.Nil {
 		t.Fatal("history migration", err)
 	}
+	migrate("000004_routes", "up")
+	t.Cleanup(func() { migrate("000004_routes", "down") })
+	legacyRoute := uuid.New()
+	if _, err := pool.Exec("INSERT INTO routes(id,name,format,description,program,deleted_at) VALUES ($1,'Архив','BUS','Описание','Программа',now())", legacyRoute); err != nil {
+		t.Fatal(err)
+	}
+	migrate("000005_route_description", "up")
+	t.Cleanup(func() { migrate("000005_route_description", "down") })
+	var description string
+	if err := pool.QueryRow("SELECT description FROM routes WHERE id=$1", legacyRoute).Scan(&description); err != nil || description != "Описание\n\nПрограмма" {
+		t.Fatal("route description migration", err)
+	}
 	db, err := gorm.Open(postgres.New(postgres.Config{Conn: pool}), &gorm.Config{TranslateError: true})
 	if err != nil {
 		t.Fatal(err)
@@ -148,7 +167,7 @@ func pointDB(t *testing.T) *gorm.DB {
 // ------------------------------------------------------------------------------
 // TestPointCRUD проверяет жизненный цикл точки, историю и ограничения маршрута.
 func TestPointCRUD(t *testing.T) {
-	db := pointDB(t)
+	db := catalogDB(t)
 	manager, err := token.NewJWTManager(bytes.Repeat([]byte{1}, 32))
 	if err != nil {
 		t.Fatal(err)
@@ -165,7 +184,7 @@ func TestPointCRUD(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	r := New(auth, service.NewPointService(repository.NewPointRepository(db)))
+	r := New(auth, service.NewPointService(repository.NewPointRepository(db)), service.NewRouteService(repository.NewRouteRepository(db)))
 	pointRequest(t, r, tokens.RefreshToken, "GET", "", "", 401)
 	old := tokens
 	tokens, err = auth.Refresh(t.Context(), old.RefreshToken)
@@ -192,6 +211,12 @@ func TestPointCRUD(t *testing.T) {
 		t.Fatal(body)
 	}
 	path := "/" + p.ID.String()
+	var route model.Route
+	routeBody := catalogRequest(t, r, tokens.AccessToken, "POST", "/routes", `{"name":"Тест","format":"BUS","points":[{"position":1,"pointId":"`+p.ID.String()+`"}]}`, 201)
+	if err := json.Unmarshal([]byte(routeBody), &route); err != nil || route.ID == uuid.Nil {
+		t.Fatal(routeBody)
+	}
+	routePath := "/routes/" + route.ID.String()
 	for i, role := range []model.Role{model.RoleClient, model.RoleGuide, model.RoleDriver} {
 		account := admin
 		account.Phone = []string{"+79000000001", "+79000000002", "+79000000003"}[i]
@@ -210,9 +235,11 @@ func TestPointCRUD(t *testing.T) {
 		}
 		for _, method := range []string{"GET", "POST"} {
 			pointRequest(t, r, pair.AccessToken, method, "", "", 403)
+			catalogRequest(t, r, pair.AccessToken, method, "/routes", "", 403)
 		}
 		for _, method := range []string{"GET", "PUT", "PATCH", "DELETE"} {
 			pointRequest(t, r, pair.AccessToken, method, path, "", 403)
+			catalogRequest(t, r, pair.AccessToken, method, routePath, "", 403)
 		}
 	}
 	if call("GET", path, "", 200) != body || call("GET", "?page=1&limit=1", "", 200) != "["+body+"]" {
@@ -228,19 +255,13 @@ func TestPointCRUD(t *testing.T) {
 	if replaced != call("GET", path, "", 200) || !strings.Contains(replaced, `"description":""`) {
 		t.Fatal(replaced)
 	}
-	route := uuid.New()
-	if err := db.Exec("INSERT INTO route_points(route_id,position,point_id) VALUES (?,1,?)", route, p.ID).Error; err != nil {
-		t.Fatal(err)
-	}
-	if !strings.Contains(call("DELETE", path, "", 409), route.String()) {
+	if !strings.Contains(call("DELETE", path, "", 409), route.ID.String()) {
 		t.Fatal("missing route ID")
 	}
 	if call("GET", path, "", 200) != replaced {
 		t.Fatal("point changed on conflict")
 	}
-	if err := db.Exec("DELETE FROM route_points WHERE route_id = ?", route).Error; err != nil {
-		t.Fatal(err)
-	}
+	catalogRequest(t, r, tokens.AccessToken, "DELETE", routePath, "", 204)
 	call("DELETE", path, "", 204)
 	call("GET", path, "", 404)
 	call("DELETE", path, "", 404)
@@ -256,17 +277,17 @@ func TestPointCRUD(t *testing.T) {
 }
 
 // ------------------------------------------------------------------------------
-// TestPointSwagger сверяет маршруты справочника с операциями OpenAPI.
-func TestPointSwagger(t *testing.T) {
+// TestCatalogSwagger сверяет маршруты справочника с операциями OpenAPI.
+func TestCatalogSwagger(t *testing.T) {
 	var doc struct {
 		Paths map[string]map[string]any `yaml:"paths"`
 	}
 	if err := yaml.Unmarshal(spec, &doc); err != nil {
 		t.Fatal(err)
 	}
-	for _, route := range New(pointAuth{}, nil).Routes() {
+	for _, route := range New(pointAuth{}, nil, nil).Routes() {
 		path := strings.TrimPrefix(route.Path, "/api/v1")
-		if strings.HasPrefix(path, "/points") && doc.Paths[strings.Replace(path, ":id", "{id}", 1)][strings.ToLower(route.Method)] == nil {
+		if (strings.HasPrefix(path, "/points") || strings.HasPrefix(path, "/routes")) && doc.Paths[strings.Replace(path, ":id", "{id}", 1)][strings.ToLower(route.Method)] == nil {
 			t.Errorf("missing operation %s %s", route.Method, path)
 		}
 	}

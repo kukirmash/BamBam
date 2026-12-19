@@ -3,7 +3,7 @@ classDiagram
 
     class Person["Физическое лицо"] {
         <<abstract>>
-        +код: String
+        +код: Uuid
         +фамилия: String
         +имя: String
         +отчество: String [0..1]
@@ -44,18 +44,18 @@ classDiagram
     class Attendance["Отметка явки"] {
         +результат: String
         +времяОтметки: DateTime
-        +кодГида: String
+        +кодГида: Uuid
     }
 
     class Bus["Автобус"] {
-        +код: String
+        +код: Uuid
         +госномер: String
         +пассажирскихМест: Integer
         +доступен: Boolean
     }
 
     class Tour["Экскурсия (выезд)"] {
-        +код: String
+        +код: Uuid
         +начало: DateTime
         +окончание: DateTime
         +цена: Decimal
@@ -89,15 +89,14 @@ classDiagram
     }
 
     class Route["Маршрут"] {
-        +код: String
+        +код: Uuid
         +название: String
         +описание: String
         +форматЭкскурсии: String
-        +программа: String
     }
 
     class Point["Точка"] {
-        +код: String
+        +код: Uuid
         +название: String
         +описание: String
         +широта: Float
@@ -121,7 +120,7 @@ classDiagram
     }
 
     class Payment["Попытка оплаты"] {
-        +кодЗапроса: String
+        +кодЗапроса: Uuid
         +времяЗапроса: DateTime
         +сумма: Decimal
         +статус: String
@@ -138,7 +137,7 @@ classDiagram
     }
 
     class Refund["Запрос на возврат"] {
-        +кодЗапроса: String
+        +кодЗапроса: Uuid
         +времяЗапроса: DateTime
         +сумма: Decimal
         +статус: String

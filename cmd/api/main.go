@@ -54,5 +54,6 @@ func run() error {
 		return transport.RunCommand(context.Background(), auth, os.Args[1], os.Stdin)
 	}
 	points := service.NewPointService(repository.NewPointRepository(db))
-	return transport.Serve(auth, points, cfg.TLSCert, cfg.TLSKey)
+	routes := service.NewRouteService(repository.NewRouteRepository(db))
+	return transport.Serve(auth, points, routes, cfg.TLSCert, cfg.TLSKey)
 }

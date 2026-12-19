@@ -197,10 +197,142 @@ paths:
                   routeIds:
                     type: array
                     items: {type: string, format: uuid}
+  /routes:
+    get:
+      tags: [Маршруты]
+      summary: Получить страницу справочника маршрутов (ADMIN)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: page, in: query, schema: {type: integer, minimum: 1, default: 1}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+      responses:
+        '200':
+          description: Маршруты по названию и идентификатору
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Route'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Требуется роль ADMIN}
+    post:
+      tags: [Маршруты]
+      summary: Создать маршрут (ADMIN)
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RouteInput'}
+      responses:
+        '201': {$ref: '#/components/responses/RouteResult'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Требуется роль ADMIN}
+        '422': {$ref: '#/components/responses/Invalid'}
+  /routes/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    get:
+      tags: [Маршруты]
+      summary: Получить маршрут (ADMIN)
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {$ref: '#/components/responses/RouteResult'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Требуется роль ADMIN}
+        '404': {description: Маршрут не найден}
+    put:
+      tags: [Маршруты]
+      summary: Заменить карточку маршрута (ADMIN)
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RouteInput'}
+      responses:
+        '200': {$ref: '#/components/responses/RouteResult'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Требуется роль ADMIN}
+        '404': {description: Маршрут не найден}
+        '422': {$ref: '#/components/responses/Invalid'}
+    patch:
+      tags: [Маршруты]
+      summary: Изменить отдельные поля маршрута (ADMIN)
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RoutePatch'}
+      responses:
+        '200': {$ref: '#/components/responses/RouteResult'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Требуется роль ADMIN}
+        '404': {description: Маршрут не найден}
+        '422': {$ref: '#/components/responses/Invalid'}
+    delete:
+      tags: [Маршруты]
+      summary: Исключить маршрут из планирования (ADMIN)
+      security: [{bearerAuth: []}]
+      responses:
+        '204': {description: Маршрут удалён}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Требуется роль ADMIN}
+        '404': {description: Маршрут не найден}
 components:
   securitySchemes:
     bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}
   schemas:
+    RoutePoint:
+      type: object
+      required: [pointId, position]
+      properties:
+        pointId: {type: string, format: uuid, description: UUID существующей точки}
+        position: {type: integer, format: int32, minimum: 1, description: Уникальный номер остановки внутри маршрута}
+    RoutePatch:
+      type: object
+      minProperties: 1
+      properties:
+        name: {type: string, minLength: 1, example: Площади Петербурга}
+        description: {type: string, example: Прогулка по историческому центру}
+        format: {type: string, enum: [WALKING, BUS]}
+        points:
+          type: array
+          description: Полный список остановок. Порядок задаётся полем position.
+          minItems: 1
+          items: {$ref: '#/components/schemas/RoutePoint'}
+        photos:
+          type: array
+          items: {type: string, format: uri}
+          example: ['https://example.org/square.jpg']
+        cover:
+          type: string
+          format: uri
+          nullable: true
+          description: URL из photos. Передайте null для снятия обложки.
+          example: 'https://example.org/square.jpg'
+    RouteInput:
+      allOf:
+        - $ref: '#/components/schemas/RoutePatch'
+        - type: object
+          required: [name, format, points]
+    Route:
+      allOf:
+        - $ref: '#/components/schemas/RouteInput'
+        - type: object
+          required: [id, description, photos, cover]
+          properties:
+            id: {type: string, format: uuid}
     PointPatch:
       type: object
       minProperties: 1
@@ -264,6 +396,11 @@ components:
         email: {type: string}
         birthDate: {type: string, format: date-time}
   responses:
+    RouteResult:
+      description: Карточка маршрута с остановками в порядке посещения
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Route'}
     PointResult:
       description: Карточка точки
       content:

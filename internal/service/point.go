@@ -92,16 +92,25 @@ func (in PointInput) apply(p *model.Point, replace bool) error {
 	if p.Name == "" || p.Latitude < -90 || p.Latitude > 90 || p.Longitude < -180 || p.Longitude > 180 {
 		return ErrInvalidPoint
 	}
-	for _, photo := range p.Photos {
-		u, err := url.Parse(photo)
-		if err != nil || u.Hostname() == "" || (u.Scheme != "https" && u.Scheme != "http") || strings.ContainsAny(photo, " \t\r\n") {
-			return ErrInvalidPoint
-		}
-	}
-	if p.Cover != nil && !slices.Contains(p.Photos, *p.Cover) {
+	if !validGallery(p.Photos, p.Cover) {
 		return ErrInvalidPoint
 	}
 	return nil
+}
+
+// ------------------------------------------------------------------------------
+// validGallery проверяет адреса фотографий и принадлежность обложки галерее.
+func validGallery(photos []string, cover *string) bool {
+	for _, photo := range photos {
+		u, err := url.Parse(photo)
+		if err != nil || u.Hostname() == "" || (u.Scheme != "https" && u.Scheme != "http") || strings.ContainsAny(photo, " \t\r\n") {
+			return false
+		}
+	}
+	if cover != nil && !slices.Contains(photos, *cover) {
+		return false
+	}
+	return true
 }
 
 // ------------------------------------------------------------------------------

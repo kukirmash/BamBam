@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"net/http"
-	"strconv"
 
 	"bambam/internal/model"
 	"bambam/internal/service"
@@ -36,23 +35,10 @@ func registerPoints(api *gin.RouterGroup, auth handler, points PointService) {
 	group := api.Group("/points", auth.adminOnly())
 	group.POST("", h.create)
 	group.GET("", h.list)
-	group.GET("/:id", withPointID(h.get))
-	group.PUT("/:id", withPointID(h.update))
-	group.PATCH("/:id", withPointID(h.update))
-	group.DELETE("/:id", withPointID(h.delete))
-}
-
-// ------------------------------------------------------------------------------
-// withPointID разбирает UUID из пути до передачи запроса обработчику.
-func withPointID(next func(*gin.Context, uuid.UUID)) gin.HandlerFunc {
-	return func(c *gin.Context) {
-		id, err := uuid.Parse(c.Param("id"))
-		if err != nil || id == uuid.Nil {
-			problem(c, 400, "Некорректный UUID точки")
-			return
-		}
-		next(c, id)
-	}
+	group.GET("/:id", withID(h.get))
+	group.PUT("/:id", withID(h.update))
+	group.PATCH("/:id", withID(h.update))
+	group.DELETE("/:id", withID(h.delete))
 }
 
 // ------------------------------------------------------------------------------
@@ -91,13 +77,11 @@ func (h pointHandler) create(c *gin.Context) {
 // ------------------------------------------------------------------------------
 // list проверяет параметры страницы и возвращает массив точек.
 func (h pointHandler) list(c *gin.Context) {
-	page, errPage := strconv.ParseInt(c.DefaultQuery("page", "1"), 10, 32)
-	limit, errLimit := strconv.Atoi(c.DefaultQuery("limit", "20"))
-	if errPage != nil || errLimit != nil || page < 1 || limit < 1 || limit > 100 {
-		problem(c, 400, "Укажите page от 1 и limit от 1 до 100")
+	page, limit, ok := pagination(c)
+	if !ok {
 		return
 	}
-	points, err := h.points.List(c.Request.Context(), int(page), limit)
+	points, err := h.points.List(c.Request.Context(), page, limit)
 	if err != nil {
 		pointError(c, err)
 		return
