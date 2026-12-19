@@ -8,6 +8,7 @@ import (
 	"slices"
 
 	"bambam/internal/domain/catalog"
+	"bambam/internal/domain/tour"
 
 	"github.com/google/uuid"
 	"gorm.io/gorm"
@@ -126,6 +127,11 @@ func (r *RouteRepository) Update(ctx context.Context, id uuid.UUID, apply func(*
 		if err = apply(&result); err != nil {
 			return err
 		}
+		if old.Format != result.Format {
+			if err = checkRouteAssignments(tx, id); err != nil {
+				return err
+			}
+		}
 		if err = archiveRoute(tx, old, "UPDATE"); err != nil {
 			return err
 		}
@@ -151,6 +157,9 @@ func (r *RouteRepository) Delete(ctx context.Context, id uuid.UUID) error {
 		if err != nil {
 			return err
 		}
+		if err = checkRouteAssignments(tx, id); err != nil {
+			return err
+		}
 		if err = archiveRoute(tx, route, "DELETE"); err != nil {
 			return err
 		}
@@ -159,4 +168,17 @@ func (r *RouteRepository) Delete(ctx context.Context, id uuid.UUID) error {
 		}
 		return tx.Where("route_id = ?", id).Delete(&catalog.RoutePoint{}).Error
 	})
+}
+
+// ------------------------------------------------------------------------------
+// checkRouteAssignments защищает формат и маршрут запланированных и текущих выездов.
+func checkRouteAssignments(tx *gorm.DB, id uuid.UUID) error {
+	var n int64
+	if err := tx.Table("tours").Where("route_id = ? AND deleted_at IS NULL AND status IN ?", id, []tour.Status{tour.Planned, tour.Running}).Count(&n).Error; err != nil {
+		return err
+	}
+	if n > 0 {
+		return tour.ErrPlanInUse
+	}
+	return nil
 }

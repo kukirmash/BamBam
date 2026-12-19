@@ -40,7 +40,7 @@ func (r *IncidentRepository) Report(ctx context.Context, tourID uuid.UUID, repor
 	var result tour.Incident
 	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var assignment tour.Assignment
-		err := tx.Table("tours").Select("id AS tour_id, guide_id").Clauses(clause.Locking{Strength: "SHARE"}).Take(&assignment, "id = ?", tourID).Error
+		err := tx.Table("tours").Select("id AS tour_id, guide_id").Clauses(clause.Locking{Strength: "SHARE"}).Take(&assignment, "id = ? AND deleted_at IS NULL", tourID).Error
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return tour.ErrTourNotFound
 		}

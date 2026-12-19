@@ -165,6 +165,7 @@ classDiagram
     Ticket "1" -- "0..1" Attendance
     Attendance "1" -- "0..1" Review
     Client "1" -- "0..*" Review : публикует
+    Tour "1" -- "0..*" Review : относится к
     Contract "1" -- "0..1" Invoice
     Invoice "1" -- "0..*" Payment
     Payment "1" -- "0..1" Receipt

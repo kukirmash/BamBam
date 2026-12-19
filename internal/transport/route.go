@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"bambam/internal/domain/catalog"
+	"bambam/internal/domain/tour"
 	"bambam/internal/service"
 
 	"github.com/gin-gonic/gin"
@@ -46,6 +47,8 @@ func routeError(c *gin.Context, err error) {
 	switch {
 	case errors.As(err, &invalid):
 		problem(c, 422, invalid.Error())
+	case errors.Is(err, tour.ErrPlanInUse):
+		problem(c, 409, err.Error())
 	case errors.Is(err, catalog.ErrUnknownPoint):
 		problem(c, 422, catalog.ErrUnknownPoint.Error())
 	case errors.Is(err, catalog.ErrNotFound):

@@ -13,14 +13,16 @@ import (
 	"bambam/internal/testutil"
 	"bambam/internal/token"
 
+	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
+	"gorm.io/gorm"
 )
 
 // ------------------------------------------------------------------------------
 // TestFleetPermissions проверяет запрет доступа до чтения тела и обращения к БД.
 func TestFleetPermissions(t *testing.T) {
 	r := New(Services{Auth: pointAuth{}})
-	for _, resource := range []string{"/buses", "/incidents"} {
+	for _, resource := range []string{"/buses", "/incidents", "/tours"} {
 		for _, op := range []struct{ method, suffix string }{{"POST", ""}, {"GET", ""}, {"GET", "/id"}, {"PATCH", "/id"}, {"PUT", "/id"}, {"DELETE", "/id"}} {
 			path := resource + op.suffix
 			catalogRequest(t, r, "", op.method, path, "", 401)
@@ -35,8 +37,18 @@ func TestFleetPermissions(t *testing.T) {
 }
 
 // ------------------------------------------------------------------------------
-// TestFleetHTTP проверяет оба справочника с настоящими сессиями двух гидов и администратора.
-func TestFleetHTTP(t *testing.T) {
+// fleetFixture объединяет тестовые учётные записи и подключённые сервисы.
+type fleetFixture struct {
+	db                            *gorm.DB
+	r                             *gin.Engine
+	admin, guide, other           string
+	gid, otherID, driver, adminID uuid.UUID
+}
+
+// ------------------------------------------------------------------------------
+// newFleetFixture создаёт сессии администратора и двух гидов.
+func newFleetFixture(t *testing.T) fleetFixture {
+	t.Helper()
 	db := testutil.Postgres(t)
 	ctx := t.Context()
 	manager, err := token.NewJWTManager(bytes.Repeat([]byte{1}, 32))
@@ -47,7 +59,7 @@ func TestFleetHTTP(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	r := New(Services{Auth: auth, Buses: service.NewBusService(repository.NewBusRepository(db)), Incidents: service.NewIncidentService(repository.NewIncidentRepository(db))})
+	r := New(Services{Auth: auth, Tours: service.NewTourService(repository.NewTourRepository(db)), Buses: service.NewBusService(repository.NewBusRepository(db)), Incidents: service.NewIncidentService(repository.NewIncidentRepository(db))})
 	account := service.Account{FirstName: "Анна", LastName: "Иванова", Phone: "+79000000000", BirthDate: "1990-01-01", Password: "admin-test"}
 	if err = auth.CreateAdmin(ctx, account); err != nil {
 		t.Fatal(err)
@@ -78,22 +90,41 @@ func TestFleetHTTP(t *testing.T) {
 	guide := login()
 	otherID := staff("+79000000003", identity.RoleGuide)
 	other := login()
-	call := func(who, method, path, body string, want int) string {
+	return fleetFixture{db, r, admin, guide, other, gid, otherID, driver, principal.User.ID}
+}
+
+// ------------------------------------------------------------------------------
+// request выполняет запрос с токеном выбранного участника.
+func (f fleetFixture) request(t *testing.T) func(string, string, string, string, int) string {
+	return func(who, method, path, body string, want int) string {
 		t.Helper()
-		return catalogRequest(t, r, who, method, path, body, want)
+		return catalogRequest(t, f.r, who, method, path, body, want)
 	}
-	idOf := func(body string) uuid.UUID {
-		var v struct{ ID uuid.UUID }
-		if err := json.Unmarshal([]byte(body), &v); err != nil || v.ID == uuid.Nil {
-			t.Fatal(body)
-		}
-		return v.ID
+}
+
+// ------------------------------------------------------------------------------
+// responseID извлекает UUID из созданной карточки.
+func responseID(t *testing.T, body string) uuid.UUID {
+	t.Helper()
+	var v struct{ ID uuid.UUID }
+	if err := json.Unmarshal([]byte(body), &v); err != nil || v.ID == uuid.Nil {
+		t.Fatal(body)
 	}
+	return v.ID
+}
+
+// ------------------------------------------------------------------------------
+// TestFleetHTTP проверяет справочники автобусов и происшествий.
+func TestFleetHTTP(t *testing.T) {
+	f := newFleetFixture(t)
+	db, admin, guide, other, gid, driver, otherID := f.db, f.admin, f.guide, f.other, f.gid, f.driver, f.otherID
+	call := f.request(t)
+	var err error
 	const busBody = `{"plate":"а 123 вс 78","capacity":24,"available":true}`
 	call(guide, "GET", "/buses", "", 403)
 	call(admin, "POST", "/buses", `{"plate":"А","capacity":0,"available":true}`, 422)
 	bus := call(admin, "POST", "/buses", busBody, 201)
-	bid := idOf(bus)
+	bid := responseID(t, bus)
 	bp := "/buses/" + bid.String()
 	call(admin, "POST", "/buses", busBody, 409)
 	if call(admin, "GET", bp, "", 200) != bus || call(admin, "GET", "/buses?limit=1", "", 200) != "["+bus+"]" {
@@ -124,14 +155,14 @@ func TestFleetHTTP(t *testing.T) {
 	call(other, "POST", "/incidents", body, 403)
 	call(guide, "POST", "/incidents", `{"decision":"Прекратить"}`, 403)
 	fromAdmin := call(admin, "POST", "/incidents", body, 201)
-	if !strings.Contains(fromAdmin, principal.User.ID.String()) || !strings.Contains(fromAdmin, gid.String()) {
+	if !strings.Contains(fromAdmin, f.adminID.String()) || !strings.Contains(fromAdmin, gid.String()) {
 		t.Fatal(fromAdmin)
 	}
-	ap := "/incidents/" + idOf(fromAdmin).String()
+	ap := "/incidents/" + responseID(t, fromAdmin).String()
 	call(guide, "GET", ap, "", 200)
 	call(admin, "DELETE", ap, "", 204)
 	event := call(guide, "POST", "/incidents", body, 201)
-	path := "/incidents/" + idOf(event).String()
+	path := "/incidents/" + responseID(t, event).String()
 	if call(guide, "GET", "/incidents?tourId="+trip.String(), "", 200) != "["+event+"]" || call(other, "GET", "/incidents", "", 200) != "[]" {
 		t.Fatal("guide scope")
 	}

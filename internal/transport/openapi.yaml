@@ -263,6 +263,7 @@ paths:
         '200': {$ref: '#/components/responses/RouteResult'}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
+        '409': {description: Маршрут используется активной экскурсией}
         '403': {description: Требуется роль ADMIN}
         '404': {description: Маршрут не найден}
         '422': {$ref: '#/components/responses/Invalid'}
@@ -279,6 +280,7 @@ paths:
         '200': {$ref: '#/components/responses/RouteResult'}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
+        '409': {description: Маршрут используется активной экскурсией}
         '403': {description: Требуется роль ADMIN}
         '404': {description: Маршрут не найден}
         '422': {$ref: '#/components/responses/Invalid'}
@@ -290,8 +292,141 @@ paths:
         '204': {description: Маршрут удалён}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
+        '409': {description: Маршрут используется активной экскурсией}
         '403': {description: Требуется роль ADMIN}
         '404': {description: Маршрут не найден}
+  /tours:
+    get:
+      tags: [Экскурсии]
+      summary: Получить список экскурсий (ADMIN)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: page, in: query, schema: {type: integer, minimum: 1, default: 1}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+        - {name: guideId, in: query, schema: {type: string, format: uuid}}
+        - {name: driverId, in: query, schema: {type: string, format: uuid}}
+        - {name: busId, in: query, schema: {type: string, format: uuid}}
+        - {name: routeId, in: query, schema: {type: string, format: uuid}}
+        - {name: from, in: query, schema: {type: string, format: date-time}}
+        - {name: to, in: query, schema: {type: string, format: date-time}}
+        - {name: status, in: query, schema: {$ref: '#/components/schemas/TourStatus'}}
+      responses:
+        '200':
+          description: Страница списка
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Tour'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Недостаточно прав}
+    post:
+      tags: [Экскурсии]
+      summary: Создать экскурсию (ADMIN)
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TourInput'}
+      responses:
+        '201': {$ref: '#/components/responses/TourResult'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Недостаточно прав}
+        '409': {description: Конфликт расписания или статуса}
+        '422': {$ref: '#/components/responses/Invalid'}
+  /tours/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    get:
+      tags: [Экскурсии]
+      summary: Получить экскурсию (ADMIN)
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {$ref: '#/components/responses/TourResult'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Недостаточно прав}
+        '404': {description: Запись не найдена или недоступна}
+    put:
+      tags: [Экскурсии]
+      summary: Заменить данные экскурсии (ADMIN)
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TourInput'}
+      responses:
+        '200': {$ref: '#/components/responses/TourResult'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Недостаточно прав}
+        '404': {description: Запись не найдена или недоступна}
+        '409': {description: Конфликт расписания или статуса}
+        '422': {$ref: '#/components/responses/Invalid'}
+    patch:
+      tags: [Экскурсии]
+      summary: Изменить экскурсию (ADMIN)
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TourPatch'}
+      responses:
+        '200': {$ref: '#/components/responses/TourResult'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Недостаточно прав}
+        '404': {description: Запись не найдена или недоступна}
+        '409': {description: Конфликт расписания или статуса}
+        '422': {$ref: '#/components/responses/Invalid'}
+    delete:
+      tags: [Экскурсии]
+      summary: Удалить экскурсию (ADMIN)
+      security: [{bearerAuth: []}]
+      responses:
+        '204': {description: Запись удалена}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Недостаточно прав}
+        '404': {description: Запись не найдена или недоступна}
+        '409': {description: Конфликт расписания или статуса}
+
+  /tours/{id}/status:
+    patch:
+      tags: [Экскурсии]
+      summary: Отменить выезд (ADMIN) или изменить ход своего выезда (GUIDE)
+      description: Администратор отменяет запланированный выезд. Назначенный гид начинает его и затем завершает или прерывает. Для отмены и прерывания требуется reason.
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [status]
+              properties:
+                status: {type: string, enum: [Проводится, Проведена, Прервана, Отменена]}
+                reason: {type: string}
+                deviations: {type: string, description: Отклонения при завершении или прерывании}
+      responses:
+        '204': {description: Статус изменён}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Нет прав на переход или выезд}
+        '404': {description: Выезд не найден}
+        '409': {description: Переход невозможен из текущего состояния}
+        '422': {$ref: '#/components/responses/Invalid'}
   /buses:
     get:
       tags: [Автобусы]
@@ -502,6 +637,47 @@ components:
   securitySchemes:
     bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}
   schemas:
+    TourStatus:
+      type: string
+      enum: [Запланирована, Проводится, Проведена, Прервана, Отменена]
+    TourPatch:
+      type: object
+      minProperties: 1
+      properties:
+        routeId: {type: string, format: uuid}
+        meetingPointId: {type: string, format: uuid}
+        startsAt: {type: string, format: date-time}
+        endsAt: {type: string, format: date-time}
+        price:
+          description: Положительная цена с точностью до двух знаков. В ответе передаётся строкой.
+          oneOf:
+            - {type: string, example: '1250.50'}
+            - {type: number, example: 1250.50}
+        seatLimit: {type: integer, format: int32, minimum: 1}
+        guideId: {type: string, format: uuid}
+        driverId: {type: string, format: uuid, nullable: true}
+        busId: {type: string, format: uuid, nullable: true}
+        pickupPlace: {type: string, nullable: true, description: Обязательно для BUS}
+        pickupAt: {type: string, format: date-time, nullable: true, description: Обязательно для BUS}
+    TourInput:
+      description: При POST и PUT свободные ресурсы подбираются автоматически для пропущенных назначений.
+      allOf:
+        - $ref: '#/components/schemas/TourPatch'
+        - type: object
+          required: [routeId, meetingPointId, startsAt, endsAt, price, seatLimit]
+    Tour:
+      allOf:
+        - $ref: '#/components/schemas/TourInput'
+        - type: object
+          required: [id, guideId, status]
+          properties:
+            id: {type: string, format: uuid}
+            status: {$ref: '#/components/schemas/TourStatus'}
+            actualStart: {type: string, format: date-time}
+            actualEnd: {type: string, format: date-time}
+            registrationClosedAt: {type: string, format: date-time}
+            reason: {type: string}
+            deviations: {type: string}
     BusPatch:
       type: object
       minProperties: 1
@@ -663,6 +839,11 @@ components:
         email: {type: string}
         birthDate: {type: string, format: date-time}
   responses:
+    TourResult:
+      description: Карточка экскурсии
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Tour'}
     BusResult:
       description: Карточка автобуса
       content:

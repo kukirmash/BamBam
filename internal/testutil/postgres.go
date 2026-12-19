@@ -86,6 +86,8 @@ func Postgres(t *testing.T) *gorm.DB {
 	t.Cleanup(func() { migrate("000006_fleet_incidents", "down") })
 	migrate("000007_fleet_journal_api", "up")
 	t.Cleanup(func() { migrate("000007_fleet_journal_api", "down") })
+	migrate("000008_tours", "up")
+	t.Cleanup(func() { migrate("000008_tours", "down") })
 	db, err := gorm.Open(postgres.New(postgres.Config{Conn: pool}), &gorm.Config{TranslateError: true})
 	if err != nil {
 		t.Fatal(err)

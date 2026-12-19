@@ -95,7 +95,7 @@ func (r *BusRepository) changeBus(ctx context.Context, id uuid.UUID, apply func(
 			return err
 		}
 		var ids []uuid.UUID
-		err = tx.Table("tours").Where("bus_id = ? AND status NOT IN ? AND (ends_at > now() OR status = ?)", id, []string{"Отменена", "Проведена", "Прервана"}, "Проводится").
+		err = tx.Table("tours").Where("deleted_at IS NULL AND bus_id = ? AND status NOT IN ? AND (ends_at > now() OR status = ?)", id, []string{"Отменена", "Проведена", "Прервана"}, "Проводится").
 			Where("seat_limit > ? OR NOT ?", result.Capacity(), result.Available()).Order("id").Pluck("id", &ids).Error
 		if err != nil {
 			return err
