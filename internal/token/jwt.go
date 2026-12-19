@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	"bambam/internal/model"
+	"bambam/internal/domain/identity"
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
@@ -39,16 +39,16 @@ func NewJWTManager(secret []byte) (*JWTManager, error) {
 // claims дополняет стандартные поля JWT ролью, идентификатором сессии и типом токена.
 type claims struct {
 	jwt.RegisteredClaims
-	SessionID uuid.UUID  `json:"sid"`
-	Kind      string     `json:"kind"`
-	Role      model.Role `json:"role"`
+	SessionID uuid.UUID     `json:"sid"`
+	Kind      string        `json:"kind"`
+	Role      identity.Role `json:"role"`
 }
 
 // ------------------------------------------------------------------------------
 // Issue выпускает пару токенов со сроком действия в пределах текущей сессии.
-func (m *JWTManager) Issue(role model.Role, session model.Session) (model.Tokens, error) {
+func (m *JWTManager) Issue(role identity.Role, session identity.Session) (identity.Tokens, error) {
 	if session.ID == uuid.Nil || session.UserID == uuid.Nil || session.RefreshID == uuid.Nil {
-		return model.Tokens{}, errors.New("missing session identifiers")
+		return identity.Tokens{}, errors.New("missing session identifiers")
 	}
 	now := time.Now()
 	expiry := now.Add(accessTTL)
@@ -63,40 +63,40 @@ func (m *JWTManager) Issue(role model.Role, session model.Session) (model.Tokens
 	}
 	access, err := sign(accessKind, uuid.New(), expiry)
 	if err != nil {
-		return model.Tokens{}, err
+		return identity.Tokens{}, err
 	}
 	refresh, err := sign(refreshKind, session.RefreshID, session.ExpiresAt)
 	if err != nil {
-		return model.Tokens{}, err
+		return identity.Tokens{}, err
 	}
-	return model.Tokens{AccessToken: access, RefreshToken: refresh}, nil
+	return identity.Tokens{AccessToken: access, RefreshToken: refresh}, nil
 }
 
 // ------------------------------------------------------------------------------
 // VerifyAccess принимает только токены доступа.
-func (m *JWTManager) VerifyAccess(raw string) (model.TokenData, error) {
+func (m *JWTManager) VerifyAccess(raw string) (identity.TokenData, error) {
 	return m.verify(raw, accessKind)
 }
 
 // ------------------------------------------------------------------------------
 // VerifyRefresh принимает только токены обновления.
-func (m *JWTManager) VerifyRefresh(raw string) (model.TokenData, error) {
+func (m *JWTManager) VerifyRefresh(raw string) (identity.TokenData, error) {
 	return m.verify(raw, refreshKind)
 }
 
 // ------------------------------------------------------------------------------
 // verify проверяет алгоритм, подпись, издателя, срок действия и обязательные поля.
-func (m *JWTManager) verify(raw, kind string) (model.TokenData, error) {
+func (m *JWTManager) verify(raw, kind string) (identity.TokenData, error) {
 	var c claims
 	_, err := jwt.ParseWithClaims(raw, &c, func(*jwt.Token) (any, error) { return m.secret, nil },
 		jwt.WithValidMethods([]string{"HS256"}), jwt.WithIssuer(issuer), jwt.WithExpirationRequired(), jwt.WithStrictDecoding())
 	if err != nil || c.Kind != kind || c.SessionID == uuid.Nil || c.Role == "" {
-		return model.TokenData{}, errors.New("invalid JWT")
+		return identity.TokenData{}, errors.New("invalid JWT")
 	}
 	userID, userErr := uuid.Parse(c.Subject)
 	tokenID, tokenErr := uuid.Parse(c.ID)
 	if userErr != nil || tokenErr != nil || userID == uuid.Nil || tokenID == uuid.Nil {
-		return model.TokenData{}, errors.New("invalid JWT identifiers")
+		return identity.TokenData{}, errors.New("invalid JWT identifiers")
 	}
-	return model.TokenData{UserID: userID, Role: c.Role, SessionID: c.SessionID, TokenID: tokenID, ExpiresAt: c.ExpiresAt.Time}, nil
+	return identity.TokenData{UserID: userID, Role: c.Role, SessionID: c.SessionID, TokenID: tokenID, ExpiresAt: c.ExpiresAt.Time}, nil
 }

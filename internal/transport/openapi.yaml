@@ -188,12 +188,15 @@ paths:
         '403': {description: Требуется роль ADMIN}
         '404': {description: Точка не найдена}
         '409':
-          description: Точка используется в маршрутах
+          description: Точка используется в маршрутах или служит местом сбора
           content:
             application/problem+json:
               schema:
                 type: object
                 properties:
+                  tourIds:
+                    type: array
+                    items: {type: string, format: uuid}
                   routeIds:
                     type: array
                     items: {type: string, format: uuid}
@@ -289,10 +292,274 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {description: Требуется роль ADMIN}
         '404': {description: Маршрут не найден}
+  /buses:
+    get:
+      tags: [Автобусы]
+      summary: Получить список автобусов (ADMIN)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: page, in: query, schema: {type: integer, minimum: 1, default: 1}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+      responses:
+        '200':
+          description: Страница списка
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Bus'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Недостаточно прав}
+    post:
+      tags: [Автобусы]
+      summary: Создать автобус (ADMIN)
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/BusInput'}
+      responses:
+        '201': {$ref: '#/components/responses/BusResult'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Недостаточно прав}
+        '409': {description: Госномер занят или есть конфликт с назначениями (tourIds)}
+        '422': {$ref: '#/components/responses/Invalid'}
+  /buses/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    get:
+      tags: [Автобусы]
+      summary: Получить автобус (ADMIN)
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {$ref: '#/components/responses/BusResult'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Недостаточно прав}
+        '404': {description: Запись не найдена или недоступна}
+    put:
+      tags: [Автобусы]
+      summary: Заменить данные автобуса (ADMIN)
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/BusInput'}
+      responses:
+        '200': {$ref: '#/components/responses/BusResult'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Недостаточно прав}
+        '404': {description: Запись не найдена или недоступна}
+        '409': {description: Госномер занят или есть конфликт с назначениями (tourIds)}
+        '422': {$ref: '#/components/responses/Invalid'}
+    patch:
+      tags: [Автобусы]
+      summary: Изменить автобус (ADMIN)
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/BusPatch'}
+      responses:
+        '200': {$ref: '#/components/responses/BusResult'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Недостаточно прав}
+        '404': {description: Запись не найдена или недоступна}
+        '409': {description: Госномер занят или есть конфликт с назначениями (tourIds)}
+        '422': {$ref: '#/components/responses/Invalid'}
+    delete:
+      tags: [Автобусы]
+      summary: Удалить автобус (ADMIN)
+      security: [{bearerAuth: []}]
+      responses:
+        '204': {description: Запись удалена}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Недостаточно прав}
+        '404': {description: Запись не найдена или недоступна}
+        '409': {description: Госномер занят или есть конфликт с назначениями (tourIds)}
+  /incidents:
+    get:
+      tags: [Происшествия]
+      summary: Получить список происшествий (ADMIN, GUIDE)
+      security: [{bearerAuth: []}]
+      description: Гид работает только с назначенными ему выездами. Решение однократно принимает администратор.
+      parameters:
+        - {name: page, in: query, schema: {type: integer, minimum: 1, default: 1}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+        - {name: tourId, in: query, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Страница списка
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Incident'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Недостаточно прав}
+    post:
+      tags: [Происшествия]
+      summary: Создать происшествие (ADMIN, GUIDE)
+      security: [{bearerAuth: []}]
+      description: Гид работает только с назначенными ему выездами. Решение однократно принимает администратор.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/IncidentCreate'}
+            example:
+              tourId: '539790e3-7d5e-42d0-a7f1-d7a4876836fe'
+              occurredAt: '2026-12-19T13:00:00Z'
+              description: Дорога перекрыта
+      responses:
+        '201': {$ref: '#/components/responses/IncidentResult'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Недостаточно прав}
+        '404': {description: Запись не найдена или недоступна}
+        '422': {$ref: '#/components/responses/Invalid'}
+  /incidents/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    get:
+      tags: [Происшествия]
+      summary: Получить происшествие (ADMIN, GUIDE)
+      security: [{bearerAuth: []}]
+      description: Гид работает только с назначенными ему выездами. Решение однократно принимает администратор.
+      responses:
+        '200': {$ref: '#/components/responses/IncidentResult'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Недостаточно прав}
+        '404': {description: Запись не найдена или недоступна}
+    put:
+      tags: [Происшествия]
+      summary: Заменить данные происшествия (ADMIN, GUIDE)
+      security: [{bearerAuth: []}]
+      description: Гид работает только с назначенными ему выездами. Решение однократно принимает администратор.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/IncidentInput'}
+            example:
+              occurredAt: '2026-12-19T13:00:00Z'
+              description: Дорога перекрыта
+      responses:
+        '200': {$ref: '#/components/responses/IncidentResult'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Недостаточно прав}
+        '404': {description: Запись не найдена или недоступна}
+        '409': {description: Решение уже принято}
+        '422': {$ref: '#/components/responses/Invalid'}
+    patch:
+      tags: [Происшествия]
+      summary: Изменить происшествие (ADMIN, GUIDE)
+      security: [{bearerAuth: []}]
+      description: Гид работает только с назначенными ему выездами. Решение однократно принимает администратор.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/IncidentPatch'}
+            example:
+              description: Дорога перекрыта
+      responses:
+        '200': {$ref: '#/components/responses/IncidentResult'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Недостаточно прав}
+        '404': {description: Запись не найдена или недоступна}
+        '409': {description: Решение уже принято}
+        '422': {$ref: '#/components/responses/Invalid'}
+    delete:
+      tags: [Происшествия]
+      summary: Удалить происшествие (ADMIN)
+      security: [{bearerAuth: []}]
+      responses:
+        '204': {description: Запись удалена}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Недостаточно прав}
+        '404': {description: Запись не найдена или недоступна}
 components:
   securitySchemes:
     bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}
   schemas:
+    BusPatch:
+      type: object
+      minProperties: 1
+      properties:
+        plate: {type: string, minLength: 1, example: А123ВС78}
+        capacity: {type: integer, format: int32, minimum: 1, example: 24}
+        available: {type: boolean, example: true}
+    BusInput:
+      allOf:
+        - $ref: '#/components/schemas/BusPatch'
+        - type: object
+          required: [plate, capacity, available]
+    Bus:
+      allOf:
+        - $ref: '#/components/schemas/BusInput'
+        - type: object
+          required: [id]
+          properties:
+            id: {type: string, format: uuid}
+    IncidentPatch:
+      type: object
+      minProperties: 1
+      properties:
+        tourId: {type: string, format: uuid, description: После создания выезд изменить нельзя}
+        occurredAt: {type: string, format: date-time}
+        description: {type: string, minLength: 1}
+        photos:
+          type: array
+          items: {type: string, format: uri}
+        decision:
+          type: string
+          enum: [Продолжить, Прекратить]
+          description: Только для ADMIN. Можно установить один раз.
+    IncidentInput:
+      allOf:
+        - $ref: '#/components/schemas/IncidentPatch'
+        - type: object
+          required: [occurredAt, description]
+    IncidentCreate:
+      allOf:
+        - $ref: '#/components/schemas/IncidentInput'
+        - type: object
+          required: [tourId]
+    Incident:
+      type: object
+      required: [id, tourId, guideId, reportedBy, occurredAt, description, photos, adminId, decision]
+      properties:
+        id: {type: string, format: uuid}
+        tourId: {type: string, format: uuid}
+        guideId: {type: string, format: uuid, description: Гид на момент создания записи}
+        reportedBy: {type: string, format: uuid, description: Автор записи}
+        occurredAt: {type: string, format: date-time}
+        description: {type: string}
+        photos:
+          type: array
+          items: {type: string, format: uri}
+        adminId: {type: string, format: uuid, nullable: true}
+        decision: {type: string, nullable: true, enum: [Продолжить, Прекратить, null]}
     RoutePoint:
       type: object
       required: [pointId, position]
@@ -396,6 +663,16 @@ components:
         email: {type: string}
         birthDate: {type: string, format: date-time}
   responses:
+    BusResult:
+      description: Карточка автобуса
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Bus'}
+    IncidentResult:
+      description: Карточка происшествия
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Incident'}
     RouteResult:
       description: Карточка маршрута с остановками в порядке посещения
       content:

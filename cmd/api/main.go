@@ -53,7 +53,12 @@ func run() error {
 	if len(os.Args) > 1 {
 		return transport.RunCommand(context.Background(), auth, os.Args[1], os.Stdin)
 	}
-	points := service.NewPointService(repository.NewPointRepository(db))
-	routes := service.NewRouteService(repository.NewRouteRepository(db))
-	return transport.Serve(auth, points, routes, cfg.TLSCert, cfg.TLSKey)
+	services := transport.Services{
+		Auth:      auth,
+		Points:    service.NewPointService(repository.NewPointRepository(db)),
+		Routes:    service.NewRouteService(repository.NewRouteRepository(db)),
+		Buses:     service.NewBusService(repository.NewBusRepository(db)),
+		Incidents: service.NewIncidentService(repository.NewIncidentRepository(db)),
+	}
+	return transport.Serve(services, cfg.TLSCert, cfg.TLSKey)
 }

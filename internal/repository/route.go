@@ -7,12 +7,28 @@ import (
 	"errors"
 	"slices"
 
-	"bambam/internal/model"
+	"bambam/internal/domain/catalog"
 
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
+
+// ------------------------------------------------------------------------------
+// routeRow задаёт отображение доменной модели на столбцы PostgreSQL.
+type routeRow struct {
+	ID          uuid.UUID
+	Name        string
+	Description string
+	Format      catalog.RouteFormat
+	Photos      []string `gorm:"type:jsonb;serializer:json"`
+	Cover       *string
+	Points      []catalog.RoutePoint `gorm:"foreignKey:RouteID"`
+}
+
+// ------------------------------------------------------------------------------
+// TableName возвращает имя таблицы справочника.
+func (routeRow) TableName() string { return "routes" }
 
 // ------------------------------------------------------------------------------
 // RouteRepository хранит маршруты, порядок остановок и предыдущие версии.
@@ -24,19 +40,19 @@ func NewRouteRepository(db *gorm.DB) *RouteRepository { return &RouteRepository{
 
 // ------------------------------------------------------------------------------
 // insertStops сохраняет все связи и переводит ошибку внешнего ключа в ошибку справочника.
-func insertStops(tx *gorm.DB, stops []model.RoutePoint) error {
+func insertStops(tx *gorm.DB, stops []catalog.RoutePoint) error {
 	err := tx.Create(&stops).Error
 	if errors.Is(err, gorm.ErrForeignKeyViolated) {
-		return model.ErrUnknownPoint
+		return catalog.ErrUnknownPoint
 	}
 	return err
 }
 
 // ------------------------------------------------------------------------------
 // Create откатывает создание карточки при ошибке любой остановки.
-func (r *RouteRepository) Create(ctx context.Context, route *model.Route) error {
+func (r *RouteRepository) Create(ctx context.Context, route *catalog.Route) error {
 	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		if err := tx.Omit("Points").Create(route).Error; err != nil {
+		if err := tx.Omit("Points").Create((*routeRow)(route)).Error; err != nil {
 			return err
 		}
 		return insertStops(tx, route.Points)
@@ -51,29 +67,33 @@ func activeRoutes(tx *gorm.DB) *gorm.DB {
 
 // ------------------------------------------------------------------------------
 // findRoute возвращает ошибку для отсутствующих и удалённых маршрутов.
-func findRoute(tx *gorm.DB, id uuid.UUID) (model.Route, error) {
-	var route model.Route
+func findRoute(tx *gorm.DB, id uuid.UUID) (catalog.Route, error) {
+	var route routeRow
 	err := activeRoutes(tx).Take(&route, "id = ?", id).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		err = model.ErrNotFound
+		err = catalog.ErrNotFound
 	}
-	return route, err
+	return catalog.Route(route), err
 }
 
 // ------------------------------------------------------------------------------
 // List читает карточки и остановки из одного снимка базы данных.
-func (r *RouteRepository) List(ctx context.Context, offset, limit int) ([]model.Route, error) {
-	routes := []model.Route{}
+func (r *RouteRepository) List(ctx context.Context, offset, limit int) ([]catalog.Route, error) {
+	var rows []routeRow
 	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		return activeRoutes(tx).Order("name, id").Offset(offset).Limit(limit).Find(&routes).Error
+		return activeRoutes(tx).Order("name, id").Offset(offset).Limit(limit).Find(&rows).Error
 	}, &sql.TxOptions{ReadOnly: true, Isolation: sql.LevelRepeatableRead})
+	routes := make([]catalog.Route, len(rows))
+	for i := range rows {
+		routes[i] = catalog.Route(rows[i])
+	}
 	return routes, err
 }
 
 // ------------------------------------------------------------------------------
 // Get возвращает согласованную версию карточки и её остановок.
-func (r *RouteRepository) Get(ctx context.Context, id uuid.UUID) (model.Route, error) {
-	var route model.Route
+func (r *RouteRepository) Get(ctx context.Context, id uuid.UUID) (catalog.Route, error) {
+	var route catalog.Route
 	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var err error
 		route, err = findRoute(tx, id)
@@ -84,7 +104,7 @@ func (r *RouteRepository) Get(ctx context.Context, id uuid.UUID) (model.Route, e
 
 // ------------------------------------------------------------------------------
 // archiveRoute сохраняет состояние карточки и порядок точек до изменения.
-func archiveRoute(tx *gorm.DB, route model.Route, operation string) error {
+func archiveRoute(tx *gorm.DB, route catalog.Route, operation string) error {
 	data, err := json.Marshal(route)
 	if err != nil {
 		return err
@@ -94,8 +114,8 @@ func archiveRoute(tx *gorm.DB, route model.Route, operation string) error {
 
 // ------------------------------------------------------------------------------
 // Update сериализует изменения одного маршрута и атомарно заменяет порядок остановок.
-func (r *RouteRepository) Update(ctx context.Context, id uuid.UUID, apply func(*model.Route) error) (model.Route, error) {
-	var result model.Route
+func (r *RouteRepository) Update(ctx context.Context, id uuid.UUID, apply func(*catalog.Route) error) (catalog.Route, error) {
+	var result catalog.Route
 	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		old, err := findRoute(tx.Clauses(clause.Locking{Strength: "UPDATE"}), id)
 		if err != nil {
@@ -109,13 +129,13 @@ func (r *RouteRepository) Update(ctx context.Context, id uuid.UUID, apply func(*
 		if err = archiveRoute(tx, old, "UPDATE"); err != nil {
 			return err
 		}
-		if err = tx.Select("*").Omit("id", "Points").Updates(&result).Error; err != nil {
+		if err = tx.Select("*").Omit("id", "Points").Updates((*routeRow)(&result)).Error; err != nil {
 			return err
 		}
 		if slices.Equal(old.Points, result.Points) {
 			return nil
 		}
-		if err = tx.Where("route_id = ?", id).Delete(&model.RoutePoint{}).Error; err != nil {
+		if err = tx.Where("route_id = ?", id).Delete(&catalog.RoutePoint{}).Error; err != nil {
 			return err
 		}
 		return insertStops(tx, result.Points)
@@ -137,6 +157,6 @@ func (r *RouteRepository) Delete(ctx context.Context, id uuid.UUID) error {
 		if err = tx.Exec("UPDATE routes SET deleted_at = now() WHERE id = ?", id).Error; err != nil {
 			return err
 		}
-		return tx.Where("route_id = ?", id).Delete(&model.RoutePoint{}).Error
+		return tx.Where("route_id = ?", id).Delete(&catalog.RoutePoint{}).Error
 	})
 }

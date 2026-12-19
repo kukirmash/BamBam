@@ -7,11 +7,12 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
 
-	"bambam/internal/model"
+	"bambam/internal/domain/identity"
 	"bambam/internal/service"
 
 	"github.com/gin-gonic/gin"
@@ -29,10 +30,10 @@ var spec []byte
 // AuthService — операции, доступные HTTP-обработчикам.
 // Создание администратора доступно только через CLI.
 type AuthService interface {
-	Register(context.Context, service.ClientInput) (*model.User, error)
-	CreateStaff(context.Context, model.User, service.StaffInput) (*model.User, error)
-	Login(ctx context.Context, phone, password string) (model.Tokens, error)
-	Refresh(ctx context.Context, token string) (model.Tokens, error)
+	Register(context.Context, service.ClientInput) (*identity.User, error)
+	CreateStaff(context.Context, identity.User, service.StaffInput) (*identity.User, error)
+	Login(ctx context.Context, phone, password string) (identity.Tokens, error)
+	Refresh(ctx context.Context, token string) (identity.Tokens, error)
 	Authenticate(ctx context.Context, token string) (service.Principal, error)
 	Logout(context.Context, service.Principal) error
 }
@@ -44,8 +45,18 @@ type handler struct {
 }
 
 // ------------------------------------------------------------------------------
+// Services объединяет зависимости HTTP-обработчиков.
+type Services struct {
+	Auth      AuthService
+	Points    PointService
+	Routes    RouteService
+	Buses     BusService
+	Incidents IncidentService
+}
+
+// ------------------------------------------------------------------------------
 // New настраивает маршруты Gin, журналирование запросов и Swagger UI.
-func New(auth AuthService, points PointService, routes RouteService) *gin.Engine {
+func New(services Services) *gin.Engine {
 	// Отклоняем лишние поля, например role при самостоятельной регистрации.
 	gin.EnableJsonDecoderDisallowUnknownFields()
 
@@ -70,7 +81,7 @@ func New(auth AuthService, points PointService, routes RouteService) *gin.Engine
 	})
 	r.StaticFS("/swagger/assets", http.FS(swaggerFiles.FS))
 
-	h := handler{auth}
+	h := handler{services.Auth}
 
 	api := r.Group("/api/v1")
 	// Ответы могут содержать токены и персональные данные.
@@ -81,8 +92,10 @@ func New(auth AuthService, points PointService, routes RouteService) *gin.Engine
 	api.GET("/auth/me", h.protected(h.me))
 	api.POST("/auth/logout", h.protected(h.logout))
 	api.POST("/staff", h.protected(h.staff))
-	registerPoints(api, h, points)
-	registerRoutes(api, h, routes)
+	registerPoints(api, h, services.Points)
+	registerRoutes(api, h, services.Routes)
+	registerBuses(api, h, services.Buses)
+	registerIncidents(api, h, services.Incidents)
 
 	return r
 }
@@ -226,14 +239,25 @@ func (h handler) logout(c *gin.Context, p service.Principal) {
 // ------------------------------------------------------------------------------
 // adminOnly допускает к группе маршрутов только администратора с действующей сессией.
 func (h handler) adminOnly() gin.HandlerFunc {
+	return h.allow(identity.RoleAdmin)
+}
+
+// ------------------------------------------------------------------------------
+// allow передаёт обработчику проверенного участника запроса после проверки роли.
+func (h handler) allow(roles ...identity.Role) gin.HandlerFunc {
 	return h.protected(func(c *gin.Context, p service.Principal) {
-		if p.User.Role != model.RoleAdmin {
+		if !slices.Contains(roles, p.User.Role) {
 			fail(c, service.ErrForbidden)
 			return
 		}
+		c.Set("actor", p.User)
 		c.Next()
 	})
 }
+
+// ------------------------------------------------------------------------------
+// actor получает пользователя из сессии, проверенной в allow.
+func actor(c *gin.Context) identity.User { return c.MustGet("actor").(identity.User) }
 
 // ------------------------------------------------------------------------------
 // withID разбирает UUID из пути до передачи запроса обработчику.

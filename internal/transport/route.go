@@ -5,7 +5,7 @@ import (
 	"errors"
 	"net/http"
 
-	"bambam/internal/model"
+	"bambam/internal/domain/catalog"
 	"bambam/internal/service"
 
 	"github.com/gin-gonic/gin"
@@ -15,10 +15,10 @@ import (
 // ------------------------------------------------------------------------------
 // RouteService описывает доступные через HTTP операции с маршрутами.
 type RouteService interface {
-	Create(context.Context, service.RouteInput) (model.Route, error)
-	List(ctx context.Context, page, limit int) ([]model.Route, error)
-	Get(context.Context, uuid.UUID) (model.Route, error)
-	Update(context.Context, uuid.UUID, service.RouteInput, bool) (model.Route, error)
+	Create(context.Context, service.RouteInput) (catalog.Route, error)
+	List(ctx context.Context, page, limit int) ([]catalog.Route, error)
+	Get(context.Context, uuid.UUID) (catalog.Route, error)
+	Update(context.Context, uuid.UUID, service.RouteInput, bool) (catalog.Route, error)
 	Delete(context.Context, uuid.UUID) error
 }
 
@@ -42,13 +42,13 @@ func registerRoutes(api *gin.RouterGroup, auth handler, routes RouteService) {
 // ------------------------------------------------------------------------------
 // routeError возвращает причину отказа, включая номер повторяющейся остановки.
 func routeError(c *gin.Context, err error) {
-	var invalid service.RouteError
+	var invalid catalog.RouteError
 	switch {
 	case errors.As(err, &invalid):
 		problem(c, 422, invalid.Error())
-	case errors.Is(err, model.ErrUnknownPoint):
-		problem(c, 422, model.ErrUnknownPoint.Error())
-	case errors.Is(err, model.ErrNotFound):
+	case errors.Is(err, catalog.ErrUnknownPoint):
+		problem(c, 422, catalog.ErrUnknownPoint.Error())
+	case errors.Is(err, catalog.ErrNotFound):
 		problem(c, 404, "Маршрут не найден")
 	default:
 		fail(c, err)

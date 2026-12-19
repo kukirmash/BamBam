@@ -1,13 +1,11 @@
 package service
 
 import (
-	"cmp"
 	"context"
-	"fmt"
-	"slices"
-	"strings"
 
-	"bambam/internal/model"
+	"slices"
+
+	"bambam/internal/domain/catalog"
 
 	"github.com/google/uuid"
 )
@@ -15,10 +13,10 @@ import (
 // ------------------------------------------------------------------------------
 // RouteRepository описывает операции с маршрутом и его остановками в одной транзакции.
 type RouteRepository interface {
-	Create(context.Context, *model.Route) error
-	List(ctx context.Context, offset, limit int) ([]model.Route, error)
-	Get(context.Context, uuid.UUID) (model.Route, error)
-	Update(context.Context, uuid.UUID, func(*model.Route) error) (model.Route, error)
+	Create(context.Context, *catalog.Route) error
+	List(ctx context.Context, offset, limit int) ([]catalog.Route, error)
+	Get(context.Context, uuid.UUID) (catalog.Route, error)
+	Update(context.Context, uuid.UUID, func(*catalog.Route) error) (catalog.Route, error)
 	Delete(context.Context, uuid.UUID) error
 }
 
@@ -33,33 +31,24 @@ func NewRouteService(repo RouteRepository) *RouteService { return &RouteService{
 // ------------------------------------------------------------------------------
 // RouteInput позволяет изменять отдельные поля и заменять список остановок целиком.
 type RouteInput struct {
-	Name        *string            `json:"name"`
-	Format      *model.RouteFormat `json:"format"`
-	Description *string            `json:"description"`
-
-	Photos *[]string           `json:"photos"`
-	Cover  CoverInput          `json:"cover"`
-	Points *[]model.RoutePoint `json:"points"`
+	Name        *string               `json:"name"`
+	Format      *catalog.RouteFormat  `json:"format"`
+	Description *string               `json:"description"`
+	Photos      *[]string             `json:"photos"`
+	Cover       CoverInput            `json:"cover"`
+	Points      *[]catalog.RoutePoint `json:"points"`
 }
 
 // ------------------------------------------------------------------------------
-// RouteError содержит причину отклонения данных маршрута.
-type RouteError string
-
-// ------------------------------------------------------------------------------
-// Error возвращает безопасное для клиента описание ошибки.
-func (e RouteError) Error() string { return string(e) }
-
-// ------------------------------------------------------------------------------
 // apply проверяет итоговое состояние маршрута после полной или частичной замены.
-func (in RouteInput) apply(r *model.Route, replace bool) error {
+func (in RouteInput) apply(r *catalog.Route, replace bool) error {
 	if replace {
-		*r = model.Route{ID: r.ID, Photos: []string{}}
+		*r = catalog.Route{ID: r.ID, Photos: []string{}}
 	} else if in == (RouteInput{}) {
-		return RouteError("Укажите хотя бы одно изменение")
+		return catalog.RouteError("Укажите хотя бы одно изменение")
 	}
 	if in.Name != nil {
-		r.Name = strings.TrimSpace(*in.Name)
+		r.Name = *in.Name
 	}
 	if in.Format != nil {
 		r.Format = *in.Format
@@ -76,38 +65,15 @@ func (in RouteInput) apply(r *model.Route, replace bool) error {
 	if in.Points != nil {
 		r.Points = slices.Clone(*in.Points)
 	}
-	if r.Name == "" {
-		return RouteError("Укажите название маршрута")
-	}
-	if r.Format != model.RouteWalking && r.Format != model.RouteBus {
-		return RouteError("Выберите формат WALKING или BUS")
-	}
-	if !validGallery(r.Photos, r.Cover) {
-		return RouteError("Проверьте ссылки на фотографии и выберите обложку из галереи")
-	}
-	if len(r.Points) == 0 {
-		return RouteError("Добавьте хотя бы одну точку маршрута")
-	}
-	slices.SortFunc(r.Points, func(a, b model.RoutePoint) int { return cmp.Compare(a.Position, b.Position) })
-	for i := range r.Points {
-		stop := &r.Points[i]
-		if stop.PointID == uuid.Nil || stop.Position < 1 {
-			return RouteError("Для каждой остановки укажите UUID точки и положительный номер")
-		}
-		if i > 0 && r.Points[i-1].Position == stop.Position {
-			return RouteError(fmt.Sprintf("Повторяется номер остановки %d", stop.Position))
-		}
-		stop.RouteID = r.ID
-	}
-	return nil
+	return r.Validate()
 }
 
 // ------------------------------------------------------------------------------
 // Create присваивает маршруту UUID и сохраняет его вместе с остановками.
-func (s *RouteService) Create(ctx context.Context, in RouteInput) (model.Route, error) {
-	r := model.Route{ID: uuid.New()}
+func (s *RouteService) Create(ctx context.Context, in RouteInput) (catalog.Route, error) {
+	r := catalog.Route{ID: uuid.New()}
 	if err := in.apply(&r, true); err != nil {
-		return model.Route{}, err
+		return catalog.Route{}, err
 	}
 	err := s.repo.Create(ctx, &r)
 	return r, err
@@ -115,20 +81,20 @@ func (s *RouteService) Create(ctx context.Context, in RouteInput) (model.Route, 
 
 // ------------------------------------------------------------------------------
 // List возвращает страницу маршрутов, доступных для планирования.
-func (s *RouteService) List(ctx context.Context, page, limit int) ([]model.Route, error) {
+func (s *RouteService) List(ctx context.Context, page, limit int) ([]catalog.Route, error) {
 	return s.repo.List(ctx, (page-1)*limit, limit)
 }
 
 // ------------------------------------------------------------------------------
 // Get возвращает карточку маршрута с остановками в порядке посещения.
-func (s *RouteService) Get(ctx context.Context, id uuid.UUID) (model.Route, error) {
+func (s *RouteService) Get(ctx context.Context, id uuid.UUID) (catalog.Route, error) {
 	return s.repo.Get(ctx, id)
 }
 
 // ------------------------------------------------------------------------------
 // Update проверяет изменения на актуальной версии маршрута.
-func (s *RouteService) Update(ctx context.Context, id uuid.UUID, in RouteInput, replace bool) (model.Route, error) {
-	return s.repo.Update(ctx, id, func(r *model.Route) error { return in.apply(r, replace) })
+func (s *RouteService) Update(ctx context.Context, id uuid.UUID, in RouteInput, replace bool) (catalog.Route, error) {
+	return s.repo.Update(ctx, id, func(r *catalog.Route) error { return in.apply(r, replace) })
 }
 
 // ------------------------------------------------------------------------------

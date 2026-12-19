@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"bambam/internal/model"
+	"bambam/internal/domain/identity"
 
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
@@ -21,8 +21,7 @@ var (
 	ErrInvalid      = errors.New("invalid account data")
 	ErrUnauthorized = errors.New("invalid credentials or token")
 	ErrForbidden    = errors.New("insufficient permissions")
-	ErrConflict     = model.ErrConflict
-	phonePattern    = regexp.MustCompile(`^\+7[0-9]{10}$`)
+	ErrConflict     = identity.ErrConflict
 	seriesPattern   = regexp.MustCompile(`^[0-9]{4}$`)
 	numberPattern   = regexp.MustCompile(`^[0-9]{6}$`)
 	ratePattern     = regexp.MustCompile(`^[0-9]{1,10}(\.[0-9]{1,2})?$`)
@@ -31,13 +30,13 @@ var (
 // ------------------------------------------------------------------------------
 // AuthRepository описывает операции хранения, необходимые сервису авторизации.
 type AuthRepository interface {
-	CreateClient(context.Context, model.Client) error
-	CreateAdmin(context.Context, model.Admin) error
-	CreateGuide(context.Context, model.Guide) error
-	CreateDriver(context.Context, model.Driver) error
-	ByPhone(ctx context.Context, phone string) (model.User, error)
-	BySession(ctx context.Context, id, userID uuid.UUID) (model.User, error)
-	Start(context.Context, *model.Session) error
+	CreateClient(context.Context, identity.Client) error
+	CreateAdmin(context.Context, identity.Admin) error
+	CreateGuide(context.Context, identity.Guide) error
+	CreateDriver(context.Context, identity.Driver) error
+	ByPhone(ctx context.Context, phone string) (identity.User, error)
+	BySession(ctx context.Context, id, userID uuid.UUID) (identity.User, error)
+	Start(context.Context, *identity.Session) error
 	Rotate(ctx context.Context, id, oldID, newID uuid.UUID) error
 	End(ctx context.Context, id uuid.UUID) error
 }
@@ -91,41 +90,39 @@ type ClientInput struct {
 // StaffInput задаёт роль, часовую ставку и доступность нового сотрудника.
 type StaffInput struct {
 	Account
-	Role       model.Role `json:"role"`
-	HourlyRate string     `json:"hourlyRate"`
-	Available  *bool      `json:"available"`
+	Role       identity.Role `json:"role"`
+	HourlyRate string        `json:"hourlyRate"`
+	Available  *bool         `json:"available"`
 }
 
 // ------------------------------------------------------------------------------
 // user проверяет данные профиля, учитывает возраст клиента и хеширует пароль.
-func (a Account) user(role model.Role) (*model.User, error) {
+func (a Account) user(role identity.Role) (*identity.User, error) {
 	birth, err := time.Parse(time.DateOnly, a.BirthDate)
-	now := time.Now().In(time.FixedZone("MSK", 3*3600))
-	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
-	first, last := strings.TrimSpace(a.FirstName), strings.TrimSpace(a.LastName)
-	if err != nil || birth.Year() < 1 || birth.After(today) || role == model.RoleClient && birth.AddDate(18, 0, 0).After(today) ||
-		first == "" || last == "" || !phonePattern.MatchString(a.Phone) || len(a.Password) > 72 || len([]rune(a.Password)) < 8 {
+	u := identity.User{ID: uuid.New(), Role: role, FirstName: strings.TrimSpace(a.FirstName), LastName: strings.TrimSpace(a.LastName),
+		MiddleName: a.MiddleName, Phone: a.Phone, Email: a.Email, BirthDate: birth}
+	if err != nil || !u.CanRegister(time.Now()) || len(a.Password) > 72 || len([]rune(a.Password)) < 8 {
 		return nil, ErrInvalid
 	}
 	hash, err := bcrypt.GenerateFromPassword([]byte(a.Password), bcrypt.DefaultCost)
 	if err != nil {
 		return nil, err
 	}
-	return &model.User{ID: uuid.New(), Role: role, FirstName: first, LastName: last, MiddleName: a.MiddleName,
-		Phone: a.Phone, Email: a.Email, BirthDate: birth, PasswordHash: string(hash)}, nil
+	u.PasswordHash = string(hash)
+	return &u, nil
 }
 
 // ------------------------------------------------------------------------------
 // Register создаёт профиль клиента и шифрует каждое паспортное поле перед сохранением.
-func (s *AuthService) Register(ctx context.Context, in ClientInput) (*model.User, error) {
+func (s *AuthService) Register(ctx context.Context, in ClientInput) (*identity.User, error) {
 	if !seriesPattern.MatchString(in.PassportSeries) || !numberPattern.MatchString(in.PassportNumber) {
 		return nil, ErrInvalid
 	}
-	u, err := in.user(model.RoleClient)
+	u, err := in.user(identity.RoleClient)
 	if err != nil {
 		return nil, err
 	}
-	client := model.Client{User: *u,
+	client := identity.Client{User: *u,
 		PassportSeries: s.passport.Seal(nil, nil, []byte(in.PassportSeries), []byte(u.ID.String()+":series")),
 		PassportNumber: s.passport.Seal(nil, nil, []byte(in.PassportNumber), []byte(u.ID.String()+":number"))}
 	return u, s.repo.CreateClient(ctx, client)
@@ -133,11 +130,11 @@ func (s *AuthService) Register(ctx context.Context, in ClientInput) (*model.User
 
 // ------------------------------------------------------------------------------
 // CreateStaff проверяет права администратора и регистрирует гида или водителя.
-func (s *AuthService) CreateStaff(ctx context.Context, actor model.User, in StaffInput) (*model.User, error) {
-	if actor.Role != model.RoleAdmin {
+func (s *AuthService) CreateStaff(ctx context.Context, actor identity.User, in StaffInput) (*identity.User, error) {
+	if actor.Role != identity.RoleAdmin {
 		return nil, ErrForbidden
 	}
-	if (in.Role != model.RoleDriver && in.Role != model.RoleGuide) || !ratePattern.MatchString(in.HourlyRate) || in.Available == nil {
+	if (in.Role != identity.RoleDriver && in.Role != identity.RoleGuide) || !ratePattern.MatchString(in.HourlyRate) || in.Available == nil {
 		return nil, ErrInvalid
 	}
 	rate, err := decimal.NewFromString(in.HourlyRate)
@@ -148,20 +145,20 @@ func (s *AuthService) CreateStaff(ctx context.Context, actor model.User, in Staf
 	if err != nil {
 		return nil, err
 	}
-	if in.Role == model.RoleDriver {
-		driver := model.Driver{User: *u, Available: *in.Available, HourlyRate: rate}
+	if in.Role == identity.RoleDriver {
+		driver := identity.Driver{User: *u, Available: *in.Available, HourlyRate: rate}
 		return u, s.repo.CreateDriver(ctx, driver)
 	}
-	guide := model.Guide{User: *u, Available: *in.Available, HourlyRate: rate}
+	guide := identity.Guide{User: *u, Available: *in.Available, HourlyRate: rate}
 	return u, s.repo.CreateGuide(ctx, guide)
 }
 
 // ------------------------------------------------------------------------------
 // CreateAdmin создаёт администратора по запросу локальной команды.
 func (s *AuthService) CreateAdmin(ctx context.Context, in Account) error {
-	u, err := in.user(model.RoleAdmin)
+	u, err := in.user(identity.RoleAdmin)
 	if err != nil {
 		return err
 	}
-	return s.repo.CreateAdmin(ctx, model.Admin{User: *u})
+	return s.repo.CreateAdmin(ctx, identity.Admin{User: *u})
 }

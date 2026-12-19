@@ -6,9 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	"bambam/internal/model"
+	"bambam/internal/domain/catalog"
 	"bambam/internal/repository"
 	"bambam/internal/service"
+	"bambam/internal/testutil"
 
 	"github.com/google/uuid"
 )
@@ -16,7 +17,7 @@ import (
 // ------------------------------------------------------------------------------
 // TestRouteAccess проверяет права доступа ко всем операциям и ошибки ввода до обращения к БД.
 func TestRouteAccess(t *testing.T) {
-	r := New(pointAuth{}, nil, service.NewRouteService(nil))
+	r := New(Services{Auth: pointAuth{}, Routes: service.NewRouteService(nil)})
 	id := uuid.New().String()
 	for _, endpoint := range []struct{ method, path string }{
 		{"GET", "/routes"}, {"POST", "/routes"}, {"GET", "/routes/" + id}, {"PUT", "/routes/" + id}, {"PATCH", "/routes/" + id}, {"DELETE", "/routes/" + id},
@@ -46,14 +47,14 @@ func TestRouteAccess(t *testing.T) {
 // ------------------------------------------------------------------------------
 // TestRouteCRUD проверяет порядок остановок, целостность изменений, историю и удаление.
 func TestRouteCRUD(t *testing.T) {
-	db := catalogDB(t)
-	r := New(pointAuth{}, service.NewPointService(repository.NewPointRepository(db)), service.NewRouteService(repository.NewRouteRepository(db)))
+	db := testutil.Postgres(t)
+	r := New(Services{Auth: pointAuth{}, Points: service.NewPointService(repository.NewPointRepository(db)), Routes: service.NewRouteService(repository.NewRouteRepository(db))})
 	call := func(method, path, body string, want int) string {
 		t.Helper()
 		return catalogRequest(t, r, "ADMIN", method, path, body, want)
 	}
 	createPoint := func(name string) uuid.UUID {
-		var p model.Point
+		var p catalog.Point
 		body := call("POST", "/points", fmt.Sprintf(`{"name":%q,"latitude":0,"longitude":0}`, name), 201)
 		if err := json.Unmarshal([]byte(body), &p); err != nil {
 			t.Fatal(err)
@@ -73,7 +74,7 @@ func TestRouteCRUD(t *testing.T) {
 	if strings.Contains(created, `"program":`) {
 		t.Fatal("unexpected program field")
 	}
-	var route model.Route
+	var route catalog.Route
 	if err := json.Unmarshal([]byte(created), &route); err != nil || len(route.Points) != 2 || route.Points[0].PointID != a || route.Points[1].PointID != b {
 		t.Fatal(created)
 	}

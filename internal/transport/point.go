@@ -5,7 +5,7 @@ import (
 	"errors"
 	"net/http"
 
-	"bambam/internal/model"
+	"bambam/internal/domain/catalog"
 	"bambam/internal/service"
 
 	"github.com/gin-gonic/gin"
@@ -15,10 +15,10 @@ import (
 // ------------------------------------------------------------------------------
 // PointService описывает операции справочника, доступные через HTTP.
 type PointService interface {
-	Create(context.Context, service.PointInput) (model.Point, error)
-	List(ctx context.Context, page, limit int) ([]model.Point, error)
-	Get(context.Context, uuid.UUID) (model.Point, error)
-	Update(context.Context, uuid.UUID, service.PointInput, bool) (model.Point, error)
+	Create(context.Context, service.PointInput) (catalog.Point, error)
+	List(ctx context.Context, page, limit int) ([]catalog.Point, error)
+	Get(context.Context, uuid.UUID) (catalog.Point, error)
+	Update(context.Context, uuid.UUID, service.PointInput, bool) (catalog.Point, error)
 	Delete(context.Context, uuid.UUID) error
 }
 
@@ -44,15 +44,15 @@ func registerPoints(api *gin.RouterGroup, auth handler, points PointService) {
 // ------------------------------------------------------------------------------
 // pointError сообщает об ошибках карточки и перечисляет маршруты, мешающие удалению.
 func pointError(c *gin.Context, err error) {
-	var used *model.PointInUse
+	var used *catalog.PointInUse
 	switch {
-	case errors.Is(err, service.ErrInvalidPoint):
+	case errors.Is(err, catalog.ErrInvalidPoint):
 		problem(c, 422, "Проверьте название, координаты, ссылки на фотографии и принадлежность обложки галерее")
-	case errors.Is(err, model.ErrNotFound):
+	case errors.Is(err, catalog.ErrNotFound):
 		problem(c, 404, "Точка не найдена")
 	case errors.As(err, &used):
 		c.Header("Content-Type", "application/problem+json")
-		c.AbortWithStatusJSON(409, gin.H{"type": "about:blank", "status": 409, "title": http.StatusText(409), "detail": used.Error(), "instance": c.Request.URL.Path, "routeIds": used.RouteIDs})
+		c.AbortWithStatusJSON(409, gin.H{"type": "about:blank", "status": 409, "title": http.StatusText(409), "detail": used.Error(), "instance": c.Request.URL.Path, "routeIds": used.RouteIDs, "tourIds": used.TourIDs})
 	default:
 		fail(c, err)
 	}

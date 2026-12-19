@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	"bambam/internal/model"
+	"bambam/internal/domain/identity"
 
 	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
@@ -18,24 +18,24 @@ const sessionTTL = 30 * 24 * time.Hour
 // ------------------------------------------------------------------------------
 // TokenManager выпускает токены и раздельно проверяет их назначение.
 type TokenManager interface {
-	Issue(model.Role, model.Session) (model.Tokens, error)
-	VerifyAccess(string) (model.TokenData, error)
-	VerifyRefresh(string) (model.TokenData, error)
+	Issue(identity.Role, identity.Session) (identity.Tokens, error)
+	VerifyAccess(string) (identity.TokenData, error)
+	VerifyRefresh(string) (identity.TokenData, error)
 }
 
 // ------------------------------------------------------------------------------
 // Principal содержит пользователя и идентификатор проверенной сессии.
 type Principal struct {
-	User      model.User
+	User      identity.User
 	SessionID uuid.UUID
 }
 
 // ------------------------------------------------------------------------------
 // Login проверяет телефон и пароль, открывает отдельную сессию и выдаёт токены.
-func (s *AuthService) Login(ctx context.Context, phone, password string) (model.Tokens, error) {
+func (s *AuthService) Login(ctx context.Context, phone, password string) (identity.Tokens, error) {
 	u, err := s.repo.ByPhone(ctx, phone)
-	if err != nil && !errors.Is(err, model.ErrNotFound) {
-		return model.Tokens{}, err
+	if err != nil && !errors.Is(err, identity.ErrNotFound) {
+		return identity.Tokens{}, err
 	}
 	hash := u.PasswordHash
 	if err != nil {
@@ -43,22 +43,22 @@ func (s *AuthService) Login(ctx context.Context, phone, password string) (model.
 		hash = "$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy"
 	}
 	if bcrypt.CompareHashAndPassword([]byte(hash), []byte(password)) != nil || err != nil || len(password) > 72 {
-		return model.Tokens{}, ErrUnauthorized
+		return identity.Tokens{}, ErrUnauthorized
 	}
-	session := model.Session{ID: uuid.New(), UserID: u.ID, RefreshID: uuid.New(), ExpiresAt: time.Now().Add(sessionTTL)}
+	session := identity.Session{ID: uuid.New(), UserID: u.ID, RefreshID: uuid.New(), ExpiresAt: time.Now().Add(sessionTTL)}
 	tokens, err := s.tokens.Issue(u.Role, session)
 	if err != nil {
-		return model.Tokens{}, err
+		return identity.Tokens{}, err
 	}
 	return tokens, s.repo.Start(ctx, &session)
 }
 
 // ------------------------------------------------------------------------------
 // sessionUser проверяет, что сессия действует и роль пользователя не изменилась.
-func (s *AuthService) sessionUser(ctx context.Context, data model.TokenData) (model.User, error) {
+func (s *AuthService) sessionUser(ctx context.Context, data identity.TokenData) (identity.User, error) {
 	u, err := s.repo.BySession(ctx, data.SessionID, data.UserID)
-	if errors.Is(err, model.ErrNotFound) || err == nil && u.Role != data.Role {
-		return model.User{}, ErrUnauthorized
+	if errors.Is(err, identity.ErrNotFound) || err == nil && u.Role != data.Role {
+		return identity.User{}, ErrUnauthorized
 	}
 	return u, err
 }
@@ -76,23 +76,23 @@ func (s *AuthService) Authenticate(ctx context.Context, raw string) (Principal, 
 
 // ------------------------------------------------------------------------------
 // Refresh обменивает refresh-токен на новую пару JWT без продления срока сессии.
-func (s *AuthService) Refresh(ctx context.Context, raw string) (model.Tokens, error) {
+func (s *AuthService) Refresh(ctx context.Context, raw string) (identity.Tokens, error) {
 	c, err := s.tokens.VerifyRefresh(raw)
 	if err != nil {
-		return model.Tokens{}, ErrUnauthorized
+		return identity.Tokens{}, ErrUnauthorized
 	}
 	u, err := s.sessionUser(ctx, c)
 	if err != nil {
-		return model.Tokens{}, err
+		return identity.Tokens{}, err
 	}
-	session := model.Session{ID: c.SessionID, UserID: u.ID, RefreshID: uuid.New(), ExpiresAt: c.ExpiresAt}
+	session := identity.Session{ID: c.SessionID, UserID: u.ID, RefreshID: uuid.New(), ExpiresAt: c.ExpiresAt}
 	tokens, err := s.tokens.Issue(u.Role, session)
 	if err != nil {
-		return model.Tokens{}, err
+		return identity.Tokens{}, err
 	}
 	err = s.repo.Rotate(ctx, c.SessionID, c.TokenID, session.RefreshID)
-	if errors.Is(err, model.ErrNotFound) {
-		return model.Tokens{}, ErrUnauthorized
+	if errors.Is(err, identity.ErrNotFound) {
+		return identity.Tokens{}, ErrUnauthorized
 	}
 	return tokens, err
 }

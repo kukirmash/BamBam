@@ -6,22 +6,19 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http/httptest"
-	"os"
 	"strings"
 	"testing"
 
-	"bambam/internal/model"
+	"bambam/internal/domain/catalog"
+	"bambam/internal/domain/identity"
 	"bambam/internal/repository"
 	"bambam/internal/service"
+	"bambam/internal/testutil"
 	"bambam/internal/token"
 
 	"github.com/gin-gonic/gin"
 	"github.com/goccy/go-yaml"
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/stdlib"
-	"gorm.io/driver/postgres"
-	"gorm.io/gorm"
 )
 
 // ------------------------------------------------------------------------------
@@ -31,7 +28,7 @@ type pointAuth struct{ AuthService }
 // ------------------------------------------------------------------------------
 // Authenticate выдаёт тестовому пользователю роль из заголовка.
 func (pointAuth) Authenticate(_ context.Context, token string) (service.Principal, error) {
-	return service.Principal{User: model.User{Role: model.Role(token)}}, nil
+	return service.Principal{User: identity.User{Role: identity.Role(token)}}, nil
 }
 
 // ------------------------------------------------------------------------------
@@ -61,7 +58,7 @@ func catalogRequest(t *testing.T, r *gin.Engine, token, method, path, body strin
 // ------------------------------------------------------------------------------
 // TestPointAccess проверяет запрет доступа и отклонение неверных данных до вызова БД.
 func TestPointAccess(t *testing.T) {
-	r := New(pointAuth{}, service.NewPointService(nil), nil)
+	r := New(Services{Auth: pointAuth{}, Points: service.NewPointService(nil)})
 	for _, method := range []string{"GET", "POST", "PUT", "PATCH", "DELETE"} {
 		path := ""
 		if method != "GET" && method != "POST" {
@@ -88,86 +85,9 @@ func TestPointAccess(t *testing.T) {
 }
 
 // ------------------------------------------------------------------------------
-// catalogDB создаёт временную схему и проверяет миграции справочников.
-func catalogDB(t *testing.T) *gorm.DB {
-	t.Helper()
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("set TEST_DATABASE_URL for PostgreSQL")
-	}
-	cfg, err := pgx.ParseConfig(dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	root := stdlib.OpenDB(*cfg)
-	t.Cleanup(func() { root.Close() })
-	schema := "point_test_" + strings.ReplaceAll(uuid.New().String(), "-", "")
-	if _, err = root.Exec("CREATE SCHEMA " + schema); err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() {
-		if _, err := root.Exec("DROP SCHEMA " + schema + " CASCADE"); err != nil {
-			t.Error(err)
-		}
-	})
-	cfg = cfg.Copy()
-	cfg.RuntimeParams["search_path"] = schema
-	pool := stdlib.OpenDB(*cfg)
-	t.Cleanup(func() { pool.Close() })
-	migrate := func(name, direction string) {
-		sql, err := os.ReadFile("../../migrations/" + name + "." + direction + ".sql")
-		if err != nil {
-			t.Fatal(err)
-		}
-		if _, err = pool.Exec(string(sql)); err != nil {
-			t.Fatal(err)
-		}
-	}
-	for _, name := range []string{"000001_auth", "000002_points"} {
-		migrate(name, "up")
-		t.Cleanup(func() { migrate(name, "down") })
-	}
-	// Проверяем переход на UUID с уже существующей записью истории.
-	oldPoint := uuid.New()
-	var oldID int64
-	if err := pool.QueryRow("INSERT INTO point_history(point_id,operation,previous) VALUES ($1,'DELETE','{}') RETURNING id", oldPoint).Scan(&oldID); err != nil {
-		t.Fatal(err)
-	}
-	migrate("000003_point_history_uuid", "up")
-	t.Cleanup(func() {
-		migrate("000003_point_history_uuid", "down")
-		var restored int64
-		if err := pool.QueryRow("SELECT id FROM point_history WHERE point_id=$1", oldPoint).Scan(&restored); err != nil || restored != oldID {
-			t.Error("history rollback", err)
-		}
-	})
-	var historyID uuid.UUID
-	if err := pool.QueryRow("SELECT id FROM point_history WHERE point_id=$1 AND revision=$2", oldPoint, oldID).Scan(&historyID); err != nil || historyID == uuid.Nil {
-		t.Fatal("history migration", err)
-	}
-	migrate("000004_routes", "up")
-	t.Cleanup(func() { migrate("000004_routes", "down") })
-	legacyRoute := uuid.New()
-	if _, err := pool.Exec("INSERT INTO routes(id,name,format,description,program,deleted_at) VALUES ($1,'Архив','BUS','Описание','Программа',now())", legacyRoute); err != nil {
-		t.Fatal(err)
-	}
-	migrate("000005_route_description", "up")
-	t.Cleanup(func() { migrate("000005_route_description", "down") })
-	var description string
-	if err := pool.QueryRow("SELECT description FROM routes WHERE id=$1", legacyRoute).Scan(&description); err != nil || description != "Описание\n\nПрограмма" {
-		t.Fatal("route description migration", err)
-	}
-	db, err := gorm.Open(postgres.New(postgres.Config{Conn: pool}), &gorm.Config{TranslateError: true})
-	if err != nil {
-		t.Fatal(err)
-	}
-	return db
-}
-
-// ------------------------------------------------------------------------------
 // TestPointCRUD проверяет жизненный цикл точки, историю и ограничения маршрута.
 func TestPointCRUD(t *testing.T) {
-	db := catalogDB(t)
+	db := testutil.Postgres(t)
 	manager, err := token.NewJWTManager(bytes.Repeat([]byte{1}, 32))
 	if err != nil {
 		t.Fatal(err)
@@ -184,7 +104,7 @@ func TestPointCRUD(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	r := New(auth, service.NewPointService(repository.NewPointRepository(db)), service.NewRouteService(repository.NewRouteRepository(db)))
+	r := New(Services{Auth: auth, Points: service.NewPointService(repository.NewPointRepository(db)), Routes: service.NewRouteService(repository.NewRouteRepository(db))})
 	pointRequest(t, r, tokens.RefreshToken, "GET", "", "", 401)
 	old := tokens
 	tokens, err = auth.Refresh(t.Context(), old.RefreshToken)
@@ -206,21 +126,21 @@ func TestPointCRUD(t *testing.T) {
 		t.Fatal("expected empty list")
 	}
 	body := call("POST", "", `{"name":"Мост","description":"Описание","latitude":0,"longitude":180,"photos":["https://example.org/a"],"cover":"https://example.org/a"}`, 201)
-	var p model.Point
+	var p catalog.Point
 	if err := json.Unmarshal([]byte(body), &p); err != nil || p.ID == uuid.Nil {
 		t.Fatal(body)
 	}
 	path := "/" + p.ID.String()
-	var route model.Route
+	var route catalog.Route
 	routeBody := catalogRequest(t, r, tokens.AccessToken, "POST", "/routes", `{"name":"Тест","format":"BUS","points":[{"position":1,"pointId":"`+p.ID.String()+`"}]}`, 201)
 	if err := json.Unmarshal([]byte(routeBody), &route); err != nil || route.ID == uuid.Nil {
 		t.Fatal(routeBody)
 	}
 	routePath := "/routes/" + route.ID.String()
-	for i, role := range []model.Role{model.RoleClient, model.RoleGuide, model.RoleDriver} {
+	for i, role := range []identity.Role{identity.RoleClient, identity.RoleGuide, identity.RoleDriver} {
 		account := admin
 		account.Phone = []string{"+79000000001", "+79000000002", "+79000000003"}[i]
-		if role == model.RoleClient {
+		if role == identity.RoleClient {
 			_, err = auth.Register(t.Context(), service.ClientInput{Account: account, PassportSeries: "1234", PassportNumber: "567890"})
 		} else {
 			available := true
@@ -285,9 +205,9 @@ func TestCatalogSwagger(t *testing.T) {
 	if err := yaml.Unmarshal(spec, &doc); err != nil {
 		t.Fatal(err)
 	}
-	for _, route := range New(pointAuth{}, nil, nil).Routes() {
+	for _, route := range New(Services{Auth: pointAuth{}}).Routes() {
 		path := strings.TrimPrefix(route.Path, "/api/v1")
-		if (strings.HasPrefix(path, "/points") || strings.HasPrefix(path, "/routes")) && doc.Paths[strings.Replace(path, ":id", "{id}", 1)][strings.ToLower(route.Method)] == nil {
+		if strings.HasPrefix(route.Path, "/api/v1/") && doc.Paths[strings.Replace(path, ":id", "{id}", 1)][strings.ToLower(route.Method)] == nil {
 			t.Errorf("missing operation %s %s", route.Method, path)
 		}
 	}

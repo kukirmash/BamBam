@@ -29,9 +29,11 @@ classDiagram
     }
 
     class Incident["Происшествие"] {
+        +код: Uuid
         +времяСобытия: DateTime
         +описание: String
         +решениеАдминистратора: String [0..1]
+        +фотографии: URI [0..*]
     }
 
     class Review["Отзыв"] {
@@ -60,11 +62,7 @@ classDiagram
         +окончание: DateTime
         +цена: Decimal
         +лимитМест: Integer
-        +местоПодачи: String [0..1]
-        +времяПодачи: DateTime [0..1]
         +статус: String
-        +продажиОткрыты: Boolean
-        +причинаОтмены: String [0..1]
     }
 
     class Contract["Договор"] {
@@ -171,3 +169,7 @@ classDiagram
     Invoice "1" -- "0..*" Payment
     Payment "1" -- "0..1" Receipt
     Payment "1" -- "0..2" Refund
+    Guide ..> Incident : создаёт
+    Admin ..> Point : создаёт
+    Admin ..> Route : создаёт
+    Admin ..> Tour : создаёт

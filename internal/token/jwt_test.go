@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"bambam/internal/model"
+	"bambam/internal/domain/identity"
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
@@ -25,8 +25,8 @@ func TestRejectInvalidJWT(t *testing.T) {
 		t.Fatal(err)
 	}
 	userID, sessionID, refreshID := uuid.New(), uuid.New(), uuid.New()
-	issue := func(s *JWTManager, ttl time.Duration) model.Tokens {
-		pair, err := s.Issue(model.RoleAdmin, model.Session{UserID: userID, ID: sessionID, RefreshID: refreshID, ExpiresAt: time.Now().Add(ttl)})
+	issue := func(s *JWTManager, ttl time.Duration) identity.Tokens {
+		pair, err := s.Issue(identity.RoleAdmin, identity.Session{UserID: userID, ID: sessionID, RefreshID: refreshID, ExpiresAt: time.Now().Add(ttl)})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -34,7 +34,7 @@ func TestRejectInvalidJWT(t *testing.T) {
 	}
 	valid := issue(auth, time.Hour)
 	access, err := auth.VerifyAccess(valid.AccessToken)
-	if err != nil || access.Role != model.RoleAdmin || access.UserID != userID || access.SessionID != sessionID {
+	if err != nil || access.Role != identity.RoleAdmin || access.UserID != userID || access.SessionID != sessionID {
 		t.Fatal("invalid access data")
 	}
 	refresh, err := auth.VerifyRefresh(valid.RefreshToken)
