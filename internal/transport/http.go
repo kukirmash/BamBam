@@ -1,0 +1,220 @@
+package transport
+
+import (
+	"context"
+	_ "embed"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"strings"
+	"time"
+
+	"bambam/internal/model"
+	"bambam/internal/service"
+
+	"github.com/gin-gonic/gin"
+	swaggerFiles "github.com/swaggo/files/v2"
+)
+
+// ------------------------------------------------------------------------------
+// spec содержит описание API для Swagger UI.
+//
+//go:embed openapi.yaml
+var spec []byte
+
+// ------------------------------------------------------------------------------
+// AuthService — операции, доступные HTTP-обработчикам.
+// Создание администратора доступно только через CLI.
+type AuthService interface {
+	Register(context.Context, service.ClientInput) (*model.User, error)
+	CreateStaff(context.Context, model.User, service.StaffInput) (*model.User, error)
+	Login(ctx context.Context, phone, password string) (service.Tokens, error)
+	Refresh(ctx context.Context, token string) (service.Tokens, error)
+	Authenticate(ctx context.Context, token string) (service.Principal, error)
+	Logout(context.Context, service.Principal) error
+}
+
+// ------------------------------------------------------------------------------
+// handler объединяет HTTP-обработчики, использующие общий сервис авторизации.
+type handler struct {
+	auth AuthService
+}
+
+// ------------------------------------------------------------------------------
+// New настраивает маршруты Gin, журналирование запросов и Swagger UI.
+func New(auth AuthService) *gin.Engine {
+	// Отклоняем лишние поля, например role при самостоятельной регистрации.
+	gin.EnableJsonDecoderDisallowUnknownFields()
+
+	r := gin.New()
+	// В журнал пишем шаблон маршрута и статус. Тело запроса и токены остаются вне логов.
+	r.Use(func(c *gin.Context) {
+		start := time.Now()
+		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 16384)
+		defer func() {
+			if recover() != nil {
+				fail(c, errors.New("panic"))
+			}
+			slog.Info("http", "method", c.Request.Method, "route", c.FullPath(), "status", c.Writer.Status(), "duration", time.Since(start))
+		}()
+		c.Next()
+	})
+	r.GET("/swagger/openapi.yaml", func(c *gin.Context) { c.Data(200, "application/yaml", spec) })
+	r.GET("/swagger/index.html", func(c *gin.Context) {
+		c.Data(200, "text/html; charset=utf-8", []byte(`<!doctype html><html><head><title>Bambam API</title><link rel="stylesheet" href="assets/swagger-ui.css"></head>
+ <body><div id="swagger-ui"></div><script src="assets/swagger-ui-bundle.js"></script>
+ <script>SwaggerUIBundle({url:"openapi.yaml",dom_id:"#swagger-ui",validatorUrl:null})</script></body></html>`))
+	})
+	r.StaticFS("/swagger/assets", http.FS(swaggerFiles.FS))
+
+	h := handler{auth}
+
+	api := r.Group("/api/v1")
+	// Ответы могут содержать токены и персональные данные.
+	api.Use(func(c *gin.Context) { c.Header("Cache-Control", "no-store") })
+	api.POST("/auth/register", h.register)
+	api.POST("/auth/login", h.login)
+	api.POST("/auth/refresh", h.refresh)
+	api.GET("/auth/me", h.protected(h.me))
+	api.POST("/auth/logout", h.protected(h.logout))
+	api.POST("/staff", h.protected(h.staff))
+
+	return r
+}
+
+// ------------------------------------------------------------------------------
+// problem возвращает ошибку в формате Problem Details и прерывает обработку запроса.
+func problem(c *gin.Context, status int, detail string) {
+	c.Header("Content-Type", "application/problem+json")
+	c.AbortWithStatusJSON(status, gin.H{"type": "about:blank", "status": status, "title": http.StatusText(status), "detail": detail, "instance": c.Request.URL.Path})
+}
+
+// ------------------------------------------------------------------------------
+// fail переводит ошибки сервиса в HTTP-ответы без раскрытия деталей БД.
+func fail(c *gin.Context, err error) {
+	switch {
+	case errors.Is(err, service.ErrInvalid):
+		problem(c, 422, "Проверьте данные профиля и формат полей")
+	case errors.Is(err, service.ErrConflict):
+		problem(c, 409, "Телефон уже зарегистрирован")
+	case errors.Is(err, service.ErrUnauthorized):
+		c.Header("WWW-Authenticate", "Bearer")
+		problem(c, 401, "Неверные данные для входа или недействительный токен")
+	case errors.Is(err, service.ErrForbidden):
+		problem(c, 403, "Недостаточно прав")
+	default:
+		slog.Error("request failed", "route", c.FullPath(), "type", fmt.Sprintf("%T", err))
+		problem(c, 500, "Внутренняя ошибка сервера")
+	}
+}
+
+// ------------------------------------------------------------------------------
+// bind декодирует и проверяет JSON, а при ошибке отправляет клиенту ответ 400.
+func bind(c *gin.Context, v any) bool {
+	if err := c.ShouldBindJSON(v); err != nil {
+		problem(c, 400, "Проверьте JSON и обязательные поля")
+		return false
+	}
+	return true
+}
+
+// ------------------------------------------------------------------------------
+// protected передаёт обработчику пользователя и сессию из проверенного JWT.
+// Право на конкретное действие, например создание сотрудника, проверяет сервис.
+func (h handler) protected(next func(*gin.Context, service.Principal)) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		parts := strings.Fields(c.GetHeader("Authorization"))
+		if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") {
+			fail(c, service.ErrUnauthorized)
+			return
+		}
+		p, err := h.auth.Authenticate(c.Request.Context(), parts[1])
+		if err != nil {
+			fail(c, err)
+			return
+		}
+		next(c, p)
+	}
+}
+
+// ------------------------------------------------------------------------------
+// register принимает данные клиента и возвращает созданный профиль.
+func (h handler) register(c *gin.Context) {
+	var in service.ClientInput
+	if !bind(c, &in) {
+		return
+	}
+	u, err := h.auth.Register(c.Request.Context(), in)
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	c.JSON(201, u)
+}
+
+// ------------------------------------------------------------------------------
+// staff передаёт сервису данные нового сотрудника и пользователя, который его регистрирует.
+func (h handler) staff(c *gin.Context, p service.Principal) {
+	var in service.StaffInput
+	if !bind(c, &in) {
+		return
+	}
+	u, err := h.auth.CreateStaff(c.Request.Context(), p.User, in)
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	c.JSON(201, u)
+}
+
+// ------------------------------------------------------------------------------
+// login принимает телефон и пароль и возвращает пару JWT при успешном входе.
+func (h handler) login(c *gin.Context) {
+	var in struct {
+		Phone    string `json:"phone" binding:"required"`
+		Password string `json:"password" binding:"required"`
+	}
+	if !bind(c, &in) {
+		return
+	}
+	t, err := h.auth.Login(c.Request.Context(), in.Phone, in.Password)
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	c.JSON(200, t)
+}
+
+// ------------------------------------------------------------------------------
+// refresh принимает refresh-токен и возвращает новую пару JWT.
+func (h handler) refresh(c *gin.Context) {
+	var in struct {
+		Token string `json:"refreshToken" binding:"required"`
+	}
+	if !bind(c, &in) {
+		return
+	}
+	t, err := h.auth.Refresh(c.Request.Context(), in.Token)
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	c.JSON(200, t)
+}
+
+// ------------------------------------------------------------------------------
+// me возвращает профиль владельца проверенной сессии.
+func (h handler) me(c *gin.Context, p service.Principal) {
+	c.JSON(200, p.User)
+}
+
+// ------------------------------------------------------------------------------
+// logout завершает текущую сессию и возвращает статус 204 без тела ответа.
+func (h handler) logout(c *gin.Context, p service.Principal) {
+	if err := h.auth.Logout(c.Request.Context(), p); err != nil {
+		fail(c, err)
+		return
+	}
+	c.Status(204)
+}

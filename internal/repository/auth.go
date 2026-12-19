@@ -1,0 +1,125 @@
+package repository
+
+import (
+	"context"
+	"errors"
+
+	"bambam/internal/model"
+
+	"gorm.io/gorm"
+)
+
+// ------------------------------------------------------------------------------
+// Auth управляет хранением учётных записей, профилей и сессий через GORM.
+type Auth struct {
+	db *gorm.DB
+}
+
+// ------------------------------------------------------------------------------
+// New создаёт репозиторий на основе открытого подключения к базе данных.
+func New(db *gorm.DB) *Auth {
+	return &Auth{db}
+}
+
+// ------------------------------------------------------------------------------
+// CreateClient сохраняет учётную запись клиента и зашифрованные паспортные данные.
+func (r *Auth) CreateClient(ctx context.Context, c model.Client) error {
+	return r.create(ctx, c.User, "clients", map[string]any{
+		"passport_series": c.PassportSeries, "passport_number": c.PassportNumber,
+	})
+}
+
+// ------------------------------------------------------------------------------
+// CreateAdmin создаёт учётную запись и связанный с ней профиль администратора.
+func (r *Auth) CreateAdmin(ctx context.Context, a model.Admin) error {
+	return r.create(ctx, a.User, "admins", map[string]any{})
+}
+
+// ------------------------------------------------------------------------------
+// CreateGuide сохраняет учётную запись гида, его доступность и часовую ставку.
+func (r *Auth) CreateGuide(ctx context.Context, g model.Guide) error {
+	return r.create(ctx, g.User, "guides", map[string]any{
+		"available": g.Available, "hourly_rate": g.HourlyRate,
+	})
+}
+
+// ------------------------------------------------------------------------------
+// CreateDriver сохраняет учётную запись водителя, его доступность и часовую ставку.
+func (r *Auth) CreateDriver(ctx context.Context, d model.Driver) error {
+	return r.create(ctx, d.User, "drivers", map[string]any{
+		"available": d.Available, "hourly_rate": d.HourlyRate,
+	})
+}
+
+// ------------------------------------------------------------------------------
+// create записывает пользователя и профиль в одной транзакции с общим идентификатором.
+func (r *Auth) create(ctx context.Context, u model.User, table string, fields map[string]any) error {
+	fields["user_id"] = u.ID
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		err := tx.Create(&u).Error
+		if errors.Is(err, gorm.ErrDuplicatedKey) {
+			return model.ErrConflict
+		}
+		if err != nil {
+			return err
+		}
+		return tx.Table(table).Create(fields).Error
+	})
+}
+
+// ------------------------------------------------------------------------------
+// user загружает одного пользователя и преобразует ошибку отсутствия записи в model.ErrNotFound.
+func user(q *gorm.DB) (model.User, error) {
+	var u model.User
+	err := q.Take(&u).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		err = model.ErrNotFound
+	}
+	return u, err
+}
+
+// ------------------------------------------------------------------------------
+// ByPhone ищет учётную запись по номеру телефона для проверки пароля.
+func (r *Auth) ByPhone(ctx context.Context, phone string) (model.User, error) {
+	return user(r.db.WithContext(ctx).Where("phone = ?", phone))
+}
+
+// ------------------------------------------------------------------------------
+// BySession возвращает пользователя, если указанная сессия принадлежит ему и ещё действует.
+func (r *Auth) BySession(ctx context.Context, id, subject string) (model.User, error) {
+	return user(r.db.WithContext(ctx).Select("users.*").
+		Joins("JOIN sessions ON sessions.user_id = users.id").
+		Where("sessions.id = ? AND users.id = ? AND sessions.expires_at > now()", id, subject))
+}
+
+// ------------------------------------------------------------------------------
+// Start сохраняет новую сессию после успешного входа.
+func (r *Auth) Start(ctx context.Context, s *model.Session) error {
+	return r.db.WithContext(ctx).Create(s).Error
+}
+
+// ------------------------------------------------------------------------------
+// changed проверяет результат обновления и возвращает model.ErrNotFound, если ни одна строка не изменилась.
+func changed(result *gorm.DB) error {
+	if result.Error != nil {
+		return result.Error
+	}
+	if result.RowsAffected == 0 {
+		return model.ErrNotFound
+	}
+	return nil
+}
+
+// ------------------------------------------------------------------------------
+// Rotate заменяет идентификатор refresh-токена, только если прежний ещё действует.
+func (r *Auth) Rotate(ctx context.Context, id, oldID, newID string) error {
+	return changed(r.db.WithContext(ctx).Model(&model.Session{}).
+		Where("id = ? AND refresh_id = ? AND expires_at > now()", id, oldID).
+		Update("refresh_id", newID))
+}
+
+// ------------------------------------------------------------------------------
+// End удаляет сессию, чтобы отозвать все выданные в ней токены.
+func (r *Auth) End(ctx context.Context, id string) error {
+	return r.db.WithContext(ctx).Where("id = ?", id).Delete(&model.Session{}).Error
+}

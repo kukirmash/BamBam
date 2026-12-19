@@ -1,0 +1,52 @@
+package main
+
+import (
+	"context"
+	"log/slog"
+	"os"
+
+	"bambam/internal/config"
+	"bambam/internal/repository"
+	"bambam/internal/service"
+	"bambam/internal/transport"
+)
+
+// ------------------------------------------------------------------------------
+// main настраивает журнал и завершает процесс с кодом 1 при ошибке запуска.
+func main() {
+	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
+	if err := run(); err != nil {
+		slog.Error("startup failed", "error", err)
+		os.Exit(1)
+	}
+}
+
+// ------------------------------------------------------------------------------
+// run собирает зависимости, запускает API или команду CLI и закрывает пул соединений при выходе.
+func run() error {
+	cfg, err := config.Load()
+	if err != nil {
+		return err
+	}
+
+	db, err := repository.Open(cfg.DSN)
+	if err != nil {
+		return err
+	}
+	pool, err := db.DB()
+	if err != nil {
+		return err
+	}
+	defer pool.Close()
+
+	repo := repository.New(db)
+	auth, err := service.New(repo, cfg.JWTSecret, cfg.PassportKey)
+	if err != nil {
+		return err
+	}
+
+	if len(os.Args) > 1 {
+		return transport.RunCommand(context.Background(), auth, os.Args[1], os.Stdin)
+	}
+	return transport.Serve(auth, cfg.TLSCert, cfg.TLSKey)
+}

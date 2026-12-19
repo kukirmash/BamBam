@@ -54,12 +54,6 @@ classDiagram
         +доступен: Boolean
     }
 
-    class Assignment["Назначение"] {
-        +начало: DateTime
-        +окончание: DateTime
-        +статус: String
-    }
-
     class Tour["Экскурсия (выезд)"] {
         +код: String
         +начало: DateTime
@@ -97,6 +91,7 @@ classDiagram
     class Route["Маршрут"] {
         +код: String
         +название: String
+        +описание: String
         +форматЭкскурсии: String
         +программа: String
     }
@@ -104,8 +99,11 @@ classDiagram
     class Point["Точка"] {
         +код: String
         +название: String
+        +описание: String
         +широта: Float
         +долгота: Float
+        +фотографии: URI [0..*]
+        +обложка: URI [0..1]
     }
 
     class Report["Отчёт гида"] {
@@ -149,14 +147,15 @@ classDiagram
         +причинаОтказа: String [0..1]
     }
 
+    note for Point "Обложку выбирают из фотографий точки"
+
     Person <|-- Driver
     Person <|-- Guide
     Person <|-- Admin
     Person <|-- Client
-    Driver "0..1" --o "0..*" Assignment : водитель
-    Guide "1" --o "0..*" Assignment : гид
-    Bus "0..1" --o "0..*" Assignment
-    Assignment "0..*" -- "1" Tour : закреплено за
+    Driver "0..1" --o "0..*" Tour : водитель
+    Guide "1" --o "0..*" Tour : гид
+    Bus "0..1" --o "0..*" Tour
     Admin "0..1" -- "0..*" Incident : принимает решение
     Incident "0..*" --* "1" Tour
     Tour "0..*" -- "1" Route : проводится по
