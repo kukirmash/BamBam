@@ -21,6 +21,7 @@ import (
 // ------------------------------------------------------------------------------
 // BookingService связывает HTTP с прикладными сценариями договора и билета.
 type BookingService interface {
+	ContractDocument(context.Context, identity.User, int64) (booking.Contract, booking.Departure, error)
 	Departure(context.Context, identity.User, uuid.UUID) (booking.Departure, error)
 	Assignment(context.Context, identity.User, uuid.UUID) (booking.Assignment, error)
 	Remind(context.Context, identity.User, uuid.UUID) (int64, error)
@@ -68,7 +69,8 @@ func registerBookings(api *gin.RouterGroup, auth handler, s Services) {
 	api.GET("/assignments", auth.allow(identity.RoleGuide, identity.RoleDriver), h.assignments)
 	read := api.Group("/contracts", auth.allow(identity.RoleAdmin, identity.RoleClient))
 	read.GET("", h.list)
-	read.GET("/:id", h.document(""))
+	read.GET("/:id", h.contractDocument(false))
+	read.GET("/:id/pdf", h.contractDocument(true))
 	for _, doc := range []string{"invoice", "ticket", "ticket/qr", "payments", "receipt", "refunds"} {
 		read.GET("/:id/"+doc, h.document(doc))
 	}
@@ -232,9 +234,6 @@ func (h bookingHandler) document(kind string) gin.HandlerFunc {
 			return
 		}
 		switch kind {
-		case "":
-			c.JSON(200, viewContract(item))
-			return
 		case "invoice":
 			if item.Invoice != nil {
 				c.JSON(200, item.Invoice)

@@ -1,0 +1,150 @@
+.documentActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
+.documentActions button {
+  min-height: 44px;
+  padding: 10px 14px;
+}
+.documentActions [role='status'] {
+  flex-basis: 100%;
+  max-width: 480px;
+  color: var(--sub);
+}
+.heading:has(.documentActions) {
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.contractPaper {
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 24px #17243d09;
+  border-radius: 5px;
+  padding: clamp(22px, 4vw, 60px);
+  font-size: 15px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.paperBrand {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: #204fc2;
+  font-size: 13px;
+  border-bottom: 1px solid #b8c6db;
+  padding-bottom: 12px;
+}
+.paperBrand strong {
+  font-size: 23px;
+  letter-spacing: -0.7px;
+}
+.contractPaper h2 {
+  text-align: center;
+  margin: 30px 0 4px;
+  font-size: clamp(21px, 2vw, 28px);
+}
+.contractPaper p {
+  color: inherit;
+  line-height: inherit;
+  margin: 0;
+}
+.contractPaper .paperSubtitle,
+.contractPaper .paperMeta {
+  text-align: center;
+}
+.contractPaper .paperMeta {
+  color: #465872;
+  font-size: 13px;
+  margin-top: 12px;
+}
+.paperPart {
+  margin-top: 24px;
+}
+.contractPaper h3 {
+  font-size: 17px;
+  margin: 0 0 6px;
+}
+.paperPart p {
+  white-space: pre-line;
+}
+.contractPaper .paperNote {
+  border-top: 1px solid var(--line);
+  margin-top: 28px;
+  padding-top: 12px;
+  font-size: 13px;
+  color: #465872;
+}
+@media (max-width: 550px) {
+  .documentActions {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    width: 100%;
+  }
+  .documentActions button {
+    padding-inline: 6px;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .documentActions .primary,
+  .documentActions [role='status'] {
+    grid-column: 1/-1;
+  }
+  .contractPaper {
+    padding: 18px;
+    font-size: 14px;
+  }
+  .paperBrand strong {
+    font-size: 19px;
+  }
+  .paperBrand {
+    font-size: 11px;
+  }
+}
+@media print {
+  @page contract {
+    size: A4 portrait;
+    margin: 17mm 19mm;
+  }
+  body:has(.contractPaper) {
+    background: white;
+  }
+  main:has(.contractPaper) {
+    page: contract;
+    max-width: none;
+    padding: 0 !important;
+  }
+  main:has(.contractPaper) > :not(.withPaper),
+  .contractLayout.withPaper > :not(:first-child) {
+    display: none !important;
+  }
+  .contractLayout.withPaper,
+  .contractLayout.withPaper > div:first-child {
+    display: block;
+  }
+  .contractLayout.withPaper .contractPaper {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    break-inside: auto;
+    font-size: 11pt;
+  }
+  .contractPaper h2 {
+    font-size: 20pt;
+  }
+  .contractPaper h3 {
+    font-size: 13pt;
+    break-after: avoid;
+  }
+  .paperPart {
+    break-inside: avoid;
+  }
+  .paperPart p {
+    orphans: 3;
+    widows: 3;
+  }
+}

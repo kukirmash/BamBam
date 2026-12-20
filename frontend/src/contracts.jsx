@@ -1,3 +1,4 @@
+import { ContractPaper, DocumentActions } from './contract-paper'
 import { Cover, Format } from './catalog'
 import { useTrips } from './trips'
 import { EditProfile } from './account'
@@ -118,97 +119,68 @@ function Contract({ number, checkout, trips }) {
           contracts: 'К договорам',
         }[history.state?.from] || (history.state?.inside ? 'Назад' : 'К договорам')}
       </Back>
-      <Title action={c && <button onClick={() => window.print()}>Печать / PDF</button>}>
-        {c
-          ? (c.status === 'Зарезервирован' ? 'Проект договора' : 'Договор') + ' № ' + number
-          : 'Оформление договора'}
+      <Title action={c?.paper && <DocumentActions contract={c} />}>
+        {c ? 'Договор № ' + number : 'Оформление договора'}
       </Title>
-      <div className="contractLayout">
+      <div className={'contractLayout' + (c?.paper ? ' withPaper' : '')}>
         <div>
-          <section>
-            <div className="tripFacts">
-              <h2>Экскурсия</h2>
-              {trip ? (
-                <>
-                  <div className="contractTrip">
-                    <Cover compact item={trip} />
-                    <div>
-                      <Summary t={trip} />
-                    </div>
-                  </div>
-                  <div className="row">
-                    <Format format={trip.format} />
-                    <button
-                      className="bare"
-                      onClick={() => go(admin ? 'tours' : 'catalog', { trip: trip.id })}
-                    >
-                      К выезду
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <State q={trips.state} />
-              )}
-              <p>
-                {c?.terms ||
-                  'До начала программы можно отказаться с полным возвратом. После начала отмена недоступна.'}
-              </p>
-            </div>
-          </section>
-          <section>
-            <div className="tripFacts">
-              <h2>Участник</h2>
-              {Object.entries({
-                ФИО: p.name,
-                Телефон: p.phone,
-                'Дата рождения': p.birthDate.slice(0, 10).split('-').reverse().join('.'),
-                'Электронная почта': p.email,
-              }).map(
-                ([label, v]) =>
-                  v && (
-                    <div className="row" key={label}>
-                      <span>{label}</span>
-                      <span>{v}</span>
-                    </div>
-                  ),
-              )}
-              {!c && <button onClick={() => set('profile')}>Изменить данные профиля</button>}
-              {mode === 'profile' && <EditProfile close={() => set('')} />}
-            </div>
-          </section>
-          {c && (
-            <section>
-              <div className="tripFacts">
-                <h2>Документы</h2>
-                <div className="row">
-                  <span>Версия {c.version}</span>
-                  <span>Создан {stamp(c.createdAt)}</span>
+          {c?.paper ? (
+            <ContractPaper paper={c.paper} />
+          ) : (
+            <>
+              {c && <p role="alert">Для печати и выгрузки PDF обновите сервер БамБам.</p>}
+              <section>
+                <div className="tripFacts">
+                  <h2>Экскурсия</h2>
+                  {trip ? (
+                    <>
+                      <div className="contractTrip">
+                        <Cover compact item={trip} />
+                        <div>
+                          <Summary t={trip} />
+                        </div>
+                      </div>
+                      <div className="row">
+                        <Format format={trip.format} />
+                        <button
+                          className="bare"
+                          onClick={() => go(admin ? 'tours' : 'catalog', { trip: trip.id })}
+                        >
+                          К выезду
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    <State q={trips.state} />
+                  )}
+                  <p>
+                    {c?.terms ||
+                      'До начала программы можно отказаться с полным возвратом. После начала отмена недоступна.'}
+                  </p>
                 </div>
-                {c.signedAt && (
-                  <div className="row">
-                    <span>Подписана версия {c.version}</span>
-                    <span>{stamp(c.signedAt)}</span>
-                  </div>
-                )}
-                {c.invoice && (
-                  <div className="row">
-                    <span>
-                      Счёт № {c.invoice.number} от {stamp(c.invoice.issuedAt)}
-                    </span>
-                    <b>{money(c.invoice.amount)}</b>
-                  </div>
-                )}
-                {c.payments
-                  ?.filter((o) => o.receipt)
-                  .map((o) => (
-                    <div key={o.requestId} className="row">
-                      <span>Квитанция № {o.receipt.number}</span>
-                      <span>{stamp(o.receipt.issuedAt)}</span>
-                      <b>{money(o.amount)}</b>
-                    </div>
-                  ))}
-              </div>
-            </section>
+              </section>
+              <section>
+                <div className="tripFacts">
+                  <h2>Участник</h2>
+                  {Object.entries({
+                    ФИО: p.name,
+                    Телефон: p.phone,
+                    'Дата рождения': p.birthDate.slice(0, 10).split('-').reverse().join('.'),
+                    'Электронная почта': p.email,
+                  }).map(
+                    ([label, v]) =>
+                      v && (
+                        <div className="row" key={label}>
+                          <span>{label}</span>
+                          <span>{v}</span>
+                        </div>
+                      ),
+                  )}
+                  {!c && <button onClick={() => set('profile')}>Изменить данные профиля</button>}
+                  {mode === 'profile' && <EditProfile close={() => set('')} />}
+                </div>
+              </section>
+            </>
           )}
         </div>
         <div>
@@ -234,6 +206,14 @@ function Contract({ number, checkout, trips }) {
               ) : (
                 <>
                   <State q={q} />
+                  {c.paper && (
+                    <button
+                      className="bare textLink"
+                      onClick={() => go(admin ? 'tours' : 'catalog', { trip: c.tourId })}
+                    >
+                      К выезду
+                    </button>
+                  )}
                   {c.secondsLeft > 0 && !pending && (
                     <div className="reserveClock">
                       <Timer seconds={c.secondsLeft} updated={q.dataUpdatedAt} refresh={q.refetch} />

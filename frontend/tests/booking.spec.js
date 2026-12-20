@@ -119,6 +119,37 @@ test('Автобусная экскурсия от планирования до
   await button(c, 'Подписать договор')
   await c.getByRole('button', { name: /^Оплатить/ }).click()
   await c.locator('.ticket img').waitFor()
+  await expect(c.locator('.contractPaper')).toContainText('Клиент подтвердил версию 2')
+  await expect(c.locator('.contractPaper')).toContainText('Нина')
+  const download = c.waitForEvent('download')
+  await button(c, 'Скачать PDF')
+  const pdf = await download
+  expect(pdf.suggestedFilename()).toMatch(/^Договор-\d+-v2\.pdf$/)
+  expect(await pdf.failure()).toBeNull()
+  // Перехватываем системные диалоги, чтобы не отправлять данные за пределы теста.
+  await c.evaluate(() => {
+    window.print = () => {
+      window.printRequested = true
+    }
+    Object.defineProperties(navigator, {
+      canShare: { value: ({ files }) => files[0].type === 'application/pdf', configurable: true },
+      share: {
+        value: async ({ files }) => {
+          window.sharedHeader = await files[0].slice(0, 5).text()
+        },
+        configurable: true,
+      },
+    })
+  })
+  await button(c, 'Отправить PDF')
+  await expect.poll(() => c.evaluate(() => window.sharedHeader)).toBe('%PDF-')
+  await button(c, 'Печать')
+  expect(await c.evaluate(() => window.printRequested)).toBe(true)
+  await c.emulateMedia({ media: 'print' })
+  await expect(c.locator('.contractPaper')).toBeVisible()
+  await expect(c.locator('.ticket')).toBeHidden()
+  await expect(c.locator('.contractHistory')).toBeHidden()
+  await c.emulateMedia({ media: 'screen' })
   const second = { ...client, phone: '+796' + seed, passportNumber: seed.slice(-6) }
   await post('/auth/register', second)
   const other = await login(second)

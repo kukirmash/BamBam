@@ -1,4 +1,8 @@
 export const paths = {
+  print: 'M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h2',
+  download: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+  share: 'M8 11l8-5M8 13l8 5M8 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+
   logout: 'M10 4H4v16h6M9 12h12m-5-5 5 5-5 5',
   home: 'M3 11 12 3l9 8v10h-6v-7H9v7H3z',
   calendar: 'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2',

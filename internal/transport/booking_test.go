@@ -88,6 +88,23 @@ func TestBookingHTTP(t *testing.T) {
 		c := readContract(t, a.w.Body.String())
 		cp := fmt.Sprintf("/contracts/%d", c.Number)
 		call(b.who, "GET", cp, "", 403)
+		if i == 1 {
+			call(b.who, "GET", cp+"/pdf", "", 403)
+			call(f.guide, "GET", cp+"/pdf", "", 403)
+			call("", "GET", cp+"/pdf", "", 401)
+			for _, token := range []string{owner, f.admin} {
+				doc := call(token, "GET", cp+"/pdf", "", 200)
+				if !strings.HasPrefix(doc, "%PDF-") || !strings.Contains(doc, "%%EOF") {
+					t.Fatal("invalid contract PDF")
+				}
+			}
+			page := call(owner, "GET", cp, "", 200)
+			for _, word := range []string{"Проект договора", "Музей", "Парк", "150,00 руб.", "Версия 1"} {
+				if !strings.Contains(page, word) {
+					t.Fatal("missing", word)
+				}
+			}
+		}
 		call(b.who, "POST", cp+"/cancel", `{"reason":"X"}`, 403)
 		call(owner, "POST", "/contracts", body, 409)
 		revised := readContract(t, call(owner, "POST", cp+"/revise", `{"version":1,"firstName":"Николай"}`, 200))

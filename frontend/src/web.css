@@ -643,3 +643,11 @@ button.destructive:hover:not(:disabled) {
     padding-inline: 6px;
   }
 }
+@media (max-width: 550px) {
+  .trail:has(button:nth-of-type(3)) > :nth-child(-n + 4) {
+    display: none;
+  }
+  .trail button {
+    flex-shrink: 0;
+  }
+}

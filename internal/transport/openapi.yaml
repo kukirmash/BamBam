@@ -1283,6 +1283,23 @@ paths:
         '404': {description: Документ не найден}
         '409': {description: Конфликт состояния}
         '422': {description: Проверьте параметры}
+  /contracts/{id}/pdf:
+    get:
+      tags: [Договоры]
+      summary: Договор в формате PDF (владелец, ADMIN)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/pdf:
+              schema: {type: string, format: binary}
+        '400': {description: Некорректный запрос}
+        '401': {description: Требуется аутентификация}
+        '403': {description: Недостаточно прав}
+        '404': {description: Документ не найден}
   /contracts/{id}/invoice:
     get:
       tags: [Договоры]
@@ -1859,6 +1876,19 @@ components:
     Contract:
       type: object
       properties:
+        paper:
+          type: object
+          description: Печатное представление в ответе на GET /contracts/{id}
+          properties:
+            title: {type: string}
+            meta: {type: string}
+            parts:
+              type: array
+              items:
+                type: object
+                properties:
+                  title: {type: string}
+                  lines: {type: array, items: {type: string}}
         number: {type: integer, format: int64}
         version: {type: integer, format: int64}
         tourId: {type: string, format: uuid}

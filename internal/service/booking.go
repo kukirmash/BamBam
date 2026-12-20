@@ -335,3 +335,14 @@ func (s *BookingService) Remind(ctx context.Context, u identity.User, id uuid.UU
 	}
 	return s.repo.Remind(ctx, id)
 }
+
+// ContractDocument получает актуальное расписание только после проверки доступа к договору.
+// Участник и сумма берутся из версии договора, а не из текущего профиля и каталога.
+func (s *BookingService) ContractDocument(ctx context.Context, u identity.User, n int64) (booking.Contract, booking.Departure, error) {
+	c, err := s.Get(ctx, u, n)
+	if err != nil {
+		return booking.Contract{}, booking.Departure{}, err
+	}
+	trip, err := s.repo.Departure(ctx, c.ClientID, c.TourID)
+	return c, trip, err
+}
