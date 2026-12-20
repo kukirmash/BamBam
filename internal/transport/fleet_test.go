@@ -39,15 +39,15 @@ func TestFleetPermissions(t *testing.T) {
 // ------------------------------------------------------------------------------
 // fleetFixture объединяет тестовые учётные записи и подключённые сервисы.
 type fleetFixture struct {
-	db                            *gorm.DB
-	r                             *gin.Engine
-	admin, guide, other           string
-	gid, otherID, driver, adminID uuid.UUID
+	db                               *gorm.DB
+	r                                *gin.Engine
+	admin, guide, other, driverToken string
+	gid, otherID, driver, adminID    uuid.UUID
 }
 
 // ------------------------------------------------------------------------------
 // newFleetFixture создаёт сессии администратора и двух гидов.
-func newFleetFixture(t *testing.T) fleetFixture {
+func newFleetFixture(t *testing.T, demo ...bool) fleetFixture {
 	t.Helper()
 	db := testutil.Postgres(t)
 	ctx := t.Context()
@@ -59,7 +59,21 @@ func newFleetFixture(t *testing.T) fleetFixture {
 	if err != nil {
 		t.Fatal(err)
 	}
-	r := New(Services{Auth: auth, Bookings: service.NewBookingService(repository.NewBookingRepository(db)), BankKey: strings.Repeat("b", 32), Reviews: service.NewReviewService(repository.NewReviewRepository(db)), Tours: service.NewTourService(repository.NewTourRepository(db)), Buses: service.NewBusService(repository.NewBusRepository(db)), Incidents: service.NewIncidentService(repository.NewIncidentRepository(db))})
+	billing := service.NewBookingService(repository.NewBookingRepository(db), auth)
+	if len(demo) == 0 || !demo[0] {
+		billing.ManualBank()
+	}
+	r := New(Services{
+		Points: service.NewPointService(repository.NewPointRepository(db)),
+		Routes: service.NewRouteService(repository.NewRouteRepository(db)),
+		Auth:   auth, Reports: service.NewReportService(repository.NewReportRepository(db)),
+		Bookings: billing, BankKey: strings.Repeat("b", 32),
+		Uploads:   service.NewUploadService(repository.NewUploadRepository(db)),
+		Reviews:   service.NewReviewService(repository.NewReviewRepository(db)),
+		Tours:     service.NewTourService(repository.NewTourRepository(db)),
+		Buses:     service.NewBusService(repository.NewBusRepository(db)),
+		Incidents: service.NewIncidentService(repository.NewIncidentRepository(db)),
+	})
 	account := service.Account{FirstName: "Анна", LastName: "Иванова", Phone: "+79000000000", BirthDate: "1990-01-01", Password: "admin-test"}
 	if err = auth.CreateAdmin(ctx, account); err != nil {
 		t.Fatal(err)
@@ -86,11 +100,12 @@ func newFleetFixture(t *testing.T) fleetFixture {
 		return user.ID
 	}
 	driver := staff("+79000000001", identity.RoleDriver)
+	driverToken := login()
 	gid := staff("+79000000002", identity.RoleGuide)
 	guide := login()
 	otherID := staff("+79000000003", identity.RoleGuide)
 	other := login()
-	return fleetFixture{db, r, admin, guide, other, gid, otherID, driver, principal.User.ID}
+	return fleetFixture{db, r, admin, guide, other, driverToken, gid, otherID, driver, principal.User.ID}
 }
 
 // ------------------------------------------------------------------------------

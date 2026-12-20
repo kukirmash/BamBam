@@ -63,7 +63,7 @@ func profile(tx *gorm.DB, row *contractRow) (identity.User, error) {
 // Reserve повторяет проверку остатка мест после получения блокировки выезда.
 func (r *BookingRepository) Reserve(ctx context.Context, client, trip uuid.UUID) (booking.Contract, error) {
 	row := contractRow{ClientID: client, TourID: trip}
-	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	err := audited(ctx, r.db, func(tx *gorm.DB) error {
 		t, err := lockTrip(tx, trip)
 		if err != nil {
 			return err
@@ -147,6 +147,55 @@ func queueOperation(tx *gorm.DB, n int64, kind, original string, op booking.Oper
 // ------------------------------------------------------------------------------
 // saveContract фиксирует агрегат и очередь банка одной транзакцией.
 func saveContract(tx *gorm.DB, row *contractRow) error {
+	if err := persistContract(tx, row); err != nil {
+		return err
+	}
+	if op, declined := simulatedRequest(row.Document); op != nil {
+		now := time.Now().UTC()
+		answer := booking.Result{RequestID: op.RequestID, Amount: op.Amount, Status: booking.Confirmed, ConfirmedAt: &now, BankCode: "demo-" + op.RequestID.String()}
+		if declined {
+			answer.Status = booking.Declined
+			answer.Reason = "Тестовый отказ"
+			answer.BankCode = ""
+		}
+		if err := row.Document.ApplyResult(op.RequestID, answer, false, now); err != nil {
+			return err
+		}
+		if err := tx.Exec("SELECT set_config('app.actor','mock-bank',true)").Error; err != nil {
+			return err
+		}
+		if err := persistContract(tx, row); err != nil {
+			return err
+		}
+		if err := tx.Exec("SELECT set_config('app.actor',?,true)", identity.Initiator(tx.Statement.Context)).Error; err != nil {
+			return err
+		}
+	}
+	return notifyContract(tx, row.Document)
+}
+
+// ------------------------------------------------------------------------------
+// simulatedRequest выбирает только операции, созданные в демонстрационном режиме.
+func simulatedRequest(c booking.Contract) (*booking.Operation, bool) {
+	for _, p := range c.Payments {
+		if p.Simulation == "" {
+			continue
+		}
+		if p.Status == booking.Waiting {
+			return &p.Operation, p.Simulation == "declined"
+		}
+		for _, f := range p.Refunds {
+			if f.Status == booking.Waiting {
+				return &f.Operation, false
+			}
+		}
+	}
+	return nil, false
+}
+
+// ------------------------------------------------------------------------------
+// persistContract сохраняет промежуточные состояния также для заглушки банка.
+func persistContract(tx *gorm.DB, row *contractRow) error {
 	if err := tx.Table("contracts").Where("number=?", row.Number).Select("document", "passport_series", "passport_number").Updates(row).Error; err != nil {
 		return err
 	}
@@ -165,12 +214,12 @@ func saveContract(tx *gorm.DB, row *contractRow) error {
 			}
 		}
 	}
-	return notifyContract(tx, row.Document)
+	return nil
 }
 
 // ------------------------------------------------------------------------------
 // changeContract перечитывает версию после ожидания конкурентной команды.
-func changeContract(tx *gorm.DB, n int64, refresh bool, change func(*booking.Contract, tour.State, identity.User) error) (booking.Contract, error) {
+func changeContract(tx *gorm.DB, n int64, refresh bool, change func(*booking.Contract, tour.State, *identity.Client) error) (booking.Contract, error) {
 	var ref struct{ TourID uuid.UUID }
 	err := tx.Table("contracts").Select("tour_id").Take(&ref, "number=?", n).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -183,28 +232,31 @@ func changeContract(tx *gorm.DB, n int64, refresh bool, change func(*booking.Con
 	if err != nil {
 		return booking.Contract{}, err
 	}
-	row, err := contractByNumber(tx, n)
+	row, err := contractByNumber(tx.Clauses(clause.Locking{Strength: "UPDATE"}), n)
 	if err != nil {
 		return booking.Contract{}, err
 	}
-	var user identity.User
+	client := identity.Client{PassportSeries: row.PassportSeries, PassportNumber: row.PassportNumber}
 	if refresh {
-		user, err = profile(tx, &row)
+		tmp := row
+		client.User, err = profile(tx, &tmp)
 		if err != nil {
 			return booking.Contract{}, err
 		}
 	}
-	if err = change(&row.Document, t, user); err != nil {
+	if err = change(&row.Document, t, &client); err != nil {
 		return booking.Contract{}, err
 	}
-	return row.Document, saveContract(tx, &row)
+	row.PassportSeries, row.PassportNumber = client.PassportSeries, client.PassportNumber
+	err = saveContract(tx, &row)
+	return row.Document, err
 }
 
 // ------------------------------------------------------------------------------
 // Change выполняет прикладную команду и сохраняет результат при успехе.
-func (r *BookingRepository) Change(ctx context.Context, n int64, refresh bool, change func(*booking.Contract, tour.State, identity.User) error) (booking.Contract, error) {
+func (r *BookingRepository) Change(ctx context.Context, n int64, refresh bool, change func(*booking.Contract, tour.State, *identity.Client) error) (booking.Contract, error) {
 	var c booking.Contract
-	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	err := audited(ctx, r.db, func(tx *gorm.DB) error {
 		var err error
 		c, err = changeContract(tx, n, refresh, change)
 		return err
@@ -230,7 +282,7 @@ func (r *BookingRepository) Requests(ctx context.Context, issues bool, offset, l
 // Result сериализует повторные коды операций даже для разных выездов.
 func (r *BookingRepository) Result(ctx context.Context, id uuid.UUID, res booking.Result) error {
 	var dispute error
-	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	err := audited(ctx, r.db, func(tx *gorm.DB) error {
 		var req booking.Request
 		err := tx.Table("bank_requests").Take(&req, "request_id=?", id).Error
 		if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -239,7 +291,7 @@ func (r *BookingRepository) Result(ctx context.Context, id uuid.UUID, res bookin
 		if err != nil {
 			return err
 		}
-		_, err = changeContract(tx, req.ContractNumber, false, func(c *booking.Contract, t tour.State, _ identity.User) error {
+		_, err = changeContract(tx, req.ContractNumber, false, func(c *booking.Contract, t tour.State, _ *identity.Client) error {
 			var used int64
 			if res.BankCode != "" {
 				if err := tx.Exec("SELECT pg_advisory_xact_lock(hashtextextended(?,0))", res.BankCode).Error; err != nil {
@@ -255,6 +307,9 @@ func (r *BookingRepository) Result(ctx context.Context, id uuid.UUID, res bookin
 		if errors.As(err, &conflict) {
 			dispute = err
 			return tx.Table("bank_requests").Where("request_id=?", id).Update("discrepancy", err.Error()).Error
+		}
+		if err == nil && res.Status == booking.Confirmed {
+			return tx.Table("bank_requests").Where("request_id=? AND status=? AND discrepancy<>''", id, booking.Confirmed).Update("discrepancy", "").Error
 		}
 		return err
 	})

@@ -56,7 +56,10 @@ func (r *IncidentRepository) Report(ctx context.Context, tourID uuid.UUID, repor
 			return tour.ErrInvalidIncident
 		}
 		row := incidentRecord(state)
-		return tx.Table("incidents").Create(&row).Error
+		if err = tx.Table("incidents").Create(&row).Error; err != nil {
+			return err
+		}
+		return notifyAdmins(tx, state.TourID, "Новое происшествие. "+state.Description)
 	})
 	if err != nil {
 		return tour.Incident{}, err
@@ -149,6 +152,7 @@ func (r *IncidentRepository) Update(ctx context.Context, id uuid.UUID, guideID *
 		if err != nil {
 			return err
 		}
+		oldDecision := item.Snapshot().Decision
 		if err = apply(&item); err != nil {
 			return err
 		}
@@ -157,6 +161,9 @@ func (r *IncidentRepository) Update(ctx context.Context, id uuid.UUID, guideID *
 			return err
 		}
 		result = item
+		if row.Decision != nil && oldDecision == "" {
+			return notify(tx, "decision-"+row.ID.String(), row.GuideID, row.TourID, "Решение по происшествию. "+string(*row.Decision))
+		}
 		return nil
 	})
 	return result, err

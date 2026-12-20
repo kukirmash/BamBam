@@ -54,6 +54,32 @@ paths:
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
   /auth/me:
+    patch:
+      summary: Изменить свой профиль (CLIENT) или свои контакты (GUIDE, DRIVER, ADMIN)
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              description: Сотрудникам доступны только phone и email. Клиент передаёт серию и номер паспорта вместе. Пустая строка очищает email или отчество.
+              allOf:
+                - $ref: '#/components/schemas/PersonalEdit'
+                - type: object
+                  properties:
+                    passportSeries: {type: string, pattern: '^[0-9]{4}$'}
+                    passportNumber: {type: string, pattern: '^[0-9]{6}$'}
+      responses:
+        '200':
+          description: Обновлённый профиль без паспорта
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/User'}
+        '400': {description: Некорректный запрос}
+        '401': {description: Требуется вход}
+        '403': {description: Изменение поля запрещено для этой роли}
+        '409': {description: Телефон уже зарегистрирован}
+        '422': {description: Проверьте данные профиля}
     get:
       summary: Получить собственный профиль
       security: [{bearerAuth: []}]
@@ -72,6 +98,24 @@ paths:
         '204': {description: Сессия закрыта}
         '401': {$ref: '#/components/responses/Unauthorized'}
   /staff:
+    get:
+      summary: Список гидов и водителей (ADMIN)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: page, in: query, schema: {type: integer, minimum: 1}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/Employee'}}
+        '400': {description: Проверьте параметры}
+        '401': {description: Требуется вход}
+        '403': {description: Недостаточно прав}
+        '404': {description: Запись не найдена}
+        '409': {description: Конфликт данных или расхождения сверки}
+        '422': {description: Проверьте поля}
     post:
       summary: Создать учётную запись гида или водителя (только ADMIN)
       security: [{bearerAuth: []}]
@@ -295,6 +339,75 @@ paths:
         '409': {description: Маршрут используется активной экскурсией}
         '403': {description: Требуется роль ADMIN}
         '404': {description: Маршрут не найден}
+  /uploads:
+    post:
+      summary: Загрузить фотографию справочника (ADMIN) или происшествия (ADMIN, GUIDE)
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [photo, purpose]
+              properties:
+                photo: {type: string, format: binary, description: 'JPEG, PNG или WebP до 12 МиБ'}
+                purpose: {type: string, enum: [catalog, incident]}
+      responses:
+        '201':
+          description: Путь для photos и cover
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  url: {type: string, example: /api/v1/uploads/4e947d45-e241-4d40-8853-265a218f85b1}
+        '400': {description: Требуются назначение и один файл}
+        '401': {description: Требуется вход}
+        '403': {description: Недостаточно прав}
+        '413': {description: Превышен размер файла}
+        '422': {description: Неверный формат изображения}
+  /uploads/{id}:
+    get:
+      summary: Получить снимок с учётом прав на журнал происшествий
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Содержимое файла
+          content:
+            image/jpeg: {schema: {type: string, format: binary}}
+            image/png: {schema: {type: string, format: binary}}
+            image/webp: {schema: {type: string, format: binary}}
+        '401': {description: Требуется вход}
+        '404': {description: Снимок отсутствует или недоступен}
+  /tours/preview:
+    post:
+      summary: Подобрать ресурсы без бронирования (ADMIN)
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/TourInput'
+                - type: object
+                  properties:
+                    tourId: {type: string, format: uuid, description: Редактируемый выезд}
+      responses:
+        '200':
+          description: План с подобранными ресурсами
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TourInput'}
+        '400': {description: Некорректный запрос}
+        '401': {description: Требуется вход}
+        '403': {description: Недостаточно прав}
+        '404': {description: Выезд не найден}
+        '409': {description: Конфликт расписания или состояния}
+        '422': {description: Ошибка плана}
   /tours:
     get:
       tags: [Экскурсии]
@@ -813,6 +926,7 @@ paths:
         - {name: format, in: query, schema: {type: string}}
         - {name: maxPrice, in: query, schema: {type: string, example: '1250.00'}}
         - {name: maxMinutes, in: query, schema: {type: integer, format: int64}}
+        - {name: availability, in: query, description: "full несовместим с положительным seats, all учитывает переданный минимум мест", schema: {type: string, enum: [available, full, all], default: available}}
         - {name: seats, in: query, schema: {type: integer, format: int64}}
       responses:
         '200':
@@ -826,26 +940,113 @@ paths:
         '404': {description: Документ не найден}
         '409': {description: Конфликт состояния}
         '422': {description: Проверьте параметры}
+  /departures/{id}:
+    get:
+      summary: Выезд из каталога или личной истории (CLIENT)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Карточка выезда
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Departure'}
+        '400': {description: Некорректный UUID}
+        '401': {description: Требуется вход}
+        '403': {description: Недостаточно прав}
+        '404': {description: Выезд отсутствует или недоступен}
+  /assignments/{id}:
+    get:
+      summary: Собственное задание по UUID выезда (GUIDE, DRIVER)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Карточка выезда
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Assignment'}
+        '400': {description: Некорректный UUID}
+        '401': {description: Требуется вход}
+        '403': {description: Недостаточно прав}
+        '404': {description: Выезд отсутствует или недоступен}
+  /notifications/read-all:
+    patch:
+      summary: Отметить все доступные уведомления текущего пользователя прочитанными
+      security: [{bearerAuth: []}]
+      responses:
+        '204': {description: Прочтение зарегистрировано}
+        '401': {description: Требуется вход}
+  /tours/{id}/reminders:
+    post:
+      summary: Напомнить о предстоящем опубликованном выезде (ADMIN)
+      description: Для одного времени начала выезда каждый адресат получает ручное напоминание однократно.
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Количество новых сообщений в кабинетах
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sent: {type: integer, minimum: 0}
+        '400': {description: Некорректный UUID}
+        '401': {description: Требуется вход}
+        '403': {description: Недостаточно прав}
+        '404': {description: Выезд не найден}
+        '409': {description: Рассылка недоступна для этого выезда}
   /notifications:
     get:
       tags: [Договоры]
-      summary: Уведомления и напоминания (CLIENT, GUIDE, DRIVER)
+      summary: Уведомления и напоминания (CLIENT, GUIDE, DRIVER, ADMIN)
       security: [{bearerAuth: []}]
       parameters:
+        - {name: summary, in: query, description: Вернуть объект с полями items и unreadCount, schema: {type: boolean, default: false}}
         - {name: page, in: query, schema: {type: integer, format: int64}}
         - {name: limit, in: query, schema: {type: integer, format: int64}}
       responses:
         '200':
-          description: Успешная операция
+          description: Страница сообщений и общее число непрочитанных
+          headers:
+            X-Unread-Count:
+              schema: {type: integer}
           content:
             application/json:
-              schema: {type: array, items: {$ref: '#/components/schemas/Notice'}}
+              schema:
+                oneOf:
+                  - type: array
+                    items: {$ref: '#/components/schemas/Notice'}
+                  - type: object
+                    properties:
+                      items: {type: array, items: {$ref: '#/components/schemas/Notice'}}
+                      unreadCount: {type: integer}
         '400': {description: Некорректный запрос}
         '401': {description: Требуется аутентификация}
         '403': {description: Недостаточно прав}
         '404': {description: Документ не найден}
         '409': {description: Конфликт состояния}
         '422': {description: Проверьте параметры}
+  /departures:
+    get:
+      summary: Выезды по своим договорам, явке и отзывам (CLIENT)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: page, in: query, schema: {type: integer, minimum: 1}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
+      responses:
+        '200':
+          description: Карточки выездов независимо от статуса и наличия мест
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/Departure'}}
+        '400': {description: Ошибка пагинации}
+        '401': {description: Требуется вход}
+        '403': {description: Требуется роль клиента}
   /assignments:
     get:
       tags: [Договоры]
@@ -925,25 +1126,51 @@ paths:
         '401': {description: Требуется аутентификация}
         '403': {description: Недостаточно прав}
         '404': {description: Документ не найден}
-  /contracts/{id}/revise:
-    post:
-      tags: [Договоры]
-      summary: Обновить проект по профилю (владелец)
+    patch:
+      summary: Исправить проект договора с повышением версии (CLIENT)
       security: [{bearerAuth: []}]
       parameters:
         - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ContractEdit'}
       responses:
         '200':
           description: Успешная операция
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Contract'}
-        '400': {description: Некорректный запрос}
-        '401': {description: Требуется аутентификация}
+        '400': {description: Проверьте параметры}
+        '401': {description: Требуется вход}
         '403': {description: Недостаточно прав}
-        '404': {description: Документ не найден}
-        '409': {description: Конфликт состояния}
-        '422': {description: Проверьте параметры}
+        '404': {description: Запись не найдена}
+        '409': {description: Конфликт данных или расхождения сверки}
+        '422': {description: Проверьте поля}
+  /contracts/{id}/revise:
+    post:
+      summary: Исправить проект договора с повышением версии (CLIENT)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ContractEdit'}
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Contract'}
+        '400': {description: Проверьте параметры}
+        '401': {description: Требуется вход}
+        '403': {description: Недостаточно прав}
+        '404': {description: Запись не найдена}
+        '409': {description: Конфликт данных или расхождения сверки}
+        '422': {description: Проверьте поля}
   /contracts/{id}/sign:
     post:
       tags: [Договоры]
@@ -1203,7 +1430,7 @@ paths:
   /tours/{id}/group:
     get:
       tags: [Проведение]
-      summary: Список группы или поиск по ФИО, номеру и QR (GUIDE)
+      summary: Список группы или поиск по ФИО, номеру и QR (GUIDE, ADMIN)
       security: [{bearerAuth: []}]
       parameters:
         - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
@@ -1281,11 +1508,248 @@ paths:
         '404': {description: Документ не найден}
         '409': {description: Конфликт состояния}
         '422': {description: Проверьте параметры}
+  /staff/{id}:
+    get:
+      summary: Карточка сотрудника (ADMIN)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Employee'}
+        '400': {description: Проверьте параметры}
+        '401': {description: Требуется вход}
+        '403': {description: Недостаточно прав}
+        '404': {description: Запись не найдена}
+        '409': {description: Конфликт данных или расхождения сверки}
+        '422': {description: Проверьте поля}
+    put:
+      summary: Заменить данные сотрудника (ADMIN)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/EmployeeReplace'}
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Employee'}
+        '400': {description: Проверьте параметры}
+        '401': {description: Требуется вход}
+        '403': {description: Недостаточно прав}
+        '404': {description: Запись не найдена}
+        '409': {description: Конфликт данных или расхождения сверки}
+        '422': {description: Проверьте поля}
+    patch:
+      summary: Изменить сотрудника (ADMIN)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/EmployeeEdit'}
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Employee'}
+        '400': {description: Проверьте параметры}
+        '401': {description: Требуется вход}
+        '403': {description: Недостаточно прав}
+        '404': {description: Запись не найдена}
+        '409': {description: Конфликт данных или расхождения сверки}
+        '422': {description: Проверьте поля}
+    delete:
+      summary: Архивировать сотрудника и завершить сессии (ADMIN)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '204':
+          description: Успешная операция
+        '400': {description: Проверьте параметры}
+        '401': {description: Требуется вход}
+        '403': {description: Недостаточно прав}
+        '404': {description: Запись не найдена}
+        '409': {description: Конфликт данных или расхождения сверки}
+        '422': {description: Проверьте поля}
+  /tours/{id}/approval:
+    post:
+      summary: Согласовать участие в назначенном выезде (GUIDE, DRIVER)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Approval'}
+      responses:
+        '204':
+          description: Успешная операция
+        '400': {description: Проверьте параметры}
+        '401': {description: Требуется вход}
+        '403': {description: Недостаточно прав}
+        '404': {description: Запись не найдена}
+        '409': {description: Конфликт данных или расхождения сверки}
+        '422': {description: Проверьте поля}
+  /notifications/{id}/read:
+    patch:
+      summary: Пометить сообщение прочитанным по eventKey
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        '204':
+          description: Успешная операция
+        '400': {description: Проверьте параметры}
+        '401': {description: Требуется вход}
+        '403': {description: Недостаточно прав}
+        '404': {description: Запись не найдена}
+        '409': {description: Конфликт данных или расхождения сверки}
+        '422': {description: Проверьте поля}
+  /history:
+    get:
+      summary: История ресурсов и состояний (ADMIN)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: page, in: query, schema: {type: integer, minimum: 1}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
+        - {name: kind, in: query, schema: {type: string, enum: [assignment, tour, contract, payment, ticket, refund, staff]}}
+        - {name: objectId, in: query, schema: {type: string}}
+        - {name: resourceId, in: query, schema: {type: string, format: uuid}}
+        - {name: tourId, in: query, schema: {type: string, format: uuid}}
+        - {name: contractNumber, in: query, schema: {type: integer}}
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/HistoryEntry'}}
+        '400': {description: Проверьте параметры}
+        '401': {description: Требуется вход}
+        '403': {description: Недостаточно прав}
+        '404': {description: Запись не найдена}
+        '409': {description: Конфликт данных или расхождения сверки}
+        '422': {description: Проверьте поля}
+  /reports/{code}:
+    get:
+      summary: Отчёт за календарный период по Москве (ADMIN)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: code, in: path, required: true, schema: {type: string, enum: [RPT-02, RPT-03, RPT-04, RPT-05, RPT-06]}}
+        - {name: from, in: query, required: true, schema: {type: string, format: date}}
+        - {name: to, in: query, required: true, schema: {type: string, format: date}}
+        - {name: routeId, in: query, schema: {type: string, format: uuid}}
+        - {name: sections, in: query, description: Разделы сводки через запятую, schema: {type: string, example: 'RPT-02,RPT-05'}}
+        - {name: format, in: query, schema: {type: string, enum: [json, csv, print, pdf]}}
+      responses:
+        '200':
+          description: Успешная операция
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PeriodReport'}
+            text/csv:
+              schema: {type: string}
+            text/html:
+              schema: {type: string}
+            application/pdf:
+              schema: {type: string, format: binary}
+        '400': {description: Проверьте параметры}
+        '401': {description: Требуется вход}
+        '403': {description: Недостаточно прав}
+        '404': {description: Запись не найдена}
+        '409': {description: Конфликт данных или расхождения сверки}
+        '422': {description: Проверьте поля}
 components:
   securitySchemes:
     bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}
     bankKey: {type: apiKey, in: header, name: X-Bank-Key}
   schemas:
+    Approval:
+      type: object
+      required: [accept]
+      properties:
+        accept: {type: boolean}
+    PersonalEdit:
+      type: object
+      properties:
+        lastName: {type: string}
+        firstName: {type: string}
+        middleName: {type: string}
+        phone: {type: string}
+        email: {type: string, format: email}
+        birthDate: {type: string, format: date}
+    EmployeeEdit:
+      allOf:
+        - $ref: '#/components/schemas/PersonalEdit'
+        - type: object
+          properties:
+            available: {type: boolean}
+            hourlyRate: {type: string, example: '650.00'}
+    EmployeeReplace:
+      allOf:
+        - $ref: '#/components/schemas/EmployeeEdit'
+        - type: object
+          required: [lastName, firstName, phone, birthDate, available, hourlyRate]
+    Employee:
+      allOf:
+        - $ref: '#/components/schemas/EmployeeReplace'
+        - type: object
+          properties:
+            id: {type: string, format: uuid}
+            role: {type: string, enum: [GUIDE, DRIVER]}
+    ContractEdit:
+      allOf:
+        - $ref: '#/components/schemas/PersonalEdit'
+        - type: object
+          required: [version]
+          properties:
+            version: {type: integer, minimum: 1}
+            passportSeries: {type: string, pattern: '^[0-9]{4}$'}
+            passportNumber: {type: string, pattern: '^[0-9]{6}$'}
+    HistoryEntry:
+      type: object
+      properties:
+        id: {type: integer}
+        occurredAt: {type: string, format: date-time}
+        actor: {type: string}
+        kind: {type: string}
+        objectId: {type: string}
+        tourId: {type: string, format: uuid}
+        contractNumber: {type: integer}
+        previous: {type: object, nullable: true}
+        currentState: {type: object, nullable: true}
+    PeriodReport:
+      type: object
+      properties:
+        code: {type: string}
+        generatedAt: {type: string, format: date-time}
+        from: {type: string, format: date}
+        to: {type: string, format: date}
+        route: {type: string}
+        sections: {type: array, items: {type: string}}
+        issues: {type: array, items: {type: object}}
+        tables:
+          type: array
+          items:
+            type: object
+            properties:
+              title: {type: string}
+              code: {type: string}
+              columns: {type: array, items: {type: string}}
+              rows: {type: array, items: {type: array, items: {type: string}}}
     Reserve:
       type: object
       required: [tourId]
@@ -1300,6 +1764,7 @@ components:
       type: object
       required: [amount]
       properties:
+        mockResult: {type: string, enum: [approved, declined]}
         amount: {type: string, example: '1250.00'}
     CancelContract:
       type: object
@@ -1314,6 +1779,9 @@ components:
     Passenger:
       type: object
       properties:
+        firstName: {type: string}
+        lastName: {type: string}
+        middleName: {type: string}
         name: {type: string}
         phone: {type: string}
         birthDate: {type: string}
@@ -1447,9 +1915,22 @@ components:
         present: {type: integer, format: int64}
         absent: {type: integer, format: int64}
         incidents: {type: array, items: {$ref: '#/components/schemas/ReportIncident'}}
+    Stop:
+      type: object
+      properties:
+        pointId: {type: string, format: uuid}
+        position: {type: integer}
+        name: {type: string}
+        description: {type: string}
+        latitude: {type: number}
+        longitude: {type: number}
     Departure:
       type: object
       properties:
+        seatLimit: {type: integer}
+        status: {type: string}
+        cover: {type: string, nullable: true}
+        stops: {type: array, items: {$ref: '#/components/schemas/Stop'}}
         id: {type: string, format: uuid}
         routeId: {type: string, format: uuid}
         route: {type: string}
@@ -1471,12 +1952,31 @@ components:
     Notice:
       type: object
       properties:
+        route: {type: string}
+        startsAt: {type: string, format: date-time}
+        eventKey: {type: string}
+        readAt: {type: string, format: date-time}
+        deliveredAt: {type: string, format: date-time}
         tourId: {type: string, format: uuid}
         message: {type: string}
         availableAt: {type: string, format: date-time}
     Assignment:
       type: object
       properties:
+        routeId: {type: string, format: uuid}
+        driver: {type: string, nullable: true}
+        format: {type: string, enum: [BUS, WALKING]}
+        price: {type: string}
+        freeSeats: {type: integer}
+        seatLimit: {type: integer}
+        description: {type: string}
+        meetingPoint: {type: string}
+        cover: {type: string, nullable: true}
+        photos: {type: array, items: {type: string}}
+        stops: {type: array, items: {$ref: '#/components/schemas/Stop'}}
+        published: {type: boolean}
+        guideApproval: {type: string}
+        driverApproval: {type: string}
         tourId: {type: string, format: uuid}
         route: {type: string}
         guide: {type: string}
@@ -1554,6 +2054,9 @@ components:
         - type: object
           required: [id, guideId, status]
           properties:
+            published: {type: boolean}
+            guideApproval: {type: string}
+            driverApproval: {type: string}
             id: {type: string, format: uuid}
             status: {$ref: '#/components/schemas/TourStatus'}
             actualStart: {type: string, format: date-time}

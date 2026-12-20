@@ -5,6 +5,7 @@ import (
 	"errors"
 	"time"
 
+	"bambam/internal/domain/booking"
 	"bambam/internal/domain/catalog"
 	"bambam/internal/domain/tour"
 
@@ -154,6 +155,13 @@ func schedule(tx *gorm.DB, id uuid.UUID, p tour.Plan) (tour.Tour, error) {
 	if err = p.CheckFormat(route.Format); err != nil {
 		return tour.Tour{}, err
 	}
+	var found bool
+	if err = tx.Raw("SELECT EXISTS(SELECT 1 FROM points WHERE id=?)", p.MeetingPointID).Scan(&found).Error; err != nil {
+		return tour.Tour{}, err
+	}
+	if !found {
+		return tour.Tour{}, tour.Invalid("Место встречи не найдено")
+	}
 	var guide *uuid.UUID
 	if p.GuideID != uuid.Nil {
 		guide = &p.GuideID
@@ -201,13 +209,16 @@ func saveTour(tx *gorm.DB, item tour.Tour, create bool) error {
 // Create публикует только укомплектованный выезд.
 func (r *TourRepository) Create(ctx context.Context, p tour.Plan) (tour.Tour, error) {
 	var result tour.Tour
-	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	err := audited(ctx, r.db, func(tx *gorm.DB) error {
 		item, err := schedule(tx, uuid.New(), p)
 		if err != nil {
 			return err
 		}
 		result = item
-		return saveTour(tx, item, true)
+		if err = saveTour(tx, item, true); err != nil {
+			return err
+		}
+		return notifyStaff(tx, item.Snapshot(), "Назначен новый выезд. Подтвердите участие.")
 	})
 	return result, err
 }
@@ -216,7 +227,7 @@ func (r *TourRepository) Create(ctx context.Context, p tour.Plan) (tour.Tour, er
 // Reschedule сохраняет новый план после проверки доступности всех ресурсов.
 func (r *TourRepository) Reschedule(ctx context.Context, id uuid.UUID, prepare func(tour.Plan) (tour.Plan, error)) (tour.Tour, error) {
 	var result tour.Tour
-	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	err := audited(ctx, r.db, func(tx *gorm.DB) error {
 		old, err := findTour(tx.Clauses(clause.Locking{Strength: "UPDATE"}), id)
 		if err != nil {
 			return err
@@ -234,6 +245,15 @@ func (r *TourRepository) Reschedule(ctx context.Context, id uuid.UUID, prepare f
 		result, err = schedule(tx, id, plan)
 		if err != nil {
 			return err
+		}
+		if !result.KeepApprovals(old.Snapshot()) {
+			var held int64
+			if err = tx.Table("occupied_seats").Where("tour_id=?", id).Count(&held).Error; err != nil {
+				return err
+			}
+			if held > 0 {
+				return booking.Conflict("у выезда есть действующие договоры, смена задания требует повторного согласования")
+			}
 		}
 		if err = saveTour(tx, result, false); err != nil {
 			return err
@@ -257,13 +277,42 @@ func (r *TourRepository) Reschedule(ctx context.Context, id uuid.UUID, prepare f
 // ------------------------------------------------------------------------------
 // ChangeStatus защищает переход от конкурирующих команд и замены гида.
 func (r *TourRepository) ChangeStatus(ctx context.Context, id uuid.UUID, change func(*tour.Tour) error) error {
-	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	return audited(ctx, r.db, func(tx *gorm.DB) error {
 		item, err := findTour(tx.Clauses(clause.Locking{Strength: "UPDATE"}), id)
 		if err != nil {
 			return err
 		}
+		before := item.Snapshot()
 		if err = change(&item); err != nil {
 			return err
+		}
+		after := item.Snapshot()
+		if after.Status == tour.Planned {
+			if before.GuideApproval == after.GuideApproval && before.DriverApproval == after.DriverApproval {
+				return nil
+			}
+			msg := "Решение по назначению изменено."
+			if after.GuideApproval == "declined" || after.DriverApproval == "declined" {
+				msg = "Сотрудник отказался от выезда. Требуется замена."
+			}
+			if after.Published {
+				msg = "Состав согласован. Продажи открыты."
+				if err = notifyStaff(tx, after, msg); err != nil {
+					return err
+				}
+			}
+			if err = notifyAdmins(tx, id, msg); err != nil {
+				return err
+			}
+		}
+		if item.Snapshot().Status == tour.Completed {
+			var stopped int64
+			if err = tx.Table("incidents").Where("tour_id=? AND deleted_at IS NULL AND decision=?", id, tour.Stop).Count(&stopped).Error; err != nil {
+				return err
+			}
+			if stopped > 0 {
+				return tour.ErrTransition
+			}
 		}
 		if err = settleTrip(tx, item.Snapshot()); err != nil {
 			return err
@@ -289,7 +338,7 @@ func (r *TourRepository) ChangeStatus(ctx context.Context, id uuid.UUID, change 
 // ------------------------------------------------------------------------------
 // Delete архивирует выезд, сохраняя ссылки из журнала происшествий.
 func (r *TourRepository) Delete(ctx context.Context, id uuid.UUID) error {
-	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	return audited(ctx, r.db, func(tx *gorm.DB) error {
 		item, err := findTour(tx.Clauses(clause.Locking{Strength: "UPDATE"}), id)
 		if err != nil {
 			return err
@@ -305,4 +354,33 @@ func (r *TourRepository) Delete(ctx context.Context, id uuid.UUID) error {
 		}
 		return tx.Table("tours").Where("id = ?", id).Update("deleted_at", gorm.Expr("now()")).Error
 	})
+}
+
+// ------------------------------------------------------------------------------
+// Preview использует подбор расписания без сохранения выезда и назначений.
+func (r *TourRepository) Preview(ctx context.Context, id uuid.UUID, p tour.Plan) (tour.Plan, error) {
+	var plan tour.Plan
+	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if id == uuid.Nil {
+			id = uuid.New()
+		} else {
+			old, err := findTour(tx, id)
+			if err != nil {
+				return err
+			}
+			if err = old.CanReschedule(); err != nil {
+				return err
+			}
+			if err = checkSeats(tx, id, p.SeatLimit); err != nil {
+				return err
+			}
+		}
+		item, err := schedule(tx, id, p)
+		if err != nil {
+			return err
+		}
+		plan = item.Snapshot().Plan
+		return nil
+	})
+	return plan, err
 }

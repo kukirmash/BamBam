@@ -30,6 +30,11 @@ var (
 // ------------------------------------------------------------------------------
 // AuthRepository описывает операции хранения, необходимые сервису авторизации.
 type AuthRepository interface {
+	EditContacts(context.Context, identity.User, *string, *string) (identity.User, error)
+	EditProfile(context.Context, uuid.UUID, func(*identity.Client) error) (identity.User, error)
+	Staff(context.Context, *uuid.UUID, int, int) ([]identity.Staff, error)
+	EditStaff(context.Context, uuid.UUID, bool, func(*identity.Staff) error) (identity.Staff, error)
+	History(context.Context, identity.HistoryFilter, int, int) ([]identity.Change, error)
 	CreateClient(context.Context, identity.Client) error
 	CreateAdmin(context.Context, identity.Admin) error
 	CreateGuide(context.Context, identity.Guide) error
@@ -161,4 +166,57 @@ func (s *AuthService) CreateAdmin(ctx context.Context, in Account) error {
 		return err
 	}
 	return s.repo.CreateAdmin(ctx, identity.Admin{User: *u})
+}
+
+// ------------------------------------------------------------------------------
+// SealPassport шифрует исправленные паспортные поля с привязкой к клиенту.
+func (s *AuthService) SealPassport(id uuid.UUID, series, number string) ([]byte, []byte, error) {
+	if !seriesPattern.MatchString(series) || !numberPattern.MatchString(number) {
+		return nil, nil, ErrInvalid
+	}
+	return s.passport.Seal(nil, nil, []byte(series), []byte(id.String()+":series")), s.passport.Seal(nil, nil, []byte(number), []byte(id.String()+":number")), nil
+}
+
+// ------------------------------------------------------------------------------
+// ProfileEdit изменяет только личные данные владельца кабинета.
+type ProfileEdit struct {
+	identity.PersonalEdit
+	PassportSeries *string `json:"passportSeries"`
+	PassportNumber *string `json:"passportNumber"`
+}
+
+// ------------------------------------------------------------------------------
+// EditProfile проверяет объединённые данные и шифрует новую пару реквизитов.
+func (s *AuthService) EditProfile(ctx context.Context, u identity.User, in ProfileEdit) (identity.User, error) {
+	if u.Role != identity.RoleClient {
+		contacts := identity.PersonalEdit{Phone: in.Phone, Email: in.Email}
+		if (u.Role != identity.RoleGuide && u.Role != identity.RoleDriver && u.Role != identity.RoleAdmin) ||
+			contacts == (identity.PersonalEdit{}) || in != (ProfileEdit{PersonalEdit: contacts}) {
+			return identity.User{}, ErrForbidden
+		}
+		if !in.Apply(&u, time.Now()) {
+			return identity.User{}, ErrInvalid
+		}
+		return s.repo.EditContacts(ctx, u, in.Phone, in.Email)
+	}
+	if in == (ProfileEdit{}) || (in.PassportSeries == nil) != (in.PassportNumber == nil) {
+		return identity.User{}, ErrInvalid
+	}
+	return s.repo.EditProfile(ctx, u.ID, func(c *identity.Client) error {
+		if !in.Apply(&c.User, time.Now()) {
+			return ErrInvalid
+		}
+		if in.Email != nil && *in.Email == "" {
+			c.Email = nil
+		}
+		if in.MiddleName != nil && strings.TrimSpace(*in.MiddleName) == "" {
+			c.MiddleName = nil
+		}
+		if in.PassportSeries == nil {
+			return nil
+		}
+		var err error
+		c.PassportSeries, c.PassportNumber, err = s.SealPassport(u.ID, *in.PassportSeries, *in.PassportNumber)
+		return err
+	})
 }

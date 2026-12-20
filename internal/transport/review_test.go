@@ -53,6 +53,7 @@ func TestReviewHTTP(t *testing.T) {
 		t.Fatal(err)
 	}
 	status := "/tours/" + trip.String() + "/status"
+	call(f.guide, "POST", "/tours/"+trip.String()+"/approval", `{"accept":true}`, 204)
 	call(f.guide, "PATCH", status, `{"status":"Проводится"}`, 204)
 	call(f.guide, "PATCH", status, `{"status":"Проведена"}`, 204)
 	call(other, "POST", "/reviews", body, 409)
@@ -125,4 +126,55 @@ func TestReviewHTTP(t *testing.T) {
 	}
 	call(token, "DELETE", path, "", 204)
 	call(token, "GET", path, "", 404)
+}
+
+// ------------------------------------------------------------------------------
+// TestGalleryUploads проверяет доступ к фотографиям журнала и справочников.
+func TestGalleryUploads(t *testing.T) {
+	f := newFleetFixture(t)
+	_, client := reviewClient(t, f, "+79000000333")
+	var data bytes.Buffer
+	if err := png.Encode(&data, image.NewRGBA(image.Rect(0, 0, 3, 3))); err != nil {
+		t.Fatal(err)
+	}
+	upload := func(token, purpose string, photo []byte, status int) string {
+		t.Helper()
+		var body bytes.Buffer
+		form := multipart.NewWriter(&body)
+		if err := form.WriteField("purpose", purpose); err != nil {
+			t.Fatal(err)
+		}
+		file, err := form.CreateFormFile("photo", "photo.png")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err = file.Write(photo); err != nil {
+			t.Fatal(err)
+		}
+		if err = form.Close(); err != nil {
+			t.Fatal(err)
+		}
+		req := httptest.NewRequest("POST", "/api/v1/uploads", &body)
+		req.Header.Set("Authorization", "Bearer "+token)
+		req.Header.Set("Content-Type", form.FormDataContentType())
+		w := httptest.NewRecorder()
+		f.r.ServeHTTP(w, req)
+		if w.Code != status {
+			t.Fatalf("%d: %s", w.Code, w.Body)
+		}
+		return strings.TrimPrefix(w.Header().Get("Location"), "/api/v1")
+	}
+	upload(client, "catalog", data.Bytes(), 403)
+	upload(f.guide, "catalog", data.Bytes(), 403)
+	upload(f.admin, "catalog", []byte("fake"), 422)
+	path := upload(f.admin, "catalog", data.Bytes(), 201)
+	call := f.request(t)
+	if call(client, "GET", path, "", 200) != data.String() {
+		t.Fatal("файл изменён")
+	}
+	private := upload(f.guide, "incident", data.Bytes(), 201)
+	call(client, "GET", private, "", 404)
+	call(f.other, "GET", private, "", 404)
+	call(f.guide, "GET", private, "", 200)
+	call(f.admin, "GET", private, "", 200)
 }

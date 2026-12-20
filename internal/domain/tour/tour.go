@@ -116,7 +116,10 @@ func (p Plan) CheckFormat(format catalog.RouteFormat) error {
 // ------------------------------------------------------------------------------
 // State хранит план и фактический результат выезда для восстановления агрегата.
 type State struct {
-	ID uuid.UUID `json:"id"`
+	Published      bool      `json:"published"`
+	GuideApproval  string    `json:"guideApproval"`
+	DriverApproval string    `json:"driverApproval,omitempty"`
+	ID             uuid.UUID `json:"id"`
 	Plan
 	Status               Status     `json:"status"`
 	RegistrationClosedAt *time.Time `json:"registrationClosedAt,omitempty"`
@@ -213,6 +216,7 @@ func (t *Tour) Cancel(reason string) error {
 	if reason == "" {
 		return Invalid("Укажите причину отмены")
 	}
+	t.state.Published = false
 	t.state.Status = Cancelled
 	t.state.Reason = &reason
 	return nil
@@ -227,6 +231,10 @@ func (t *Tour) Start(guide uuid.UUID, now time.Time) error {
 	if t.state.Status != Planned {
 		return ErrTransition
 	}
+	if !t.state.Published {
+		return ErrTransition
+	}
+	t.state.Published = false
 	t.state.RegistrationClosedAt = &now
 	t.state.ActualStart = &now
 	t.state.Status = Running
@@ -270,3 +278,51 @@ type Filter struct {
 	From, To                          *time.Time
 	Status                            Status
 }
+
+// ------------------------------------------------------------------------------
+// Approve принимает решение только от назначенного сотрудника до публикации.
+func (t *Tour) Approve(user uuid.UUID, accept bool) error {
+	s := &t.state
+	var field *string
+	switch {
+	case user == s.GuideID:
+		field = &s.GuideApproval
+	case s.DriverID != nil && user == *s.DriverID:
+		field = &s.DriverApproval
+	default:
+		return ErrNotAssigned
+	}
+	if s.Status != Planned {
+		return ErrTransition
+	}
+	decision := "declined"
+	if accept {
+		decision = "accepted"
+	}
+	if *field == decision {
+		return nil
+	}
+	if s.Published {
+		return ErrTransition
+	}
+	*field = decision
+	s.Published = s.GuideApproval == "accepted" && (s.DriverID == nil || s.DriverApproval == "accepted")
+	return nil
+}
+
+// ------------------------------------------------------------------------------
+// KeepApprovals сохраняет решения только для прежнего задания и расписания.
+func (t *Tour) KeepApprovals(old State) bool {
+	s := &t.state
+	if s.RouteID != old.RouteID || s.MeetingPointID != old.MeetingPointID || s.GuideID != old.GuideID ||
+		!s.StartsAt.Equal(old.StartsAt) || !s.EndsAt.Equal(old.EndsAt) || !same(s.BusID, old.BusID) || !same(s.DriverID, old.DriverID) || !same(s.PickupPlace, old.PickupPlace) ||
+		!same(s.PickupAt, old.PickupAt) {
+		return false
+	}
+	s.Published, s.GuideApproval, s.DriverApproval = old.Published, old.GuideApproval, old.DriverApproval
+	return true
+}
+
+// ------------------------------------------------------------------------------
+// same сравнивает значения необязательных реквизитов назначения.
+func same[T comparable](a, b *T) bool { return a == b || a != nil && b != nil && *a == *b }

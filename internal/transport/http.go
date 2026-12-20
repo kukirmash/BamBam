@@ -13,7 +13,7 @@ import (
 	"time"
 
 	"bambam/internal/domain/identity"
-	"bambam/internal/domain/review"
+	"bambam/internal/domain/media"
 	"bambam/internal/service"
 
 	"github.com/gin-gonic/gin"
@@ -31,6 +31,10 @@ var spec []byte
 // AuthService — операции, доступные HTTP-обработчикам.
 // Создание администратора доступно только через CLI.
 type AuthService interface {
+	EditProfile(context.Context, identity.User, service.ProfileEdit) (identity.User, error)
+	Staff(context.Context, identity.User, *uuid.UUID, int, int) ([]identity.Staff, error)
+	EditStaff(context.Context, identity.User, uuid.UUID, service.StaffEdit, string) (identity.Staff, error)
+	History(context.Context, identity.User, identity.HistoryFilter, int, int) ([]identity.Change, error)
 	Register(context.Context, service.ClientInput) (*identity.User, error)
 	CreateStaff(context.Context, identity.User, service.StaffInput) (*identity.User, error)
 	Login(ctx context.Context, phone, password string) (identity.Tokens, error)
@@ -48,6 +52,8 @@ type handler struct {
 // ------------------------------------------------------------------------------
 // Services объединяет зависимости HTTP-обработчиков.
 type Services struct {
+	Uploads   UploadService
+	Reports   ReportService
 	Auth      AuthService
 	Points    PointService
 	Routes    RouteService
@@ -70,8 +76,8 @@ func New(services Services) *gin.Engine {
 	r.Use(func(c *gin.Context) {
 		start := time.Now()
 		limit := int64(16384)
-		if c.ContentType() == "multipart/form-data" && (c.FullPath() == "/api/v1/reviews" || c.FullPath() == "/api/v1/reviews/:id") {
-			limit += review.MaxPhotoSize
+		if c.ContentType() == "multipart/form-data" && (c.FullPath() == "/api/v1/uploads" || c.FullPath() == "/api/v1/reviews" || c.FullPath() == "/api/v1/reviews/:id") {
+			limit += media.MaxPhotoSize
 		}
 		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, limit)
 		defer func() {
@@ -99,8 +105,16 @@ func New(services Services) *gin.Engine {
 	api.POST("/auth/login", h.login)
 	api.POST("/auth/refresh", h.refresh)
 	api.GET("/auth/me", h.protected(h.me))
+	api.PATCH("/auth/me", h.allow(identity.RoleClient, identity.RoleAdmin, identity.RoleDriver, identity.RoleGuide), h.editProfile)
 	api.POST("/auth/logout", h.protected(h.logout))
 	api.POST("/staff", h.protected(h.staff))
+	api.GET("/staff", h.adminOnly(), h.staffList)
+	api.Match([]string{"GET", "PUT", "PATCH", "DELETE"}, "/staff/:id", h.adminOnly(), withID(h.staffItem))
+	api.GET("/history", h.adminOnly(), h.history)
+	api.GET("/reports/:code", h.adminOnly(), reports(services.Reports))
+	uploads := uploadHandler{services.Uploads}
+	api.POST("/uploads", h.allow(identity.RoleAdmin, identity.RoleGuide), uploads.save)
+	api.GET("/uploads/:id", h.allow(identity.RoleAdmin, identity.RoleGuide, identity.RoleClient, identity.RoleDriver), withID(uploads.get))
 	registerPoints(api, h, services.Points)
 	registerRoutes(api, h, services.Routes)
 	registerBuses(api, h, services.Buses)
@@ -163,6 +177,7 @@ func (h handler) protected(next func(*gin.Context, service.Principal)) gin.Handl
 			fail(c, err)
 			return
 		}
+		c.Request = c.Request.WithContext(identity.WithActor(c.Request.Context(), p.User.ID.String()))
 		next(c, p)
 	}
 }
@@ -294,4 +309,19 @@ func pagination(c *gin.Context) (int, int, bool) {
 		return 0, 0, false
 	}
 	return int(page), limit, true
+}
+
+// ------------------------------------------------------------------------------
+// editProfile возвращает обновлённый профиль без паспортных реквизитов.
+func (h handler) editProfile(c *gin.Context) {
+	var in service.ProfileEdit
+	if !bind(c, &in) {
+		return
+	}
+	u, err := h.auth.EditProfile(c.Request.Context(), actor(c), in)
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	c.JSON(200, u)
 }

@@ -17,7 +17,7 @@ func signedContract(t *testing.T) Contract {
 	t.Helper()
 	now := time.Date(2030, 7, 10, 9, 0, 0, 0, time.UTC)
 	u := identity.User{ID: uuid.New(), Role: identity.RoleClient, FirstName: "Анна", LastName: "Иванова", Phone: "+79000000000", BirthDate: now.AddDate(-18, 0, 0).Truncate(24 * time.Hour)}
-	event := tour.State{ID: uuid.New(), Status: tour.Planned, Plan: tour.Plan{Price: decimal.NewFromInt(1500), StartsAt: now.Add(time.Hour)}}
+	event := tour.State{ID: uuid.New(), Published: true, Status: tour.Planned, Plan: tour.Plan{Price: decimal.NewFromInt(1500), StartsAt: now.Add(time.Hour)}}
 	c, err := Reserve(1, u, event, 1, now)
 	if err != nil {
 		t.Fatal(err)

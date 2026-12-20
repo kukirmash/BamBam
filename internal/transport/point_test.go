@@ -207,7 +207,7 @@ func TestCatalogSwagger(t *testing.T) {
 	}
 	for _, route := range New(Services{Auth: pointAuth{}}).Routes() {
 		path := strings.TrimPrefix(route.Path, "/api/v1")
-		if strings.HasPrefix(route.Path, "/api/v1/") && doc.Paths[strings.Replace(path, ":id", "{id}", 1)][strings.ToLower(route.Method)] == nil {
+		if strings.HasPrefix(route.Path, "/api/v1/") && doc.Paths[strings.NewReplacer(":id", "{id}", ":code", "{code}").Replace(path)][strings.ToLower(route.Method)] == nil {
 			t.Errorf("missing operation %s %s", route.Method, path)
 		}
 	}

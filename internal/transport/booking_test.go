@@ -55,6 +55,7 @@ func TestBookingHTTP(t *testing.T) {
 	for i := 1; i <= 4; i++ {
 		trip := responseID(t, call(f.admin, "POST", "/tours", fmt.Sprintf(`{"meetingPointId":"%s","routeId":"%s","guideId":"%s","price":150,"seatLimit":1,"startsAt":"2030-07-0%dT10:00:00Z","endsAt":"2030-07-0%dT12:00:00Z"}`, point, route, f.gid, i, i), 201))
 		tp := "/tours/" + trip.String()
+		call(f.guide, "POST", tp+"/approval", `{"accept":true}`, 204)
 		if !strings.Contains(call(one, "GET", "/catalog?maxPrice=150&seats=1&format=WALKING", "", 200), trip.String()) {
 			t.Fatal("catalog")
 		}
@@ -89,8 +90,8 @@ func TestBookingHTTP(t *testing.T) {
 		call(b.who, "GET", cp, "", 403)
 		call(b.who, "POST", cp+"/cancel", `{"reason":"X"}`, 403)
 		call(owner, "POST", "/contracts", body, 409)
-		revised := readContract(t, call(owner, "POST", cp+"/revise", "", 200))
-		if revised.Version != 2 || !revised.ExpiresAt.Equal(c.ExpiresAt) {
+		revised := readContract(t, call(owner, "POST", cp+"/revise", `{"version":1,"firstName":"Николай"}`, 200))
+		if revised.Passenger.FirstName != "Николай" || revised.Version != 2 || !revised.ExpiresAt.Equal(c.ExpiresAt) {
 			t.Fatal(revised)
 		}
 		call(owner, "POST", cp+"/sign", `{"version":1}`, 409)

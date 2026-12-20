@@ -21,6 +21,13 @@ import (
 // ------------------------------------------------------------------------------
 // BookingService связывает HTTP с прикладными сценариями договора и билета.
 type BookingService interface {
+	Departure(context.Context, identity.User, uuid.UUID) (booking.Departure, error)
+	Assignment(context.Context, identity.User, uuid.UUID) (booking.Assignment, error)
+	Remind(context.Context, identity.User, uuid.UUID) (int64, error)
+	MarkAllRead(context.Context, identity.User) error
+	UnreadCount(context.Context, identity.User) (int64, error)
+	Departures(context.Context, identity.User, int, int) ([]booking.Departure, error)
+	MarkRead(context.Context, identity.User, string) error
 	Notices(context.Context, identity.User, int, int) ([]booking.Notice, error)
 	Catalog(context.Context, identity.User, booking.Search, int, int) (booking.Catalog, error)
 	Assignments(context.Context, identity.User, *time.Time, *time.Time, int, int) ([]booking.Assignment, error)
@@ -49,8 +56,15 @@ func registerBookings(api *gin.RouterGroup, auth handler, s Services) {
 	h := bookingHandler{s.Bookings, s.Tours}
 	client := auth.allow(identity.RoleClient)
 	guide := auth.allow(identity.RoleGuide)
-	api.GET("/notifications", auth.allow(identity.RoleClient, identity.RoleGuide, identity.RoleDriver), h.notices)
+	inbox := auth.allow(identity.RoleClient, identity.RoleGuide, identity.RoleDriver, identity.RoleAdmin)
+	api.GET("/notifications", inbox, h.notices)
+	api.PATCH("/notifications/read-all", inbox, h.markAllRead)
+	api.POST("/tours/:id/reminders", auth.adminOnly(), withID(h.remind))
+	api.GET("/departures/:id", client, withID(h.departure))
+	api.GET("/assignments/:id", auth.allow(identity.RoleGuide, identity.RoleDriver), withID(h.assignment))
+	api.PATCH("/notifications/:id/read", inbox, h.markRead)
 	api.GET("/catalog", client, h.catalog)
+	api.GET("/departures", client, h.departures)
 	api.GET("/assignments", auth.allow(identity.RoleGuide, identity.RoleDriver), h.assignments)
 	read := api.Group("/contracts", auth.allow(identity.RoleAdmin, identity.RoleClient))
 	read.GET("", h.list)
@@ -59,6 +73,7 @@ func registerBookings(api *gin.RouterGroup, auth handler, s Services) {
 		read.GET("/:id/"+doc, h.document(doc))
 	}
 	api.POST("/contracts", client, h.reserve)
+	api.PATCH("/contracts/:id", client, h.command("revise"))
 	for _, cmd := range []string{"revise", "sign", "payments", "cancel"} {
 		api.POST("/contracts/:id/"+cmd, client, h.command(cmd))
 	}
@@ -67,7 +82,7 @@ func registerBookings(api *gin.RouterGroup, auth handler, s Services) {
 	bank := api.Group("/bank/requests", bankAuth(s.BankKey))
 	bank.GET("", h.requests)
 	bank.POST("/:id/result", withID(h.result))
-	api.GET("/tours/:id/group", guide, withID(h.group))
+	api.GET("/tours/:id/group", auth.allow(identity.RoleAdmin, identity.RoleGuide), withID(h.group))
 	api.POST("/tours/:id/check-in", guide, withID(h.checkIn))
 	api.POST("/tours/:id/report", guide, withID(h.submit))
 	api.GET("/tours/:id/report", auth.allow(identity.RoleGuide, identity.RoleAdmin), withID(h.report))
@@ -190,7 +205,7 @@ func (h bookingHandler) command(action string) gin.HandlerFunc {
 			return
 		}
 		var in service.ContractCommand
-		if action != "revise" && !bind(c, &in) {
+		if !bind(c, &in) {
 			return
 		}
 		in.Action = action
@@ -299,7 +314,7 @@ func (h bookingHandler) result(c *gin.Context, id uuid.UUID) {
 	if !bind(c, &in) {
 		return
 	}
-	if err := h.bookings.Result(c.Request.Context(), id, in); err != nil {
+	if err := h.bookings.Result(identity.WithActor(c.Request.Context(), "bank"), id, in); err != nil {
 		bookingError(c, err)
 		return
 	}
@@ -307,7 +322,7 @@ func (h bookingHandler) result(c *gin.Context, id uuid.UUID) {
 }
 
 // ------------------------------------------------------------------------------
-// group выдаёт гиду список или результаты поиска в назначенной группе.
+// group отдаёт ведомость явки администратору и назначенному гиду.
 func (h bookingHandler) group(c *gin.Context, id uuid.UUID) {
 	rows, err := h.bookings.Group(c.Request.Context(), actor(c), id, c.Query("q"))
 	if err != nil {
@@ -410,10 +425,95 @@ func (h bookingHandler) notices(c *gin.Context) {
 	if !ok {
 		return
 	}
+	var params struct {
+		Summary bool `form:"summary"`
+	}
+	if err := c.ShouldBindQuery(&params); err != nil {
+		problem(c, 400, "Проверьте параметр summary")
+		return
+	}
 	items, err := h.bookings.Notices(c.Request.Context(), actor(c), page, limit)
 	if err != nil {
 		bookingError(c, err)
 		return
 	}
+	count, err := h.bookings.UnreadCount(c.Request.Context(), actor(c))
+	if err != nil {
+		bookingError(c, err)
+		return
+	}
+	c.Header("X-Unread-Count", strconv.FormatInt(count, 10))
+	if params.Summary {
+		c.JSON(200, gin.H{"items": items, "unreadCount": count})
+		return
+	}
 	c.JSON(200, items)
+}
+
+// ------------------------------------------------------------------------------
+// markRead подтверждает просмотр уведомления в кабинете.
+func (h bookingHandler) markRead(c *gin.Context) {
+	if err := h.bookings.MarkRead(c.Request.Context(), actor(c), c.Param("id")); err != nil {
+		bookingError(c, err)
+		return
+	}
+	c.Status(204)
+}
+
+// ------------------------------------------------------------------------------
+// departures возвращает страницу карточек для договоров и отзывов.
+func (h bookingHandler) departures(c *gin.Context) {
+	page, limit, ok := pagination(c)
+	if !ok {
+		return
+	}
+	items, err := h.bookings.Departures(c.Request.Context(), actor(c), page, limit)
+	if err != nil {
+		bookingError(c, err)
+		return
+	}
+	c.JSON(200, items)
+}
+
+// ------------------------------------------------------------------------------
+// markAllRead подтверждает просмотр всех доступных сообщений.
+func (h bookingHandler) markAllRead(c *gin.Context) {
+	if err := h.bookings.MarkAllRead(c.Request.Context(), actor(c)); err != nil {
+		bookingError(c, err)
+		return
+	}
+	c.Status(204)
+}
+
+// ------------------------------------------------------------------------------
+// remind сообщает число новых уведомлений, исключая повторы.
+func (h bookingHandler) remind(c *gin.Context, id uuid.UUID) {
+	n, err := h.bookings.Remind(c.Request.Context(), actor(c), id)
+	if err != nil {
+		bookingError(c, err)
+		return
+	}
+	c.JSON(200, gin.H{"sent": n})
+}
+
+// ------------------------------------------------------------------------------
+// departure отдаёт доступную клиенту карточку без административных данных.
+func (h bookingHandler) departure(c *gin.Context, id uuid.UUID) {
+	item, err := h.bookings.Departure(c.Request.Context(), actor(c), id)
+	if err != nil {
+		bookingError(c, err)
+		return
+	}
+	c.JSON(200, item)
+}
+
+// ------------------------------------------------------------------------------
+// assignment возвращает задание сотрудника по идентификатору выезда.
+func (h bookingHandler) assignment(c *gin.Context, id uuid.UUID) {
+	item, err := h.bookings.Assignment(c.Request.Context(), actor(c), id)
+	if err != nil {
+		bookingError(c, err)
+		return
+	}
+	c.JSON(200, item)
 }

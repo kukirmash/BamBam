@@ -1,0 +1,10 @@
+BEGIN;
+DROP TRIGGER tours_log ON tours;
+DROP TRIGGER contracts_log ON contracts;
+DROP TRIGGER operations_log ON bank_requests;
+DROP FUNCTION track_changes();
+DROP TABLE change_log;
+ALTER TABLE notifications DROP COLUMN delivered_at,DROP COLUMN read_at,DROP COLUMN webhook_at,DROP COLUMN retry_at;
+ALTER TABLE tours DROP COLUMN published,DROP COLUMN guide_approval,DROP COLUMN driver_approval;
+ALTER TABLE users DROP COLUMN deleted_at;
+COMMIT;

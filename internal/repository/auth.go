@@ -8,6 +8,7 @@ import (
 
 	"github.com/google/uuid"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 // ------------------------------------------------------------------------------
@@ -82,7 +83,7 @@ func user(q *gorm.DB) (identity.User, error) {
 // ------------------------------------------------------------------------------
 // ByPhone ищет учётную запись по номеру телефона для проверки пароля.
 func (r *AuthRepository) ByPhone(ctx context.Context, phone string) (identity.User, error) {
-	return user(r.db.WithContext(ctx).Where("phone = ?", phone))
+	return user(r.db.WithContext(ctx).Where("deleted_at IS NULL AND phone = ?", phone))
 }
 
 // ------------------------------------------------------------------------------
@@ -90,7 +91,7 @@ func (r *AuthRepository) ByPhone(ctx context.Context, phone string) (identity.Us
 func (r *AuthRepository) BySession(ctx context.Context, id, userID uuid.UUID) (identity.User, error) {
 	return user(r.db.WithContext(ctx).Select("users.*").
 		Joins("JOIN sessions ON sessions.user_id = users.id").
-		Where("sessions.id = ? AND users.id = ? AND sessions.expires_at > now()", id, userID))
+		Where("users.deleted_at IS NULL AND sessions.id = ? AND users.id = ? AND sessions.expires_at > now()", id, userID))
 }
 
 // ------------------------------------------------------------------------------
@@ -123,4 +124,51 @@ func (r *AuthRepository) Rotate(ctx context.Context, id, oldID, newID uuid.UUID)
 // End удаляет сессию, чтобы отозвать все выданные в ней токены.
 func (r *AuthRepository) End(ctx context.Context, id uuid.UUID) error {
 	return r.db.WithContext(ctx).Where("id = ?", id).Delete(&identity.Session{}).Error
+}
+
+// ------------------------------------------------------------------------------
+// EditProfile блокирует запись на время изменения, сохраняя снимки договоров.
+func (r *AuthRepository) EditProfile(ctx context.Context, id uuid.UUID, apply func(*identity.Client) error) (identity.User, error) {
+	var c identity.Client
+	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		u, err := user(tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("id=? AND role=? AND deleted_at IS NULL", id, identity.RoleClient))
+		if err != nil {
+			return err
+		}
+		c.User = u
+		if err = apply(&c); err != nil {
+			return err
+		}
+		err = tx.Model(&c.User).Select("FirstName", "LastName", "MiddleName", "BirthDate", "Phone", "Email").Updates(&c.User).Error
+		if errors.Is(err, gorm.ErrDuplicatedKey) {
+			return identity.ErrConflict
+		}
+		if err != nil || c.PassportSeries == nil {
+			return err
+		}
+		return tx.Table("clients").Where("user_id=?", id).Updates(map[string]any{"passport_series": c.PassportSeries, "passport_number": c.PassportNumber}).Error
+	})
+	return c.User, err
+}
+
+// ------------------------------------------------------------------------------
+// EditContacts меняет только переданные контакты текущего сотрудника.
+func (r *AuthRepository) EditContacts(ctx context.Context, u identity.User, phone, email *string) (identity.User, error) {
+	fields := map[string]any{}
+	if phone != nil {
+		fields["phone"] = *phone
+	}
+	if email != nil {
+		fields["email"] = gorm.Expr("NULLIF(?, '')", *email)
+	}
+	var updated identity.User
+	res := r.db.WithContext(ctx).Model(&updated).Clauses(clause.Returning{}).
+		Where("id=? AND role=? AND deleted_at IS NULL", u.ID, u.Role).Updates(fields)
+	if errors.Is(res.Error, gorm.ErrDuplicatedKey) {
+		return identity.User{}, identity.ErrConflict
+	}
+	if res.Error == nil && res.RowsAffected == 0 {
+		return identity.User{}, identity.ErrNotFound
+	}
+	return updated, res.Error
 }

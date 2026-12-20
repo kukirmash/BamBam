@@ -14,6 +14,7 @@ import (
 // ------------------------------------------------------------------------------
 // TourRepository сохраняет выезд и назначения в одной транзакции.
 type TourRepository interface {
+	Preview(context.Context, uuid.UUID, tour.Plan) (tour.Plan, error)
 	Create(context.Context, tour.Plan) (tour.Tour, error)
 	Get(context.Context, uuid.UUID) (tour.Tour, error)
 	List(context.Context, tour.Filter, int, int) ([]tour.Tour, error)
@@ -185,4 +186,26 @@ func (s *TourService) ChangeStatus(ctx context.Context, actor identity.User, id 
 			return tour.Invalid("Неизвестный целевой статус")
 		}
 	})
+}
+
+// ------------------------------------------------------------------------------
+// Approve привязывает решение к сотруднику текущей сессии.
+func (s *TourService) Approve(ctx context.Context, u identity.User, id uuid.UUID, accept bool) error {
+	if u.Role != identity.RoleGuide && u.Role != identity.RoleDriver {
+		return ErrForbidden
+	}
+	return s.repo.ChangeStatus(ctx, id, func(t *tour.Tour) error { return t.Approve(u.ID, accept) })
+}
+
+// ------------------------------------------------------------------------------
+// Preview проверяет полный план до создания или замены выезда.
+func (s *TourService) Preview(ctx context.Context, u identity.User, id uuid.UUID, in TourInput) (tour.Plan, error) {
+	if u.Role != identity.RoleAdmin {
+		return tour.Plan{}, ErrForbidden
+	}
+	p, err := in.plan(tour.Plan{})
+	if err != nil {
+		return tour.Plan{}, err
+	}
+	return s.repo.Preview(ctx, id, p)
 }

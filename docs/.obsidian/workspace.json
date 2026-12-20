@@ -11,12 +11,12 @@
             "id": "fd7107c030197ede",
             "type": "leaf",
             "state": {
-              "type": "excalidraw",
+              "type": "pdf",
               "state": {
-                "file": "Схемы/UML.excalidraw.md"
+                "file": "Задания/KR.pdf"
               },
-              "icon": "excalidraw-icon",
-              "title": "UML.excalidraw"
+              "icon": "lucide-file-text",
+              "title": "KR"
             }
           },
           {
@@ -214,8 +214,10 @@
   },
   "active": "fd7107c030197ede",
   "lastOpenFiles": [
-    "Выполненные работы/6.pdf",
     "Схемы/UML.excalidraw.md",
+    "AUDIT-GO.md",
+    "AUDIT-GO-MATRIX.md",
+    "Выполненные работы/6.pdf",
     "Схемы/UML-classes.mmd",
     "BPMN.md",
     "REQ.md",

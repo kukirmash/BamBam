@@ -54,6 +54,8 @@ func TestTourHTTP(t *testing.T) {
 	call(f.guide, "PATCH", status, `{"status":"Проводится","price":1}`, 400)
 	call(f.guide, "PATCH", status, `{"status":"Отменена","reason":"X"}`, 403)
 	call(f.guide, "PATCH", status, `{"status":"Проведена"}`, 409)
+	call(f.guide, "PATCH", status, start, 409)
+	call(f.guide, "POST", path+"/approval", `{"accept":true}`, 204)
 	call(f.guide, "PATCH", status, start, 204)
 	call(admin, "DELETE", path, "", 409)
 	call(admin, "PATCH", path, `{"price":55}`, 409)

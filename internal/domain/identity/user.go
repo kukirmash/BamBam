@@ -100,3 +100,50 @@ func (u User) CanRegister(now time.Time) bool {
 		return false
 	}
 }
+
+// ------------------------------------------------------------------------------
+// PersonalEdit содержит изменяемые реквизиты человека без роли и пароля.
+type PersonalEdit struct {
+	FirstName  *string `json:"firstName" binding:"omitempty,max=100"`
+	LastName   *string `json:"lastName" binding:"omitempty,max=100"`
+	MiddleName *string `json:"middleName" binding:"omitempty,max=100"`
+	Phone      *string `json:"phone"`
+	Email      *string `json:"email" binding:"omitnil,omitzero,email,max=254"`
+	BirthDate  *string `json:"birthDate"`
+}
+
+// ------------------------------------------------------------------------------
+// Apply проверяет объединённый профиль с учётом возраста и обязательных полей.
+func (e PersonalEdit) Apply(u *User, now time.Time) bool {
+	if e.FirstName != nil {
+		u.FirstName = strings.TrimSpace(*e.FirstName)
+	}
+	if e.LastName != nil {
+		u.LastName = strings.TrimSpace(*e.LastName)
+	}
+	if e.MiddleName != nil {
+		u.MiddleName = e.MiddleName
+	}
+	if e.Email != nil {
+		u.Email = e.Email
+	}
+	if e.Phone != nil {
+		u.Phone = *e.Phone
+	}
+	if e.BirthDate != nil {
+		d, err := time.Parse(time.DateOnly, *e.BirthDate)
+		if err != nil {
+			return false
+		}
+		u.BirthDate = d
+	}
+	return u.CanRegister(now)
+}
+
+// ------------------------------------------------------------------------------
+// Staff представляет доступный администратору профиль сотрудника.
+type Staff struct {
+	User
+	Available  bool            `json:"available"`
+	HourlyRate decimal.Decimal `json:"hourlyRate"`
+}

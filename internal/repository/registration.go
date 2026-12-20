@@ -71,15 +71,15 @@ func settleTrip(tx *gorm.DB, s tour.State) error {
 }
 
 // ------------------------------------------------------------------------------
-// Group показывает гиду только действующие билеты назначенного выезда.
-func (r *BookingRepository) Group(ctx context.Context, id, guide uuid.UUID, query string) ([]tour.Participant, error) {
+// Group показывает действующие билеты администратору и назначенному гиду.
+func (r *BookingRepository) Group(ctx context.Context, id uuid.UUID, guide *uuid.UUID, query string) ([]tour.Participant, error) {
 	items := []tour.Participant{}
 	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		item, err := findTour(tx.Clauses(clause.Locking{Strength: "SHARE"}), id)
 		if err != nil {
 			return err
 		}
-		if item.Snapshot().GuideID != guide {
+		if guide != nil && item.Snapshot().GuideID != *guide {
 			return booking.ErrForbidden
 		}
 		q := tx.Table("contracts c").Select(`c.document#>>'{ticket,number}' AS number,c.document#>>'{ticket,name}' AS name,
@@ -104,7 +104,7 @@ func (r *BookingRepository) CheckIn(ctx context.Context, id, guide uuid.UUID, ke
 		if t.GuideID != guide {
 			return booking.ErrForbidden
 		}
-		if t.Status != tour.Planned || t.RegistrationClosedAt != nil {
+		if !t.Published || t.Status != tour.Planned || t.RegistrationClosedAt != nil {
 			return booking.Conflict("регистрация закрыта")
 		}
 		var row contractRow

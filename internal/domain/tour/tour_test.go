@@ -64,6 +64,9 @@ func TestTourTransitions(t *testing.T) {
 	if err = trip.Start(uuid.New(), p.StartsAt); !errors.Is(err, ErrNotAssigned) {
 		t.Fatal(err)
 	}
+	if err = trip.Approve(p.GuideID, true); err != nil {
+		t.Fatal(err)
+	}
 	if err = trip.Start(p.GuideID, p.StartsAt); err != nil {
 		t.Fatal(err)
 	}

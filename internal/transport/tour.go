@@ -18,6 +18,8 @@ import (
 // ------------------------------------------------------------------------------
 // TourService описывает операции администратора с расписанием.
 type TourService interface {
+	Preview(context.Context, identity.User, uuid.UUID, service.TourInput) (tour.Plan, error)
+	Approve(context.Context, identity.User, uuid.UUID, bool) error
 	Create(context.Context, identity.User, service.TourInput) (tour.Tour, error)
 	Get(context.Context, identity.User, uuid.UUID) (tour.Tour, error)
 	List(context.Context, identity.User, tour.Filter, int, int) ([]tour.Tour, error)
@@ -36,11 +38,13 @@ func registerTours(api *gin.RouterGroup, auth handler, tours TourService) {
 	h := tourHandler{tours}
 	group := api.Group("/tours", auth.adminOnly())
 	group.POST("", h.create)
+	group.POST("/preview", h.preview)
 	group.GET("", h.list)
 	group.GET("/:id", withID(h.get))
 	group.PUT("/:id", withID(h.update))
 	group.PATCH("/:id", withID(h.update))
 	api.PATCH("/tours/:id/status", auth.allow(identity.RoleAdmin, identity.RoleGuide), withID(h.status))
+	api.POST("/tours/:id/approval", auth.allow(identity.RoleGuide, identity.RoleDriver), withID(h.approve))
 	group.DELETE("/:id", withID(h.delete))
 }
 
@@ -190,4 +194,38 @@ func tourFilter(c *gin.Context) (tour.Filter, bool) {
 		return f, false
 	}
 	return f, true
+}
+
+// ------------------------------------------------------------------------------
+// approve принимает согласие или отказ текущего исполнителя.
+func (h tourHandler) approve(c *gin.Context, id uuid.UUID) {
+	var in struct {
+		Accept *bool `json:"accept" binding:"required"`
+	}
+	if !bind(c, &in) {
+		return
+	}
+	if err := h.tours.Approve(c.Request.Context(), actor(c), id, *in.Accept); err != nil {
+		tourError(c, err)
+		return
+	}
+	c.Status(204)
+}
+
+// ------------------------------------------------------------------------------
+// preview принимает необязательный идентификатор редактируемого выезда.
+func (h tourHandler) preview(c *gin.Context) {
+	var in struct {
+		service.TourInput
+		TourID uuid.UUID `json:"tourId"`
+	}
+	if !bind(c, &in) {
+		return
+	}
+	p, err := h.tours.Preview(c.Request.Context(), actor(c), in.TourID, in.TourInput)
+	if err != nil {
+		tourError(c, err)
+		return
+	}
+	c.JSON(200, p)
 }

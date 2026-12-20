@@ -33,6 +33,7 @@ type Operation struct {
 // ------------------------------------------------------------------------------
 // Payment хранит результат одной попытки оплаты счёта.
 type Payment struct {
+	Simulation string `json:"simulation,omitempty"`
 	Operation
 	Receipt *Receipt `json:"receipt,omitempty"`
 	Refunds []Refund `json:"refunds"`

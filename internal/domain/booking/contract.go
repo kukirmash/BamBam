@@ -46,10 +46,13 @@ func (e Conflict) Error() string { return string(e) }
 // ------------------------------------------------------------------------------
 // Passenger фиксирует данные участника на момент оформления версии.
 type Passenger struct {
-	Name      string  `json:"name"`
-	Phone     string  `json:"phone"`
-	BirthDate string  `json:"birthDate"`
-	Email     *string `json:"email,omitempty"`
+	FirstName  string  `json:"firstName"`
+	LastName   string  `json:"lastName"`
+	MiddleName *string `json:"middleName,omitempty"`
+	Name       string  `json:"name"`
+	Phone      string  `json:"phone"`
+	BirthDate  string  `json:"birthDate"`
+	Email      *string `json:"email,omitempty"`
 }
 
 // ------------------------------------------------------------------------------
@@ -96,7 +99,7 @@ type Contract struct {
 // ------------------------------------------------------------------------------
 // Reserve проверяет доступность выезда и закрепляет цену на срок резерва.
 func Reserve(number int64, u identity.User, t tour.State, free int, now time.Time) (Contract, error) {
-	if t.Status != tour.Planned || !now.Before(t.StartsAt) {
+	if !t.Published || t.Status != tour.Planned || !now.Before(t.StartsAt) {
 		return Contract{}, Conflict("продажи закрыты")
 	}
 	if free <= 0 {
@@ -125,7 +128,7 @@ func (c *Contract) Revise(u identity.User, now time.Time) error {
 	if u.MiddleName != nil {
 		name += " " + *u.MiddleName
 	}
-	c.Passenger = Passenger{strings.TrimSpace(name), u.Phone, u.BirthDate.Format(time.DateOnly), u.Email}
+	c.Passenger = Passenger{FirstName: u.FirstName, LastName: u.LastName, MiddleName: u.MiddleName, Name: strings.TrimSpace(name), Phone: u.Phone, BirthDate: u.BirthDate.Format(time.DateOnly), Email: u.Email}
 	c.Version++
 	return nil
 }
@@ -186,4 +189,22 @@ func (c *Contract) Cancel(reason string, now time.Time) error {
 		}
 	}
 	return nil
+}
+
+// ------------------------------------------------------------------------------
+// Correct применяет изменения поверх текущей версии договора без изменения профиля.
+func (c *Contract) Correct(profile identity.User, version int, edit identity.PersonalEdit, now time.Time) error {
+	if version != c.Version {
+		return Conflict(fmt.Sprintf("актуальная версия договора — %d", c.Version))
+	}
+	p := c.Passenger
+	if p.FirstName != "" {
+		profile.FirstName, profile.LastName, profile.MiddleName = p.FirstName, p.LastName, p.MiddleName
+		profile.Phone, profile.Email = p.Phone, p.Email
+		profile.BirthDate, _ = time.Parse(time.DateOnly, p.BirthDate)
+	}
+	if !edit.Apply(&profile, now) {
+		return ErrProfile
+	}
+	return c.Revise(profile, now)
 }

@@ -53,14 +53,24 @@ func run() error {
 	if len(os.Args) > 1 {
 		return transport.RunCommand(context.Background(), auth, os.Args[1], os.Stdin)
 	}
+	bookings := repository.NewBookingRepository(db)
+	billing := service.NewBookingService(bookings, auth)
+	if cfg.BankKey != "" {
+		billing.ManualBank()
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go service.RunDispatcher(ctx, bookings, cfg.BureauContact, cfg.NotificationWebhook)
 	services := transport.Services{
+		Reports:   service.NewReportService(repository.NewReportRepository(db)),
 		Auth:      auth,
 		Points:    service.NewPointService(repository.NewPointRepository(db)),
 		Routes:    service.NewRouteService(repository.NewRouteRepository(db)),
 		Buses:     service.NewBusService(repository.NewBusRepository(db)),
 		Tours:     service.NewTourService(repository.NewTourRepository(db)),
+		Uploads:   service.NewUploadService(repository.NewUploadRepository(db)),
 		Reviews:   service.NewReviewService(repository.NewReviewRepository(db)),
-		Bookings:  service.NewBookingService(repository.NewBookingRepository(db)),
+		Bookings:  billing,
 		BankKey:   cfg.BankKey,
 		Incidents: service.NewIncidentService(repository.NewIncidentRepository(db)),
 	}

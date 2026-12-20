@@ -1,23 +1,19 @@
 package review
 
 import (
-	"bytes"
 	"errors"
-	"image"
-	_ "image/jpeg"
-	_ "image/png"
 	"strings"
 	"time"
 
+	"bambam/internal/domain/media"
 	"bambam/internal/domain/tour"
 
 	"github.com/google/uuid"
-	_ "golang.org/x/image/webp"
 )
 
 // ------------------------------------------------------------------------------
 // MaxPhotoSize ограничивает размер одного вложения по ФТ-54.3.
-const MaxPhotoSize = 12_582_912
+const MaxPhotoSize = media.MaxPhotoSize
 
 // ------------------------------------------------------------------------------
 // Ошибки публикации и изменения отзыва.
@@ -27,8 +23,8 @@ var (
 	ErrStatus    = errors.New("отзыв доступен только для проведённого выезда")
 	ErrAbsent    = errors.New("присутствие клиента на выезде не подтверждено")
 	ErrRating    = errors.New("оценка должна быть целым числом от 1 до 5")
-	ErrFormat    = errors.New("приложите одну фотографию JPEG, PNG или WebP")
-	ErrSize      = errors.New("размер фотографии превышает 12 582 912 байт")
+	ErrFormat    = media.ErrFormat
+	ErrSize      = media.ErrSize
 	ErrInput     = errors.New("проверьте параметры отзыва")
 	ErrAuthor    = errors.New("изменять отзыв может только автор")
 )
@@ -99,16 +95,13 @@ func (r *Review) Edit(client uuid.UUID, in Changes, replace bool) error {
 	}
 	if in.Photo != nil {
 		data := *in.Photo
-		if len(data) > MaxPhotoSize {
-			return ErrSize
-		}
 		s.PhotoType = ""
 		if len(data) > 0 {
-			cfg, format, err := image.DecodeConfig(bytes.NewReader(data))
-			if err != nil || cfg.Width <= 0 || cfg.Height <= 0 || (format != "jpeg" && format != "png" && format != "webp") {
-				return ErrFormat
+			mime, err := media.PhotoType(data)
+			if err != nil {
+				return err
 			}
-			s.PhotoType = "image/" + format
+			s.PhotoType = mime
 		}
 	}
 	r.state = s
