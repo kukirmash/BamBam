@@ -6,9 +6,9 @@
 <text x="570.00" y="229.39" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="23" fill="#1e1e1e">(администратор)</text>
 <rect x="365.0" y="475.0" width="410" height="295" rx="30" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
 <text x="388.00" y="504.21" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="18" fill="#1e1e1e">2</text>
-<text x="570.00" y="603.99" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="23" fill="#1e1e1e">Принять заявку, оформить</text>
-<text x="570.00" y="630.44" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="23" fill="#1e1e1e">договор и выставить счёт</text>
-<text x="570.00" y="656.89" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="23" fill="#1e1e1e">(менеджер)</text>
+<text x="570.00" y="603.99" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="23" fill="#1e1e1e">Оформить договор</text>
+<text x="570.00" y="630.44" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="23" fill="#1e1e1e">и выставить счёт</text>
+<text x="570.00" y="656.89" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="23" fill="#1e1e1e">(менеджер, клиент)</text>
 <rect x="365.0" y="1085.0" width="410" height="300" rx="30" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
 <text x="388.00" y="1114.21" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="18" fill="#1e1e1e">3</text>
 <text x="570.00" y="1203.26" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="23" fill="#1e1e1e">Проверить наличие мест,</text>
@@ -78,7 +78,7 @@
 <text x="193.00" y="655.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Паспортные данные</text>
 <polyline points="359.00,738.00 26.00,738.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
 <polyline points="43.50,730.60 26.00,738.00 43.50,745.40" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
-<text x="193.00" y="723.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Договор и счёт на оплату</text>
+<text x="193.00" y="723.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Договор и счёт</text>
 <polyline points="26.00,1155.00 359.00,1155.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
 <polyline points="341.50,1162.40 359.00,1155.00 341.50,1147.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
 <text x="193.00" y="1117.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Способ оплаты</text>

@@ -55,14 +55,14 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
   /auth/me:
     patch:
-      summary: Изменить свой профиль (CLIENT) или свои контакты (GUIDE, DRIVER, ADMIN)
+      summary: Изменить данные своего профиля
       security: [{bearerAuth: []}]
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              description: Сотрудникам доступны только phone и email. Клиент передаёт серию и номер паспорта вместе. Пустая строка очищает email или отчество.
+              description: ADMIN меняет phone и email. GUIDE и DRIVER также могут заменить свой паспорт. Серия и номер всегда передаются вместе. Пустая строка очищает email или отчество.
               allOf:
                 - $ref: '#/components/schemas/PersonalEdit'
                 - type: object
@@ -395,7 +395,7 @@ paths:
                 - $ref: '#/components/schemas/TourInput'
                 - type: object
                   properties:
-                    tourId: {type: string, format: uuid, description: Редактируемый выезд}
+                    tourId: {type: string, format: uuid, description: Редактируемая экскурсия}
       responses:
         '200':
           description: План с подобранными ресурсами
@@ -405,7 +405,7 @@ paths:
         '400': {description: Некорректный запрос}
         '401': {description: Требуется вход}
         '403': {description: Недостаточно прав}
-        '404': {description: Выезд не найден}
+        '404': {description: Экскурсия не найдена}
         '409': {description: Конфликт расписания или состояния}
         '422': {description: Ошибка плана}
   /tours:
@@ -515,8 +515,8 @@ paths:
   /tours/{id}/status:
     patch:
       tags: [Экскурсии]
-      summary: Отменить выезд (ADMIN) или изменить ход своего выезда (GUIDE)
-      description: Администратор отменяет запланированный выезд. Назначенный гид начинает его и затем завершает или прерывает. Для отмены и прерывания требуется reason.
+      summary: Отменить экскурсию (ADMIN) или изменить ход своей экскурсии (GUIDE)
+      description: Администратор отменяет запланированную экскурсию. Назначенный гид начинает её и затем завершает или прерывает. Для отмены и прерывания требуется reason.
       security: [{bearerAuth: []}]
       parameters:
         - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
@@ -536,8 +536,8 @@ paths:
         '204': {description: Статус изменён}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {description: Нет прав на переход или выезд}
-        '404': {description: Выезд не найден}
+        '403': {description: Нет прав на переход или экскурсию}
+        '404': {description: Экскурсия не найдена}
         '409': {description: Переход невозможен из текущего состояния}
         '422': {$ref: '#/components/responses/Invalid'}
   /buses:
@@ -641,7 +641,7 @@ paths:
       tags: [Происшествия]
       summary: Получить список происшествий (ADMIN, GUIDE)
       security: [{bearerAuth: []}]
-      description: Гид работает только с назначенными ему выездами. Решение однократно принимает администратор.
+      description: Гид работает только с назначенными ему экскурсиями. Решение однократно принимает администратор.
       parameters:
         - {name: page, in: query, schema: {type: integer, minimum: 1, default: 1}}
         - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
@@ -661,7 +661,7 @@ paths:
       tags: [Происшествия]
       summary: Создать происшествие (ADMIN, GUIDE)
       security: [{bearerAuth: []}]
-      description: Гид работает только с назначенными ему выездами. Решение однократно принимает администратор.
+      description: Гид работает только с назначенными ему экскурсиями. Решение однократно принимает администратор.
       requestBody:
         required: true
         content:
@@ -688,7 +688,7 @@ paths:
       tags: [Происшествия]
       summary: Получить происшествие (ADMIN, GUIDE)
       security: [{bearerAuth: []}]
-      description: Гид работает только с назначенными ему выездами. Решение однократно принимает администратор.
+      description: Гид работает только с назначенными ему экскурсиями. Решение однократно принимает администратор.
       responses:
         '200': {$ref: '#/components/responses/IncidentResult'}
         '400': {$ref: '#/components/responses/BadRequest'}
@@ -699,7 +699,7 @@ paths:
       tags: [Происшествия]
       summary: Заменить данные происшествия (ADMIN, GUIDE)
       security: [{bearerAuth: []}]
-      description: Гид работает только с назначенными ему выездами. Решение однократно принимает администратор.
+      description: Гид работает только с назначенными ему экскурсиями. Решение однократно принимает администратор.
       requestBody:
         required: true
         content:
@@ -720,7 +720,7 @@ paths:
       tags: [Происшествия]
       summary: Изменить происшествие (ADMIN, GUIDE)
       security: [{bearerAuth: []}]
-      description: Гид работает только с назначенными ему выездами. Решение однократно принимает администратор.
+      description: Гид работает только с назначенными ему экскурсиями. Решение однократно принимает администратор.
       requestBody:
         required: true
         content:
@@ -768,7 +768,7 @@ paths:
         '403': {description: Недостаточно прав}
     post:
       tags: [Отзывы]
-      summary: Опубликовать отзыв о посещённом выезде (CLIENT)
+      summary: Опубликовать отзыв о посещённой экскурсии (CLIENT)
       security: [{bearerAuth: []}]
       requestBody:
         required: true
@@ -784,7 +784,7 @@ paths:
                     photo: {type: string, format: binary, description: Один файл JPEG / PNG / WebP до 12 582 912 байт}
       responses:
         '201':
-          description: Опубликовать отзыв о посещённом выезде (CLIENT)
+          description: Опубликовать отзыв о посещённой экскурсии (CLIENT)
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Review'}
@@ -798,14 +798,14 @@ paths:
   /reviews/eligible:
     get:
       tags: [Отзывы]
-      summary: UUID выездов для формы публикации (CLIENT)
+      summary: UUID экскурсий для формы публикации (CLIENT)
       security: [{bearerAuth: []}]
       parameters:
         - {name: page, in: query, schema: {type: integer, minimum: 1, default: 1}}
         - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
       responses:
         '200':
-          description: UUID выездов для формы публикации (CLIENT)
+          description: UUID экскурсий для формы публикации (CLIENT)
           content:
             application/json:
               schema: {type: array, items: {type: string, format: uuid}}
@@ -916,7 +916,7 @@ paths:
   /catalog:
     get:
       tags: [Договоры]
-      summary: Доступные выезды и остаток мест (CLIENT)
+      summary: Доступные экскурсии и остаток мест (CLIENT)
       security: [{bearerAuth: []}]
       parameters:
         - {name: page, in: query, schema: {type: integer, format: int64}}
@@ -942,36 +942,36 @@ paths:
         '422': {description: Проверьте параметры}
   /departures/{id}:
     get:
-      summary: Выезд из каталога или личной истории (CLIENT)
+      summary: Экскурсия из каталога или личной истории (CLIENT)
       security: [{bearerAuth: []}]
       parameters:
         - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
       responses:
         '200':
-          description: Карточка выезда
+          description: Карточка экскурсии
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Departure'}
         '400': {description: Некорректный UUID}
         '401': {description: Требуется вход}
         '403': {description: Недостаточно прав}
-        '404': {description: Выезд отсутствует или недоступен}
+        '404': {description: Экскурсия отсутствует или недоступна}
   /assignments/{id}:
     get:
-      summary: Собственное задание по UUID выезда (GUIDE, DRIVER)
+      summary: Собственное задание по UUID экскурсии (GUIDE, DRIVER)
       security: [{bearerAuth: []}]
       parameters:
         - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
       responses:
         '200':
-          description: Карточка выезда
+          description: Карточка экскурсии
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Assignment'}
         '400': {description: Некорректный UUID}
         '401': {description: Требуется вход}
         '403': {description: Недостаточно прав}
-        '404': {description: Выезд отсутствует или недоступен}
+        '404': {description: Экскурсия отсутствует или недоступна}
   /notifications/read-all:
     patch:
       summary: Отметить все доступные уведомления текущего пользователя прочитанными
@@ -981,8 +981,8 @@ paths:
         '401': {description: Требуется вход}
   /tours/{id}/reminders:
     post:
-      summary: Напомнить о предстоящем опубликованном выезде (ADMIN)
-      description: Для одного времени начала выезда каждый адресат получает ручное напоминание однократно.
+      summary: Напомнить о предстоящей опубликованной экскурсии (ADMIN)
+      description: Для одного времени начала экскурсии каждый адресат получает ручное напоминание однократно.
       security: [{bearerAuth: []}]
       parameters:
         - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
@@ -998,8 +998,8 @@ paths:
         '400': {description: Некорректный UUID}
         '401': {description: Требуется вход}
         '403': {description: Недостаточно прав}
-        '404': {description: Выезд не найден}
-        '409': {description: Рассылка недоступна для этого выезда}
+        '404': {description: Экскурсия не найдена}
+        '409': {description: Рассылка недоступна для этой экскурсии}
   /notifications:
     get:
       tags: [Договоры]
@@ -1033,14 +1033,14 @@ paths:
         '422': {description: Проверьте параметры}
   /departures:
     get:
-      summary: Выезды по своим договорам, явке и отзывам (CLIENT)
+      summary: Экскурсии по своим договорам, явке и отзывам (CLIENT)
       security: [{bearerAuth: []}]
       parameters:
         - {name: page, in: query, schema: {type: integer, minimum: 1}}
         - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
       responses:
         '200':
-          description: Карточки выездов независимо от статуса и наличия мест
+          description: Карточки экскурсий независимо от статуса и наличия мест
           content:
             application/json:
               schema: {type: array, items: {$ref: '#/components/schemas/Departure'}}
@@ -1463,7 +1463,7 @@ paths:
   /tours/{id}/report:
     post:
       tags: [Проведение]
-      summary: Принять итог программы и закрыть выезд (GUIDE)
+      summary: Принять итог программы и закрыть экскурсию (GUIDE)
       security: [{bearerAuth: []}]
       parameters:
         - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
@@ -1580,7 +1580,7 @@ paths:
         '422': {description: Проверьте поля}
   /tours/{id}/approval:
     post:
-      summary: Согласовать участие в назначенном выезде (GUIDE, DRIVER)
+      summary: Согласовать участие в назначенной экскурсии (GUIDE, DRIVER)
       security: [{bearerAuth: []}]
       parameters:
         - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
@@ -2090,7 +2090,7 @@ components:
       type: object
       minProperties: 1
       properties:
-        tourId: {type: string, format: uuid, description: После создания выезд изменить нельзя}
+        tourId: {type: string, format: uuid, description: После создания экскурсию изменить нельзя}
         occurredAt: {type: string, format: date-time}
         description: {type: string, minLength: 1}
         photos:
@@ -2219,6 +2219,7 @@ components:
       type: object
       required: [id, role, phone, firstName, lastName, birthDate]
       properties:
+        hasPassport: {type: boolean, readOnly: true, description: 'Возвращается со значением true в своём профиле гида или водителя при наличии паспорта.'}
         id: {type: string, format: uuid}
         role: {type: string, enum: [CLIENT, ADMIN, GUIDE, DRIVER]}
         phone: {$ref: '#/components/schemas/Phone'}

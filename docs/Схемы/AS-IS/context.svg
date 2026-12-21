@@ -29,7 +29,7 @@
 <text x="397.50" y="176.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Паспортные данные</text>
 <polyline points="549.00,245.00 246.00,245.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
 <polyline points="263.50,237.60 246.00,245.00 263.50,252.40" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
-<text x="397.50" y="231.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Договор и счёт на оплату</text>
+<text x="397.50" y="231.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Договор и счёт</text>
 <polyline points="246.00,310.00 549.00,310.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
 <polyline points="531.50,317.40 549.00,310.00 531.50,302.60" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
 <text x="397.50" y="273.40" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="20" fill="#1e1e1e">Способ оплаты</text>

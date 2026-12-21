@@ -66,6 +66,17 @@ func TestOperations(t *testing.T) {
 			}
 		}
 	}
+	passport := `{"passportSeries":"0123","passportNumber":"456789"}`
+	call(f.admin, "PATCH", "/auth/me", passport, 403)
+	for _, token := range []string{f.guide, f.driverToken} {
+		call(token, "PATCH", "/auth/me", `{"passportSeries":"0123"}`, 422)
+		call(token, "PATCH", "/auth/me", `{"passportSeries":"0123","passportNumber":"aaaaaa"}`, 422)
+		for _, data := range []string{call(token, "PATCH", "/auth/me", passport, 200), call(token, "GET", "/auth/me", "", 200)} {
+			if !strings.Contains(data, `"hasPassport":true`) || strings.Contains(data, "passportNumber") || strings.Contains(data, "456789") {
+				t.Fatal(data)
+			}
+		}
+	}
 	call(f.guide, "PATCH", "/auth/me", `{"firstName":"Нина"}`, 403)
 	call(f.driverToken, "PATCH", "/auth/me", `{"hourlyRate":2000}`, 400)
 	call(f.guide, "PATCH", "/auth/me", `{"phone":"+79000000000"}`, 409)
@@ -115,7 +126,7 @@ func TestOperations(t *testing.T) {
 	}
 	_, other := reviewClient(t, f, "+79000000901")
 	if call(other, "GET", "/departures", "", 200) != "[]" {
-		t.Fatal("чужой выезд")
+		t.Fatal("чужая экскурсия")
 	}
 	second := readContract(t, call(other, "POST", "/contracts", reserve, 201))
 	if data := call(client, "GET", "/departures", "", 200); !strings.Contains(data, `"freeSeats":0`) || strings.Contains(data, "driverId") {

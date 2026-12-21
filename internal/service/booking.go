@@ -14,7 +14,7 @@ import (
 )
 
 // ------------------------------------------------------------------------------
-// BookingRepository объединяет транзакции договора и чтение группы выезда.
+// BookingRepository объединяет транзакции договора и чтение группы экскурсии.
 type BookingRepository interface {
 	Departure(context.Context, uuid.UUID, uuid.UUID) (booking.Departure, error)
 	MarkAllRead(context.Context, uuid.UUID) error
@@ -110,7 +110,7 @@ type ContractCommand struct {
 }
 
 // ------------------------------------------------------------------------------
-// Execute проверяет владельца и состояние выезда внутри транзакции.
+// Execute проверяет владельца и состояние экскурсии внутри транзакции.
 func (s *BookingService) Execute(ctx context.Context, u identity.User, n int64, cmd ContractCommand) (booking.Contract, error) {
 	if cmd.Action == "retry" {
 		if u.Role != identity.RoleAdmin {
@@ -131,7 +131,7 @@ func (s *BookingService) Execute(ctx context.Context, u identity.User, n int64, 
 			return nil
 		}
 		if t.Status != tour.Planned || !now.Before(t.StartsAt) {
-			return booking.Conflict("выезд отменён либо наступило время начала")
+			return booking.Conflict("экскурсия отменена либо наступило время начала")
 		}
 		switch cmd.Action {
 		case "revise":
@@ -198,7 +198,7 @@ func (s *BookingService) Result(ctx context.Context, id uuid.UUID, in booking.Re
 }
 
 // ------------------------------------------------------------------------------
-// Group ограничивает гида его выездом и открывает администратору чтение явки.
+// Group ограничивает гида его экскурсией и открывает администратору чтение явки.
 func (s *BookingService) Group(ctx context.Context, u identity.User, id uuid.UUID, query string) ([]tour.Participant, error) {
 	var guide *uuid.UUID
 	switch u.Role {
@@ -237,7 +237,7 @@ func (s *BookingService) Report(ctx context.Context, u identity.User, id uuid.UU
 }
 
 // ------------------------------------------------------------------------------
-// Catalog открывает клиенту доступные выезды и их цены.
+// Catalog открывает клиенту доступные экскурсии и их цены.
 func (s *BookingService) Catalog(ctx context.Context, u identity.User, f booking.Search, page, limit int) (booking.Catalog, error) {
 	if u.Role != identity.RoleClient {
 		return booking.Catalog{}, ErrForbidden
@@ -280,7 +280,7 @@ func (s *BookingService) MarkRead(ctx context.Context, u identity.User, key stri
 }
 
 // ------------------------------------------------------------------------------
-// Departures выдаёт только собственные выезды клиента.
+// Departures выдаёт только собственные экскурсии клиента.
 func (s *BookingService) Departures(ctx context.Context, u identity.User, page, limit int) ([]booking.Departure, error) {
 	if u.Role != identity.RoleClient {
 		return nil, ErrForbidden

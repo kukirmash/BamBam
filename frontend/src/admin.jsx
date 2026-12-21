@@ -84,7 +84,7 @@ function Plan({ t, routes, staff, close }) {
       }}
       done={close}
       save={save}
-      label="Сохранить выезд"
+      label="Сохранить экскурсию"
     >
       <State q={points} />
       <State q={buses} />
@@ -165,10 +165,10 @@ export function AdminActions({ t, data, contracts }) {
         <button onClick={() => go('incidents', { tourId: t.id })}>Происшествия</button>
         {t.status === 'Запланирована' && (
           <button className="danger" onClick={() => set('cancel')}>
-            Отменить выезд
+            Отменить экскурсию
           </button>
         )}
-        <Action path={path} method="DELETE" ask="Архивировать выезд?" done={back}>
+        <Action path={path} method="DELETE" ask="Архивировать экскурсию?" done={back}>
           Архивировать
         </Action>
       </div>

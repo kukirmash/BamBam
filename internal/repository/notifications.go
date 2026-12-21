@@ -78,7 +78,7 @@ func scheduleStaff(tx *gorm.DB, s tour.State) error {
 		return nil
 	}
 	if err := tx.Exec(`INSERT INTO notifications(event_key,user_id,tour_id,message,available_at)
- SELECT 'reminder-guide-'||t.id||'-'||t.guide_id||'-'||extract(epoch from t.starts_at),t.guide_id,t.id,concat('Сбор группы — ',r.name,' ',t.starts_at,'. Список участников в карточке выезда.'),t.starts_at-interval '1 hour'
+ SELECT 'reminder-guide-'||t.id||'-'||t.guide_id||'-'||extract(epoch from t.starts_at),t.guide_id,t.id,concat('Сбор группы — ',r.name,' ',t.starts_at,'. Список участников в карточке экскурсии.'),t.starts_at-interval '1 hour'
  FROM tours t JOIN routes r ON r.id=t.route_id WHERE t.id=?
  UNION ALL
  SELECT 'reminder-driver-'||t.id||'-'||t.driver_id||'-'||extract(epoch from t.pickup_at),t.driver_id,t.id,concat('Подача ',b.plate,' — ',t.pickup_place,' ',t.pickup_at),t.pickup_at-interval '1 hour'
@@ -89,7 +89,7 @@ func scheduleStaff(tx *gorm.DB, s tour.State) error {
 }
 
 // ------------------------------------------------------------------------------
-// scheduleTickets планирует сбор при выдаче билета и переносит его при изменении выезда.
+// scheduleTickets планирует сбор при выдаче билета и переносит его при изменении экскурсии.
 func scheduleTickets(tx *gorm.DB, id uuid.UUID, number int64) error {
 	return tx.Exec(`INSERT INTO notifications(event_key,user_id,tour_id,message,available_at)
  SELECT 'reminder-ticket-'||c.number,c.client_id,t.id,concat('Сбор — ',p.name,' ',t.starts_at),t.starts_at-interval '1 hour'
@@ -190,7 +190,7 @@ func (r *BookingRepository) MarkAllRead(ctx context.Context, user uuid.UUID) err
 }
 
 // ------------------------------------------------------------------------------
-// Remind создаёт по одному сообщению на получателя и время выезда.
+// Remind создаёт по одному сообщению на получателя и время экскурсии.
 // Уникальный ключ защищает от повторов даже при одновременных запросах.
 func (r *BookingRepository) Remind(ctx context.Context, id uuid.UUID) (int64, error) {
 	var count int64
@@ -201,7 +201,7 @@ func (r *BookingRepository) Remind(ctx context.Context, id uuid.UUID) (int64, er
 		}
 		state := item.Snapshot()
 		if !state.Published || state.Status != tour.Planned || !state.StartsAt.After(time.Now()) {
-			return booking.Conflict("Напоминания доступны только для будущего опубликованного выезда")
+			return booking.Conflict("Напоминания доступны только для будущей опубликованной экскурсии")
 		}
 		res := tx.Exec(`WITH trip AS (
  SELECT t.*,r.name AS route,p.name AS meeting FROM tours t JOIN routes r ON r.id=t.route_id

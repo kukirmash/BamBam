@@ -14,7 +14,7 @@ import (
 )
 
 // ------------------------------------------------------------------------------
-// checkSeats запрещает удалить выезд с договорами или сократить лимит ниже занятого.
+// checkSeats запрещает удалить экскурсию с договорами или сократить лимит ниже занятого.
 func checkSeats(tx *gorm.DB, id uuid.UUID, limit int32) error {
 	var n int64
 	table := "occupied_seats"
@@ -25,13 +25,13 @@ func checkSeats(tx *gorm.DB, id uuid.UUID, limit int32) error {
 		return err
 	}
 	if n > int64(limit) {
-		return booking.Conflict("у выезда есть договоры, проверьте лимит мест или используйте отмену")
+		return booking.Conflict("у экскурсии есть договоры, проверьте лимит мест или используйте отмену")
 	}
 	return nil
 }
 
 // ------------------------------------------------------------------------------
-// settleTrip закрывает продажи и обрабатывает договоры под блокировкой выезда.
+// settleTrip закрывает продажи и обрабатывает договоры под блокировкой экскурсии.
 func settleTrip(tx *gorm.DB, s tour.State) error {
 	if s.Status != tour.Cancelled && s.Status != tour.Running {
 		return nil
@@ -129,7 +129,7 @@ func (r *BookingRepository) CheckIn(ctx context.Context, id, guide uuid.UUID, ke
 }
 
 // ------------------------------------------------------------------------------
-// Report дополняет итог выезда фактической явкой и журналом происшествий.
+// Report дополняет итог экскурсии фактической явкой и журналом происшествий.
 func (r *BookingRepository) Report(ctx context.Context, id uuid.UUID, guide *uuid.UUID) (tour.Report, error) {
 	db := r.db.WithContext(ctx)
 	t, err := findTour(db, id)
@@ -155,7 +155,7 @@ type reportRow struct {
 }
 
 // ------------------------------------------------------------------------------
-// buildReport формирует снимок на момент приёма отчёта либо для старых выездов.
+// buildReport формирует снимок на момент приёма отчёта либо для старых экскурсий.
 func buildReport(db *gorm.DB, t tour.Tour) (tour.Report, error) {
 	id := t.Snapshot().ID
 	report, err := t.Report()

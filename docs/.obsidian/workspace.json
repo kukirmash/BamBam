@@ -11,12 +11,38 @@
             "id": "7e871205fbe1c0ba",
             "type": "leaf",
             "state": {
+              "type": "markdown",
+              "state": {
+                "file": "ОТЧЁТ.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "ОТЧЁТ"
+            }
+          },
+          {
+            "id": "ddfe995a4ea5b875",
+            "type": "leaf",
+            "state": {
               "type": "excalidraw",
               "state": {
                 "file": "Схемы/UML.excalidraw.md"
               },
               "icon": "excalidraw-icon",
               "title": "UML.excalidraw"
+            }
+          },
+          {
+            "id": "78fecce7cd26e61e",
+            "type": "leaf",
+            "state": {
+              "type": "pdf",
+              "state": {
+                "file": "Задания/KR.pdf"
+              },
+              "icon": "lucide-file-text",
+              "title": "KR"
             }
           }
         ]
@@ -159,7 +185,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "Схемы/UML.excalidraw.md",
+                "file": "ОТЧЁТ.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -173,8 +199,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300,
-    "collapsed": true
+    "width": 300
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -190,20 +215,32 @@
   },
   "active": "7e871205fbe1c0ba",
   "lastOpenFiles": [
-    "Схемы/BPMN.excalidraw.md",
-    "Схемы/AS-IS.excalidraw.md",
-    "Задания/KR.pdf",
-    "Выполненные работы/6.pdf",
+    "sedg2I5qr",
+    "Схемы/Интерфейс/reports.png",
+    "Схемы/Интерфейс/group.png",
+    "Схемы/Интерфейс/catalog.png",
+    "Схемы/Интерфейс",
     "Схемы/UML.excalidraw.md",
-    "AUDIT-GO.md",
-    "AUDIT-GO-MATRIX.md",
-    "Схемы/UML-classes.mmd",
-    "BPMN.md",
-    "REQ.md",
-    "TO-BE.md",
-    "Предметная область.md",
-    "Прототип.md",
+    "Задания/KR.pdf",
+    "ОТЧЁТ.md",
+    "sedskKQSS",
     "UML.md",
+    "sediJXFpm",
+    "sedEdcn5O",
+    "Схемы/AS-IS.excalidraw.md",
+    "Выполненные работы/6.pdf",
+    "REQ.md",
+    "Задания/6 UML.pdf",
+    "Прототип.md",
+    "BPMN.md",
+    "sedVP3bRj",
+    "TO-BE.md",
+    "AS-IS.md",
+    "AUDIT-GO-MATRIX.md",
+    "AUDIT-GO.md",
+    "Предметная область.md",
+    "Схемы/BPMN.excalidraw.md",
+    "Схемы/UML-classes.mmd",
     "Требования.md",
     "Схемы/Прототип/wireframes.svg",
     "Схемы/Прототип/trip.jpg",
@@ -213,18 +250,8 @@
     "Схемы/Прототип/attendance.jpg",
     "Схемы/Прототип/assignment.jpg",
     "Схемы/Прототип",
-    "Схемы/TO-BE/swimlane.svg",
-    "Схемы/TO-BE/org.svg",
-    "Схемы/TO-BE/idef3-refund.svg",
-    "Схемы/TO-BE",
     "Схемы/TO-BE.excalidraw.md",
-    "Схемы/BPMN/10-analytics.bpmn",
-    "Схемы/BPMN/09-reviews.bpmn",
-    "Схемы/BPMN/08-results.bpmn",
-    "Схемы/BPMN/07-tour.bpmn",
-    "Схемы/BPMN/06-reminders.bpmn",
     "Прототип/README.md",
-    "AS-IS.md",
     "Схемы/AS-IS — Описание работ IDEF3.md",
     "Без названия/Без названия.md"
   ]

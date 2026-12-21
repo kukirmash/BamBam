@@ -43,7 +43,7 @@
     <bpmn:endEvent id="end" name="Итоги получены">
       <bpmn:incoming>Flow13</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:task id="load" name="Выбрать выезды, платежи и возвраты">
+    <bpmn:task id="load" name="Выбрать экскурсии, платежи и возвраты">
       <bpmn:incoming>Flow1</bpmn:incoming>
       <bpmn:outgoing>Flow2</bpmn:outgoing>
     </bpmn:task>

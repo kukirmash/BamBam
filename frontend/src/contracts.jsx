@@ -79,7 +79,7 @@ function Contract({ number, checkout, trips }) {
     return (
       <>
         <Back>Назад</Back>
-        <State q={trips.state} empty="Выезд недоступен" />
+        <State q={trips.state} empty="Экскурсия недоступна" />
       </>
     )
   const p = c?.passenger || { ...user, name: fullName(user) }
@@ -125,7 +125,7 @@ function Contract({ number, checkout, trips }) {
                           className="bare"
                           onClick={() => go(admin ? 'tours' : 'catalog', { trip: trip.id })}
                         >
-                          К выезду
+                          К экскурсии
                         </button>
                       </div>
                     </>
@@ -190,7 +190,7 @@ function Contract({ number, checkout, trips }) {
                       className="bare textLink"
                       onClick={() => go(admin ? 'tours' : 'catalog', { trip: c.tourId })}
                     >
-                      К выезду
+                      К экскурсии
                     </button>
                   )}
                   {c.secondsLeft > 0 && !pending && (

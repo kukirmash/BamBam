@@ -171,7 +171,7 @@ func (h bookingHandler) reserve(c *gin.Context) {
 }
 
 // ------------------------------------------------------------------------------
-// list возвращает страницу договоров с необязательным фильтром выезда.
+// list возвращает страницу договоров с необязательным фильтром экскурсии.
 func (h bookingHandler) list(c *gin.Context) {
 	page, limit, ok := pagination(c)
 	if !ok {
@@ -349,7 +349,7 @@ func (h bookingHandler) checkIn(c *gin.Context, id uuid.UUID) {
 }
 
 // ------------------------------------------------------------------------------
-// submit принимает отчёт через тот же переход состояния, что и завершение выезда.
+// submit принимает отчёт через тот же переход состояния, что и завершение экскурсии.
 func (h bookingHandler) submit(c *gin.Context, id uuid.UUID) {
 	var in service.StatusInput
 	if !bind(c, &in) {
@@ -367,7 +367,7 @@ func (h bookingHandler) submit(c *gin.Context, id uuid.UUID) {
 }
 
 // ------------------------------------------------------------------------------
-// report открывает итог выезда назначенному гиду и администратору.
+// report открывает итог экскурсии назначенному гиду и администратору.
 func (h bookingHandler) report(c *gin.Context, id uuid.UUID) {
 	item, err := h.bookings.Report(c.Request.Context(), actor(c), id)
 	if err != nil {
@@ -378,7 +378,7 @@ func (h bookingHandler) report(c *gin.Context, id uuid.UUID) {
 }
 
 // ------------------------------------------------------------------------------
-// catalog возвращает свободные места и число подходящих выездов.
+// catalog возвращает свободные места и число подходящих экскурсий.
 func (h bookingHandler) catalog(c *gin.Context) {
 	page, limit, ok := pagination(c)
 	if !ok {
@@ -507,7 +507,7 @@ func (h bookingHandler) departure(c *gin.Context, id uuid.UUID) {
 }
 
 // ------------------------------------------------------------------------------
-// assignment возвращает задание сотрудника по идентификатору выезда.
+// assignment возвращает задание сотрудника по идентификатору экскурсии.
 func (h bookingHandler) assignment(c *gin.Context, id uuid.UUID) {
 	item, err := h.bookings.Assignment(c.Request.Context(), actor(c), id)
 	if err != nil {

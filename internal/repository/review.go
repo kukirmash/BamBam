@@ -28,7 +28,7 @@ type reviewRow struct {
 }
 
 // ------------------------------------------------------------------------------
-// Publish блокирует данные выезда и явки до сохранения. Уникальность пары гарантирует БД.
+// Publish блокирует данные экскурсии и явки до сохранения. Уникальность пары гарантирует БД.
 func (r *ReviewRepository) Publish(ctx context.Context, client, trip uuid.UUID, photo []byte, publish func(tour.Status, bool) (review.Review, error)) (review.Review, error) {
 	var item review.Review
 	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
@@ -80,7 +80,7 @@ func (r *ReviewRepository) Get(ctx context.Context, id uuid.UUID) (review.Review
 }
 
 // ------------------------------------------------------------------------------
-// List применяет фильтры маршрута, выезда и автора до пагинации.
+// List применяет фильтры маршрута, экскурсии и автора до пагинации.
 func (r *ReviewRepository) List(ctx context.Context, f review.Filter, offset, limit int) ([]review.Review, error) {
 	q := r.db.WithContext(ctx).Table("reviews").Select("reviews.id,tour_id,client_id,rating,text,photo_type,published_at")
 	if f.TourID != nil {
@@ -104,7 +104,7 @@ func (r *ReviewRepository) List(ctx context.Context, f review.Filter, offset, li
 }
 
 // ------------------------------------------------------------------------------
-// Eligible исключает выезды без подтверждённой явки и с уже опубликованным отзывом.
+// Eligible исключает экскурсии без подтверждённой явки и с уже опубликованным отзывом.
 func (r *ReviewRepository) Eligible(ctx context.Context, client uuid.UUID, offset, limit int) ([]uuid.UUID, error) {
 	ids := []uuid.UUID{}
 	err := r.db.WithContext(ctx).Table("attendance a").Joins("JOIN tours t ON t.id = a.tour_id").

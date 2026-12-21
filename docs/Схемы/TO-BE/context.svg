@@ -8,7 +8,7 @@
 <text x="170.0" y="180.9" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Клиент</text>
 <polyline points="300,131 776,131" stroke-width="2"/>
 <polyline points="763.0,126.0 776,131 763.0,136.0"/>
-<text x="538.0" y="93.17000000000002" font-family="Arial, Liberation Sans, sans-serif" font-size="21" stroke="none" fill="#1e1e1e" text-anchor="middle">Данные профиля, выбор, согласие,</text>
+<text x="538.0" y="93.17000000000002" font-family="Arial, Liberation Sans, sans-serif" font-size="21" stroke="none" fill="#1e1e1e" text-anchor="middle">Данные профиля, выбор экскурсии,</text>
 <text x="538.0" y="117.32000000000002" font-family="Arial, Liberation Sans, sans-serif" font-size="21" stroke="none" fill="#1e1e1e" text-anchor="middle">оплата, отказ от участия, отзыв</text>
 <polyline points="776,223 300,223" stroke-width="2"/>
 <polyline points="313.0,228.0 300,223 313.0,218.0"/>

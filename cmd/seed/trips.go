@@ -36,7 +36,7 @@ func (s *seed) trips(ctx context.Context, tx *gorm.DB) {
 }
 
 // ------------------------------------------------------------------------------
-// trip создаёт выезд, решения сотрудников, продажи, явку и итоговый отчёт.
+// trip создаёт экскурсию, решения сотрудников, продажи, явку и итоговый отчёт.
 func (s *seed) trip(ctx context.Context, tx *gorm.DB, i, day int, start time.Time) {
 	idx := i % len(routes)
 	r := routes[idx]
@@ -66,7 +66,7 @@ func (s *seed) trip(ctx context.Context, tx *gorm.DB, i, day int, start time.Tim
 	}
 	state = item.Snapshot()
 	if !state.Published {
-		s.notice(tx, id, plan.GuideID, "Назначен новый выезд. Проверьте расписание и подтвердите участие.", s.now.Add(-time.Hour))
+		s.notice(tx, id, plan.GuideID, "Назначена новая экскурсия. Проверьте расписание и подтвердите участие.", s.now.Add(-time.Hour))
 		if r.bus {
 			s.notice(tx, id, *plan.DriverID, "Новый рейс. Подтвердите участие.", s.now.Add(-time.Hour))
 		}
@@ -88,7 +88,7 @@ func (s *seed) trip(ctx context.Context, tx *gorm.DB, i, day int, start time.Tim
 		count = 4
 	}
 	if day > 0 {
-		s.notice(tx, id, plan.GuideID, "Выезд согласован. Продажи открыты.", s.now.Add(-time.Duration(i)*time.Minute))
+		s.notice(tx, id, plan.GuideID, "Экскурсия согласована. Продажи открыты.", s.now.Add(-time.Duration(i)*time.Minute))
 	}
 	if day >= 0 {
 		s.notice(tx, id, plan.GuideID, "Сбор группы. "+r.name, start.Add(-time.Hour))
@@ -275,7 +275,7 @@ func (s *seed) contract(tx *gorm.DB, u identity.User, t tour.State, when time.Ti
 	if mode == "cancel" {
 		reason := "Изменились планы поездки"
 		if t.StartsAt.In(s.now.Location()).Format(time.DateOnly) == s.now.AddDate(0, 0, -4).Format(time.DateOnly) {
-			reason = "Отмена выезда из-за сильного ветра"
+			reason = "Отмена экскурсии из-за сильного ветра"
 		}
 		must(c.Cancel(reason, when.Add(2*time.Hour)))
 		save()

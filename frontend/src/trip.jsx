@@ -177,7 +177,7 @@ export function Trip({ id }) {
     return (
       <>
         <Back>{label}</Back>
-        <State q={data.state} empty="Выезд недоступен" />
+        <State q={data.state} empty="Экскурсия недоступна" />
       </>
     )
   const planned = t.status === 'Запланирована',
@@ -202,7 +202,7 @@ export function Trip({ id }) {
               Участники · {people.length}
             </button>
           ) : (
-            <small>Выезд · {stamp(t.startsAt)}</small>
+            <small>Экскурсия · {stamp(t.startsAt)}</small>
           )
         }
       >

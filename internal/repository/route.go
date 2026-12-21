@@ -171,7 +171,7 @@ func (r *RouteRepository) Delete(ctx context.Context, id uuid.UUID) error {
 }
 
 // ------------------------------------------------------------------------------
-// checkRouteAssignments защищает формат и маршрут запланированных и текущих выездов.
+// checkRouteAssignments защищает формат и маршрут запланированных и текущих экскурсий.
 func checkRouteAssignments(tx *gorm.DB, id uuid.UUID) error {
 	var n int64
 	if err := tx.Table("tours").Where("route_id = ? AND deleted_at IS NULL AND status IN ?", id, []tour.Status{tour.Planned, tour.Running}).Count(&n).Error; err != nil {

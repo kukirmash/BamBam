@@ -48,7 +48,7 @@ func (r *AuthRepository) Staff(ctx context.Context, id *uuid.UUID, offset, limit
 }
 
 // ------------------------------------------------------------------------------
-// EditStaff блокирует ту же строку ресурса, что и при подборе выезда.
+// EditStaff блокирует ту же строку ресурса, что и при подборе экскурсии.
 func (r *AuthRepository) EditStaff(ctx context.Context, id uuid.UUID, remove bool, apply func(*identity.Staff) error) (identity.Staff, error) {
 	var item identity.Staff
 	err := audited(ctx, r.db, func(tx *gorm.DB) error {

@@ -13,11 +13,11 @@ import (
 )
 
 // ------------------------------------------------------------------------------
-// Status соответствует состоянию выезда на диаграмме UML.
+// Status соответствует состоянию экскурсии на диаграмме UML.
 type Status string
 
 // ------------------------------------------------------------------------------
-// Конечные состояния выезда не допускают повторного запуска.
+// Конечные состояния экскурсии не допускают повторного запуска.
 const (
 	Planned     Status = "Запланирована"
 	Running     Status = "Проводится"
@@ -30,9 +30,9 @@ const (
 // Ошибки изменения состояния экскурсии.
 var (
 	ErrTransition = errors.New("недопустимый переход статуса экскурсии")
-	ErrNotPlanned = errors.New("изменить параметры можно только у запланированного выезда")
-	ErrRunning    = errors.New("нельзя удалить выезд во время проведения")
-	ErrPlanInUse  = errors.New("формат маршрута используется активным выездом")
+	ErrNotPlanned = errors.New("изменить параметры можно только у запланированной экскурсии")
+	ErrRunning    = errors.New("нельзя удалить экскурсию во время проведения")
+	ErrPlanInUse  = errors.New("формат маршрута используется активной экскурсией")
 )
 
 // ------------------------------------------------------------------------------
@@ -93,12 +93,12 @@ func (p Plan) Validate() error {
 }
 
 // ------------------------------------------------------------------------------
-// CheckFormat определяет допустимый состав выезда по формату маршрута.
+// CheckFormat определяет допустимый состав экскурсии по формату маршрута.
 func (p Plan) CheckFormat(format catalog.RouteFormat) error {
 	switch format {
 	case catalog.RouteWalking:
 		if p.BusID != nil || p.DriverID != nil || p.PickupPlace != nil || p.PickupAt != nil {
-			return Invalid("Пешеходный выезд не требует водителя, автобуса и подачи")
+			return Invalid("Пешеходная экскурсия не требует водителя, автобуса и подачи")
 		}
 	case catalog.RouteBus:
 		if p.PickupPlace == nil || strings.TrimSpace(*p.PickupPlace) == "" {
@@ -114,7 +114,7 @@ func (p Plan) CheckFormat(format catalog.RouteFormat) error {
 }
 
 // ------------------------------------------------------------------------------
-// State хранит план и фактический результат выезда для восстановления агрегата.
+// State хранит план и фактический результат экскурсии для восстановления агрегата.
 type State struct {
 	Published      bool      `json:"published"`
 	GuideApproval  string    `json:"guideApproval"`
@@ -134,10 +134,10 @@ type State struct {
 type Tour struct{ state State }
 
 // ------------------------------------------------------------------------------
-// Schedule создаёт запланированный выезд только с подтверждённым составом.
+// Schedule создаёт запланированную экскурсию только с подтверждённым составом.
 func Schedule(id uuid.UUID, plan Plan, format catalog.RouteFormat) (Tour, error) {
 	if id == uuid.Nil {
-		return Tour{}, Invalid("Отсутствует UUID выезда")
+		return Tour{}, Invalid("Отсутствует UUID экскурсии")
 	}
 	if err := plan.Validate(); err != nil {
 		return Tour{}, err
@@ -146,7 +146,7 @@ func Schedule(id uuid.UUID, plan Plan, format catalog.RouteFormat) (Tour, error)
 		return Tour{}, err
 	}
 	if plan.GuideID == uuid.Nil || format == catalog.RouteBus && (plan.DriverID == nil || plan.BusID == nil) {
-		return Tour{}, Invalid("Неполный состав выезда")
+		return Tour{}, Invalid("Неполный состав экскурсии")
 	}
 	return Restore(State{ID: id, Plan: plan, Status: Planned}), nil
 }
@@ -189,7 +189,7 @@ func copyValue[T any](p *T) *T {
 }
 
 // ------------------------------------------------------------------------------
-// CanReschedule разрешает замену плана до начала или отмены выезда.
+// CanReschedule разрешает замену плана до начала или отмены экскурсии.
 func (t Tour) CanReschedule() error {
 	if t.state.Status != Planned {
 		return ErrNotPlanned
@@ -272,7 +272,7 @@ func (t *Tour) Finish(guide uuid.UUID, result Status, reason, deviations string,
 }
 
 // ------------------------------------------------------------------------------
-// Filter задаёт пересечение условий выборки расписания по началу выезда и ресурсам.
+// Filter задаёт пересечение условий выборки расписания по началу экскурсии и ресурсам.
 type Filter struct {
 	GuideID, DriverID, BusID, RouteID *uuid.UUID
 	From, To                          *time.Time

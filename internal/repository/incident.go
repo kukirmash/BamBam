@@ -13,7 +13,7 @@ import (
 )
 
 // ------------------------------------------------------------------------------
-// IncidentRepository сохраняет происшествия и решения в контексте выезда.
+// IncidentRepository сохраняет происшествия и решения в контексте экскурсии.
 type IncidentRepository struct{ db *gorm.DB }
 
 // ------------------------------------------------------------------------------
@@ -102,7 +102,7 @@ func visibleIncidents(db *gorm.DB, guideID *uuid.UUID) *gorm.DB {
 }
 
 // ------------------------------------------------------------------------------
-// findIncident скрывает от гида записи чужих выездов.
+// findIncident скрывает от гида записи чужих экскурсий.
 func findIncident(db *gorm.DB, id uuid.UUID, guideID *uuid.UUID) (tour.Incident, error) {
 	var row incidentRow
 	err := visibleIncidents(db, guideID).Take(&row, "incidents.id = ?", id).Error
@@ -122,7 +122,7 @@ func (r *IncidentRepository) Get(ctx context.Context, id uuid.UUID, guideID *uui
 }
 
 // ------------------------------------------------------------------------------
-// List выдаёт события от новых к старым, при необходимости для одного выезда.
+// List выдаёт события от новых к старым, при необходимости для одной экскурсии.
 func (r *IncidentRepository) List(ctx context.Context, guideID, tourID *uuid.UUID, offset, limit int) ([]tour.Incident, error) {
 	q := visibleIncidents(r.db.WithContext(ctx), guideID)
 	if tourID != nil {

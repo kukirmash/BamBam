@@ -75,7 +75,7 @@ func (b *Bus) SetAvailable(available bool) { b.available = available }
 func (b Bus) CanCarry(limit int32) bool { return b.available && limit > 0 && limit <= b.capacity }
 
 // ------------------------------------------------------------------------------
-// SelectBus выбирает минимальную подходящую вместимость среди свободных на время выезда автобусов.
+// SelectBus выбирает минимальную подходящую вместимость среди свободных на время экскурсии автобусов.
 func SelectBus(free []Bus, limit int32) (Bus, error) {
 	if limit <= 0 {
 		return Bus{}, ErrInvalidCapacity
@@ -93,7 +93,7 @@ func SelectBus(free []Bus, limit int32) (Bus, error) {
 }
 
 // ------------------------------------------------------------------------------
-// BusInUse перечисляет выезды, которым после изменения не хватит доступных мест.
+// BusInUse перечисляет экскурсии, которым после изменения не хватит доступных мест.
 type BusInUse struct{ TourIDs []uuid.UUID }
 
 // ------------------------------------------------------------------------------

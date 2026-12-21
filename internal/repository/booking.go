@@ -16,7 +16,7 @@ import (
 )
 
 // ------------------------------------------------------------------------------
-// BookingRepository использует строку выезда как общую блокировку для операций с местами.
+// BookingRepository использует строку экскурсии как общую блокировку для операций с местами.
 type BookingRepository struct{ db *gorm.DB }
 
 // ------------------------------------------------------------------------------
@@ -60,7 +60,7 @@ func profile(tx *gorm.DB, row *contractRow) (identity.User, error) {
 }
 
 // ------------------------------------------------------------------------------
-// Reserve повторяет проверку остатка мест после получения блокировки выезда.
+// Reserve повторяет проверку остатка мест после получения блокировки экскурсии.
 func (r *BookingRepository) Reserve(ctx context.Context, client, trip uuid.UUID) (booking.Contract, error) {
 	row := contractRow{ClientID: client, TourID: trip}
 	err := audited(ctx, r.db, func(tx *gorm.DB) error {
@@ -115,7 +115,7 @@ func (r *BookingRepository) Get(ctx context.Context, n int64) (booking.Contract,
 }
 
 // ------------------------------------------------------------------------------
-// List применяет ограничения на владельца и выезд перед пагинацией.
+// List применяет ограничения на владельца и экскурсию перед пагинацией.
 func (r *BookingRepository) List(ctx context.Context, client, trip *uuid.UUID, offset, limit int) ([]booking.Contract, error) {
 	q := r.db.WithContext(ctx).Table("contracts").Select("document")
 	if client != nil {
@@ -279,7 +279,7 @@ func (r *BookingRepository) Requests(ctx context.Context, issues bool, offset, l
 }
 
 // ------------------------------------------------------------------------------
-// Result сериализует повторные коды операций даже для разных выездов.
+// Result сериализует повторные коды операций даже для разных экскурсий.
 func (r *BookingRepository) Result(ctx context.Context, id uuid.UUID, res booking.Result) error {
 	var dispute error
 	err := audited(ctx, r.db, func(tx *gorm.DB) error {

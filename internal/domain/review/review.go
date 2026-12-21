@@ -19,9 +19,9 @@ const MaxPhotoSize = media.MaxPhotoSize
 // Ошибки публикации и изменения отзыва.
 var (
 	ErrNotFound  = errors.New("отзыв не найден")
-	ErrDuplicate = errors.New("вы уже опубликовали отзыв об этом выезде")
-	ErrStatus    = errors.New("отзыв доступен только для проведённого выезда")
-	ErrAbsent    = errors.New("присутствие клиента на выезде не подтверждено")
+	ErrDuplicate = errors.New("вы уже опубликовали отзыв об этой экскурсии")
+	ErrStatus    = errors.New("отзыв доступен только для проведённой экскурсии")
+	ErrAbsent    = errors.New("присутствие клиента на экскурсии не подтверждено")
 	ErrRating    = errors.New("оценка должна быть целым числом от 1 до 5")
 	ErrFormat    = media.ErrFormat
 	ErrSize      = media.ErrSize
@@ -39,7 +39,7 @@ type State struct {
 }
 
 // ------------------------------------------------------------------------------
-// Review защищает авторство, связь с выездом и дату публикации.
+// Review защищает авторство, связь с экскурсией и дату публикации.
 type Review struct{ state State }
 
 // ------------------------------------------------------------------------------
@@ -51,7 +51,7 @@ type Changes struct {
 }
 
 // ------------------------------------------------------------------------------
-// Publish проверяет статус выезда и подтверждённую явку непосредственно перед записью.
+// Publish проверяет статус экскурсии и подтверждённую явку непосредственно перед записью.
 func Publish(client, trip uuid.UUID, status tour.Status, present bool, in Changes, now time.Time) (Review, error) {
 	if client == uuid.Nil || trip == uuid.Nil || now.IsZero() {
 		return Review{}, ErrInput

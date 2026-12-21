@@ -169,7 +169,7 @@ func Build(q Query, s Snapshot) Document {
 		for _, t := range s.Trips {
 			counts[t.Status]++
 		}
-		totals := table(q.Code, "Выезды по статусам", "Статус", "Выезды")
+		totals := table(q.Code, "Экскурсии по статусам", "Статус", "Экскурсии")
 		totals.add("Всего", len(s.Trips))
 		keys := []string{}
 		for status := range counts {
@@ -216,7 +216,7 @@ func Build(q Query, s Snapshot) Document {
 		g.Reviews += t.Reviews
 	}
 	if slices.Contains(q.Sections, "RPT-03") {
-		rows := table("RPT-03", "Продажи и посещаемость", "Начало", "Маршрут", "Выезд", "Статус", "Лимит", "Билеты", "Явка", "Неявка", "Места, %", "Явка, %", "Оценка")
+		rows := table("RPT-03", "Продажи и посещаемость", "Начало", "Маршрут", "Экскурсия", "Статус", "Лимит", "Билеты", "Явка", "Неявка", "Места, %", "Явка, %", "Оценка")
 		for _, t := range s.Trips {
 			present, absent, share := "Нет данных", "Нет данных", "Нет данных"
 			if t.Closed {
@@ -234,7 +234,7 @@ func Build(q Query, s Snapshot) Document {
 		d.Tables = append(d.Tables, rows, summary)
 	}
 	if slices.Contains(q.Sections, "RPT-04") {
-		rows := table("RPT-04", "Загрузка ресурсов", "Ресурс", "Имя или номер", "UUID ресурса", "Маршрут", "Выезд", "Часы")
+		rows := table("RPT-04", "Загрузка ресурсов", "Ресурс", "Имя или номер", "UUID ресурса", "Маршрут", "Экскурсия", "Часы")
 		totals := table("RPT-04", "Итого по ресурсам", "Ресурс", "Имя или номер", "UUID ресурса", "Часы")
 		sums := map[uuid.UUID]decimal.Decimal{}
 		var resources []Load
@@ -251,7 +251,7 @@ func Build(q Query, s Snapshot) Document {
 		d.Tables = append(d.Tables, rows, totals)
 	}
 	if slices.Contains(q.Sections, "RPT-05") {
-		rows := table("RPT-05", "Отзывы по выездам", "Маршрут", "Выезд", "Число отзывов", "Оценка", "Комментарии")
+		rows := table("RPT-05", "Отзывы по экскурсиям", "Маршрут", "Экскурсия", "Число отзывов", "Оценка", "Комментарии")
 		for _, t := range s.Trips {
 			rows.add(t.Route, t.ID, t.Reviews, ratio(t.Score, t.Reviews, 1), t.Comments)
 		}

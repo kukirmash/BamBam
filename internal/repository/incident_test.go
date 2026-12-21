@@ -17,7 +17,7 @@ import (
 )
 
 // ------------------------------------------------------------------------------
-// TestFleetAndIncident проверяет связи выезда, права ролей и конкурирующие решения.
+// TestFleetAndIncident проверяет связи экскурсии, права ролей и конкурирующие решения.
 func TestFleetAndIncident(t *testing.T) {
 	db := testutil.Postgres(t)
 	ctx := t.Context()

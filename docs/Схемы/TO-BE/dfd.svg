@@ -79,10 +79,10 @@
 <text x="228.0" y="1721.9" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Отчёты за выбранный период</text>
 <polyline points="3110,120 2664,120" stroke-width="2"/>
 <polyline points="2677.0,125.0 2664,120 2677.0,115.0"/>
-<text x="2887.0" y="101.9" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Профиль, выбор экскурсии и согласие</text>
+<text x="2887.0" y="101.9" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Профиль, выбор экскурсии и правки</text>
 <polyline points="2664,198 3110,198" stroke-width="2"/>
 <polyline points="3097.0,193.0 3110,198 3097.0,203.0"/>
-<text x="2887.0" y="179.9" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Каталог, договор и счёт</text>
+<text x="2887.0" y="179.9" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Каталог, проект и счёт</text>
 <polyline points="3110,635 2664,635" stroke-width="2"/>
 <polyline points="2677.0,640.0 2664,635 2677.0,630.0"/>
 <text x="2887.0" y="616.9" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Оплата или отказ от участия</text>

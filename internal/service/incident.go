@@ -95,7 +95,7 @@ func (s *IncidentService) Get(ctx context.Context, actor identity.User, id uuid.
 }
 
 // ------------------------------------------------------------------------------
-// List ограничивает журнал выбранным выездом и областью доступа пользователя.
+// List ограничивает журнал выбранной экскурсией и областью доступа пользователя.
 func (s *IncidentService) List(ctx context.Context, actor identity.User, tourID *uuid.UUID, page, limit int) ([]tour.Incident, error) {
 	guide, err := journalScope(actor)
 	if err != nil {
@@ -105,7 +105,7 @@ func (s *IncidentService) List(ctx context.Context, actor identity.User, tourID 
 }
 
 // ------------------------------------------------------------------------------
-// Update сохраняет привязку к выезду, автора записи и уже принятое решение.
+// Update сохраняет привязку к экскурсии, автора записи и уже принятое решение.
 func (s *IncidentService) Update(ctx context.Context, actor identity.User, id uuid.UUID, in IncidentInput, replace bool) (tour.Incident, error) {
 	guide, err := journalScope(actor)
 	if err != nil || in.Decision != nil && actor.Role != identity.RoleAdmin {

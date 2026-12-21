@@ -25,23 +25,23 @@ const (
 // ------------------------------------------------------------------------------
 // Ошибки регистрации и рассмотрения происшествия.
 var (
-	ErrNotAssigned      = errors.New("гид не назначен на этот выезд")
-	ErrInvalidIncident  = errors.New("проверьте выезд, время, описание и фотографии происшествия")
+	ErrNotAssigned      = errors.New("гид не назначен на эту экскурсию")
+	ErrInvalidIncident  = errors.New("проверьте экскурсию, время, описание и фотографии происшествия")
 	ErrInvalidDecision  = errors.New("укажите администратора и решение «Продолжить» или «Прекратить»")
 	ErrAlreadyDecided   = errors.New("решение уже принято")
 	ErrIncidentNotFound = errors.New("происшествие не найдено")
-	ErrTourNotFound     = errors.New("выезд не найден")
+	ErrTourNotFound     = errors.New("экскурсия не найдена")
 )
 
 // ------------------------------------------------------------------------------
-// Assignment содержит данные выезда, необходимые для проверки полномочий гида.
+// Assignment содержит данные экскурсии, необходимые для проверки полномочий гида.
 type Assignment struct {
 	TourID  uuid.UUID
 	GuideID uuid.UUID
 }
 
 // ------------------------------------------------------------------------------
-// Incident хранит сведения о событии конкретного выезда и принятое по нему решение.
+// Incident хранит сведения о событии конкретной экскурсии и принятое по нему решение.
 type Incident struct {
 	state IncidentState
 }
@@ -61,7 +61,7 @@ type IncidentState struct {
 }
 
 // ------------------------------------------------------------------------------
-// ReportIncident регистрирует сообщение только от назначенного на выезд гида.
+// ReportIncident регистрирует сообщение только от назначенного на экскурсию гида.
 func (a Assignment) ReportIncident(guideID uuid.UUID, at time.Time, description string, photos []string) (Incident, error) {
 	if guideID == uuid.Nil || guideID != a.GuideID {
 		return Incident{}, ErrNotAssigned
@@ -76,7 +76,7 @@ func (a Assignment) RecordByAdmin(adminID uuid.UUID, at time.Time, description s
 }
 
 // ------------------------------------------------------------------------------
-// record создаёт запись с неизменяемой привязкой к выезду и автору.
+// record создаёт запись с неизменяемой привязкой к экскурсии и автору.
 func (a Assignment) record(author uuid.UUID, at time.Time, description string, photos []string) (Incident, error) {
 	return RestoreIncident(IncidentState{ID: uuid.New(), TourID: a.TourID, GuideID: a.GuideID, ReportedBy: author, OccurredAt: at, Description: description, Photos: photos})
 }
@@ -128,7 +128,7 @@ func (i Incident) Snapshot() IncidentState {
 }
 
 // ------------------------------------------------------------------------------
-// Edit проверяет исправления сообщения, сохраняя его автора, выезд и решение.
+// Edit проверяет исправления сообщения, сохраняя его автора, экскурсию и решение.
 func (i *Incident) Edit(at time.Time, description string, photos []string) error {
 	next := i.state
 	next.OccurredAt = at

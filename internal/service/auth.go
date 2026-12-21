@@ -30,7 +30,7 @@ var (
 // ------------------------------------------------------------------------------
 // AuthRepository описывает операции хранения, необходимые сервису авторизации.
 type AuthRepository interface {
-	EditContacts(context.Context, identity.User, *string, *string) (identity.User, error)
+	EditStaffProfile(context.Context, identity.User, *string, *string, []byte, []byte) (identity.User, error)
 	EditProfile(context.Context, uuid.UUID, func(*identity.Client) error) (identity.User, error)
 	Staff(context.Context, *uuid.UUID, int, int) ([]identity.Staff, error)
 	EditStaff(context.Context, uuid.UUID, bool, func(*identity.Staff) error) (identity.Staff, error)
@@ -169,7 +169,7 @@ func (s *AuthService) CreateAdmin(ctx context.Context, in Account) error {
 }
 
 // ------------------------------------------------------------------------------
-// SealPassport шифрует исправленные паспортные поля с привязкой к клиенту.
+// SealPassport шифрует исправленные паспортные поля с привязкой к владельцу.
 func (s *AuthService) SealPassport(id uuid.UUID, series, number string) ([]byte, []byte, error) {
 	if !seriesPattern.MatchString(series) || !numberPattern.MatchString(number) {
 		return nil, nil, ErrInvalid
@@ -188,18 +188,31 @@ type ProfileEdit struct {
 // ------------------------------------------------------------------------------
 // EditProfile проверяет объединённые данные и шифрует новую пару реквизитов.
 func (s *AuthService) EditProfile(ctx context.Context, u identity.User, in ProfileEdit) (identity.User, error) {
+	if (in.PassportSeries == nil) != (in.PassportNumber == nil) {
+		return identity.User{}, ErrInvalid
+	}
 	if u.Role != identity.RoleClient {
 		contacts := identity.PersonalEdit{Phone: in.Phone, Email: in.Email}
-		if (u.Role != identity.RoleGuide && u.Role != identity.RoleDriver && u.Role != identity.RoleAdmin) ||
-			contacts == (identity.PersonalEdit{}) || in != (ProfileEdit{PersonalEdit: contacts}) {
+		if in.PersonalEdit != contacts || in == (ProfileEdit{}) {
+			return identity.User{}, ErrForbidden
+		}
+		if u.Role != identity.RoleGuide && u.Role != identity.RoleDriver && (u.Role != identity.RoleAdmin || in.PassportSeries != nil) {
 			return identity.User{}, ErrForbidden
 		}
 		if !in.Apply(&u, time.Now()) {
 			return identity.User{}, ErrInvalid
 		}
-		return s.repo.EditContacts(ctx, u, in.Phone, in.Email)
+		var series, number []byte
+		if in.PassportSeries != nil {
+			var err error
+			series, number, err = s.SealPassport(u.ID, *in.PassportSeries, *in.PassportNumber)
+			if err != nil {
+				return identity.User{}, err
+			}
+		}
+		return s.repo.EditStaffProfile(ctx, u, in.Phone, in.Email, series, number)
 	}
-	if in == (ProfileEdit{}) || (in.PassportSeries == nil) != (in.PassportNumber == nil) {
+	if in == (ProfileEdit{}) {
 		return identity.User{}, ErrInvalid
 	}
 	return s.repo.EditProfile(ctx, u.ID, func(c *identity.Client) error {

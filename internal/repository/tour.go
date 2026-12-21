@@ -15,7 +15,7 @@ import (
 )
 
 // ------------------------------------------------------------------------------
-// TourRepository хранит расписание выездов и резервирует ресурсы при планировании.
+// TourRepository хранит расписание экскурсий и резервирует ресурсы при планировании.
 type TourRepository struct{ db *gorm.DB }
 
 // ------------------------------------------------------------------------------
@@ -23,7 +23,7 @@ type TourRepository struct{ db *gorm.DB }
 func NewTourRepository(db *gorm.DB) *TourRepository { return &TourRepository{db: db} }
 
 // ------------------------------------------------------------------------------
-// findTour загружает актуальное состояние выезда, исключая архив.
+// findTour загружает актуальное состояние экскурсии, исключая архив.
 func findTour(db *gorm.DB, id uuid.UUID) (tour.Tour, error) {
 	var state tour.State
 	err := db.Table("tours").Where("deleted_at IS NULL").Take(&state, "id = ?", id).Error
@@ -37,13 +37,13 @@ func findTour(db *gorm.DB, id uuid.UUID) (tour.Tour, error) {
 }
 
 // ------------------------------------------------------------------------------
-// Get возвращает карточку одного выезда.
+// Get возвращает карточку одной экскурсии.
 func (r *TourRepository) Get(ctx context.Context, id uuid.UUID) (tour.Tour, error) {
 	return findTour(r.db.WithContext(ctx), id)
 }
 
 // ------------------------------------------------------------------------------
-// List применяет фильтры до пагинации и сортирует выезды по времени начала.
+// List применяет фильтры до пагинации и сортирует экскурсии по времени начала.
 func (r *TourRepository) List(ctx context.Context, f tour.Filter, offset, limit int) ([]tour.Tour, error) {
 	q := r.db.WithContext(ctx).Table("tours").Where("deleted_at IS NULL")
 	if f.GuideID != nil {
@@ -206,7 +206,7 @@ func saveTour(tx *gorm.DB, item tour.Tour, create bool) error {
 }
 
 // ------------------------------------------------------------------------------
-// Create публикует только укомплектованный выезд.
+// Create публикует только укомплектованную экскурсию.
 func (r *TourRepository) Create(ctx context.Context, p tour.Plan) (tour.Tour, error) {
 	var result tour.Tour
 	err := audited(ctx, r.db, func(tx *gorm.DB) error {
@@ -218,7 +218,7 @@ func (r *TourRepository) Create(ctx context.Context, p tour.Plan) (tour.Tour, er
 		if err = saveTour(tx, item, true); err != nil {
 			return err
 		}
-		return notifyStaff(tx, item.Snapshot(), "Назначен новый выезд. Подтвердите участие.")
+		return notifyStaff(tx, item.Snapshot(), "Назначена новая экскурсия. Подтвердите участие.")
 	})
 	return result, err
 }
@@ -252,7 +252,7 @@ func (r *TourRepository) Reschedule(ctx context.Context, id uuid.UUID, prepare f
 				return err
 			}
 			if held > 0 {
-				return booking.Conflict("у выезда есть действующие договоры, смена задания требует повторного согласования")
+				return booking.Conflict("у экскурсии есть действующие договоры, смена задания требует повторного согласования")
 			}
 		}
 		if err = saveTour(tx, result, false); err != nil {
@@ -269,7 +269,7 @@ func (r *TourRepository) Reschedule(ctx context.Context, id uuid.UUID, prepare f
 				return err
 			}
 		}
-		return notifyStaff(tx, result.Snapshot(), "План выезда обновлён.")
+		return notifyStaff(tx, result.Snapshot(), "План экскурсии обновлён.")
 	})
 	return result, err
 }
@@ -293,7 +293,7 @@ func (r *TourRepository) ChangeStatus(ctx context.Context, id uuid.UUID, change 
 			}
 			msg := "Решение по назначению изменено."
 			if after.GuideApproval == "declined" || after.DriverApproval == "declined" {
-				msg = "Сотрудник отказался от выезда. Требуется замена."
+				msg = "Сотрудник отказался от экскурсии. Требуется замена."
 			}
 			if after.Published {
 				msg = "Состав согласован. Продажи открыты."
@@ -329,14 +329,14 @@ func (r *TourRepository) ChangeStatus(ctx context.Context, id uuid.UUID, change 
 			return tx.Table("tour_reports").Create(&reportRow{TourID: id, Report: report}).Error
 		}
 		if state.Status == tour.Cancelled {
-			return notifyStaff(tx, state, "Выезд отменён. "+*state.Reason)
+			return notifyStaff(tx, state, "Экскурсия отменена. "+*state.Reason)
 		}
 		return nil
 	})
 }
 
 // ------------------------------------------------------------------------------
-// Delete архивирует выезд, сохраняя ссылки из журнала происшествий.
+// Delete архивирует экскурсию, сохраняя ссылки из журнала происшествий.
 func (r *TourRepository) Delete(ctx context.Context, id uuid.UUID) error {
 	return audited(ctx, r.db, func(tx *gorm.DB) error {
 		item, err := findTour(tx.Clauses(clause.Locking{Strength: "UPDATE"}), id)
@@ -357,7 +357,7 @@ func (r *TourRepository) Delete(ctx context.Context, id uuid.UUID) error {
 }
 
 // ------------------------------------------------------------------------------
-// Preview использует подбор расписания без сохранения выезда и назначений.
+// Preview использует подбор расписания без сохранения экскурсии и назначений.
 func (r *TourRepository) Preview(ctx context.Context, id uuid.UUID, p tour.Plan) (tour.Plan, error) {
 	var plan tour.Plan
 	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {

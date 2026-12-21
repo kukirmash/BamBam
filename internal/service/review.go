@@ -86,7 +86,7 @@ func (s *ReviewService) List(ctx context.Context, u identity.User, f review.Filt
 }
 
 // ------------------------------------------------------------------------------
-// Eligible возвращает UUID выездов, для которых доступна форма отзыва.
+// Eligible возвращает UUID экскурсий, для которых доступна форма отзыва.
 func (s *ReviewService) Eligible(ctx context.Context, u identity.User, page, limit int) ([]uuid.UUID, error) {
 	if u.Role != identity.RoleClient {
 		return nil, ErrForbidden

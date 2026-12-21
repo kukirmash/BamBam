@@ -12,7 +12,7 @@ import (
 )
 
 // ------------------------------------------------------------------------------
-// TourRepository сохраняет выезд и назначения в одной транзакции.
+// TourRepository сохраняет экскурсию и назначения в одной транзакции.
 type TourRepository interface {
 	Preview(context.Context, uuid.UUID, tour.Plan) (tour.Plan, error)
 	Create(context.Context, tour.Plan) (tour.Tour, error)
@@ -51,7 +51,7 @@ type TourInput struct {
 // plan объединяет PATCH с текущей карточкой. Для POST и PUT используется пустой план.
 func (in TourInput) plan(p tour.Plan) (tour.Plan, error) {
 	if in == (TourInput{}) {
-		return p, tour.Invalid("Передайте параметры выезда")
+		return p, tour.Invalid("Передайте параметры экскурсии")
 	}
 	if in.RouteID != nil {
 		p.RouteID = *in.RouteID
@@ -94,7 +94,7 @@ func (in TourInput) plan(p tour.Plan) (tour.Plan, error) {
 }
 
 // ------------------------------------------------------------------------------
-// Create планирует выезд по команде администратора.
+// Create планирует экскурсию по команде администратора.
 func (s *TourService) Create(ctx context.Context, actor identity.User, in TourInput) (tour.Tour, error) {
 	if actor.Role != identity.RoleAdmin {
 		return tour.Tour{}, ErrForbidden
@@ -139,7 +139,7 @@ func (s *TourService) Update(ctx context.Context, actor identity.User, id uuid.U
 }
 
 // ------------------------------------------------------------------------------
-// Delete разрешает архивировать выезд только администратору.
+// Delete разрешает архивировать экскурсию только администратору.
 func (s *TourService) Delete(ctx context.Context, actor identity.User, id uuid.UUID) error {
 	if actor.Role != identity.RoleAdmin {
 		return ErrForbidden
@@ -156,7 +156,7 @@ type StatusInput struct {
 }
 
 // ------------------------------------------------------------------------------
-// ChangeStatus сверяет роль и назначение под блокировкой актуального выезда.
+// ChangeStatus сверяет роль и назначение под блокировкой актуальной экскурсии.
 func (s *TourService) ChangeStatus(ctx context.Context, actor identity.User, id uuid.UUID, in StatusInput) error {
 	if actor.Role != identity.RoleAdmin && actor.Role != identity.RoleGuide {
 		return ErrForbidden
@@ -198,7 +198,7 @@ func (s *TourService) Approve(ctx context.Context, u identity.User, id uuid.UUID
 }
 
 // ------------------------------------------------------------------------------
-// Preview проверяет полный план до создания или замены выезда.
+// Preview проверяет полный план до создания или замены экскурсии.
 func (s *TourService) Preview(ctx context.Context, u identity.User, id uuid.UUID, in TourInput) (tour.Plan, error) {
 	if u.Role != identity.RoleAdmin {
 		return tour.Plan{}, ErrForbidden

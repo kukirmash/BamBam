@@ -14234,7 +14234,7 @@ let roleSelected = false,
   rosterStatus = ''
 function openTrip(t) {
   if (!t || role === 3 || (role === 2 && (t.g !== who || t.status === off)))
-    return toast('Нет доступа к выезду')
+    return toast('Нет доступа к экскурсии')
   const state = { role, who, page, filters: filterState() }
   history.replaceState({ ...state, y: scrollY }, '')
   history.pushState({ ...state, trip: t.id }, '', '#excursion-' + t.id)
@@ -14312,7 +14312,7 @@ function tripPage(t) {
   )
   const facts = block(
     '<div class="tripFacts">' +
-      (role !== 1 ? '<small>Выезд № ' + t.id + '</small>' : '') +
+      (role !== 1 ? '<small>Экскурсия № ' + t.id + '</small>' : '') +
       metadata +
       '<h2>' +
       dateLabel(t.date) +
@@ -14369,7 +14369,7 @@ function tripPage(t) {
       esc(title(t)),
       role !== 1 && tickets(t).length
         ? btn('toRoster', icon('team') + 'Участники · ' + tickets(t).length)
-        : '<small>Выезд № ' + t.id + '</small>',
+        : '<small>Экскурсия № ' + t.id + '</small>',
     ) +
     '<div class="tripLayout"><div>' +
     hero +
@@ -14415,7 +14415,7 @@ function tripActions(t) {
       '<div class="tripControls">' +
       btn('assign:' + t.id, 'Замена ресурсов') +
       btn('remind:' + t.id, 'Напомнить') +
-      btn('cancelTour:' + t.id, 'Отменить выезд', 'danger') +
+      btn('cancelTour:' + t.id, 'Отменить экскурсию', 'danger') +
       '</div>'
   if (role === 2 && t.status === planned) content += primary('start:' + t.id, 'Закрыть регистрацию и начать')
   if (role === 2 && t.status === live && (!t.incident || t.decision))
@@ -14437,7 +14437,7 @@ function roster(t) {
     list.length +
     '</b>' +
     scan +
-    btn('toTrip', 'К выезду ↑', 'bare') +
+    btn('toTrip', 'К экскурсии ↑', 'bare') +
     '</div>' +
     '<div class="rosterFilters">' +
     input('Поиск участника', 'lookup', rosterQuery, 'search', 'placeholder="ФИО, билет или телефон"') +
@@ -14636,7 +14636,7 @@ function verifyTicket(t, value) {
   if (!/^\d+$/.test(id)) return 'Введите номер билета.'
   const b = booking(id)
   if (!b?.issued) return 'Билет не найден.'
-  if (b.t !== t.id) return 'Билет другого выезда.'
+  if (b.t !== t.id) return 'Билет другой экскурсии.'
   if (b.state !== paid) return 'Билет аннулирован.'
   if (b.present) return 'Этот участник уже отмечен.'
   if (t.status !== planned) return 'Регистрация закрыта.'
@@ -14874,7 +14874,7 @@ function reconcile(from, to, fits) {
       continue
     }
     events.set(op.code, op)
-    if (!tour(op.trip)) issue('Не найден выезд')
+    if (!tour(op.trip)) issue('Экскурсия не найдена')
     else if (!b || b.t !== op.trip) issue('Нет связанного договора')
     else if (op.original) {
       if (originals.get(op.original)?.contract !== b.id) issue('Не найдена исходная оплата')
@@ -14980,7 +14980,7 @@ function report() {
     '</p>' +
     (summary.length ? metrics(summary) : '') +
     pivot(
-      'Выезды по статусам',
+      'Экскурсии по статусам',
       ['Маршрут', 'Всего', ...statuses],
       byRoute.map((x) => counts(...x)),
       counts('Итого', trips),
@@ -15005,7 +15005,7 @@ function report() {
       '</summary>' +
       pivot(
         'Реестр операций',
-        ['Подтверждение', 'Договор', 'Выезд', 'Код банка', 'Исходная оплата', 'Операция', 'Сумма, ₽'],
+        ['Подтверждение', 'Договор', 'Экскурсия', 'Код банка', 'Исходная оплата', 'Операция', 'Сумма, ₽'],
         events.map((o) => [
           momentLabel(o.at),
           o.contract,
@@ -15022,7 +15022,7 @@ function report() {
     const columns = (values) => (chosen('scores') ? values : values.slice(0, -1))
     const labels = columns(['Лимит', 'Билеты', 'Явились', 'Неявки', 'Заполняемость', 'Явка', 'Оценка'])
     html +=
-      '<p>В итоги входят только начавшиеся выезды с закрытой регистрацией. Для предстоящих показаны текущие продажи.</p>' +
+      '<p>В итоги входят только начавшиеся экскурсии с закрытой регистрацией. Для предстоящих показаны текущие продажи.</p>' +
       pivot(
         'Посещаемость по маршрутам',
         ['Маршрут', ...labels],
@@ -15030,7 +15030,7 @@ function report() {
         ['Итого', ...columns(totals)],
       ) +
       pivot(
-        'Детализация выездов',
+        'Детализация экскурсий',
         ['Маршрут', 'Дата', '№', 'Статус', ...labels],
         trips.map((t) => [
           title(t),
@@ -15065,7 +15065,7 @@ function report() {
     })
     html += pivot(
       'Загрузка и начисления',
-      ['Сотрудник или автобус', 'Тип', 'Выезды', 'Занятость', 'Учтено, мин', 'Начислено, ₽'],
+      ['Сотрудник или автобус', 'Тип', 'Экскурсии', 'Занятость', 'Учтено, мин', 'Начислено, ₽'],
       jobs,
     )
   }
@@ -15081,7 +15081,7 @@ function report() {
       ) +
       pivot(
         'Отзывы участников',
-        ['Маршрут', 'Выезд', 'Отзывов', 'Средняя оценка', 'Комментарии'],
+        ['Маршрут', 'Экскурсия', 'Отзывов', 'Средняя оценка', 'Комментарии'],
         trips.map((t) => [
           title(t),
           t.id,
@@ -15117,7 +15117,7 @@ function staffAccount() {
       ['Учтено времени', hours(minutes)],
       ['Начислено', money(pay)],
     ]) +
-    '<p>Учебный расчёт по дате выезда. За выполненную программу учитывается плановая длительность, за прерванную — минуты из отчёта гида. Начисление равно ставке за час × минуты / 60.</p>' +
+    '<p>Учебный расчёт по дате экскурсии. За выполненную программу учитывается плановая длительность, за прерванную — минуты из отчёта гида. Начисление равно ставке за час × минуты / 60.</p>' +
     pivot(
       'Мои начисления',
       ['Дата', 'Маршрут', 'Статус', 'План, мин', 'Учтено, мин', 'Ставка, ₽/ч', 'Сумма, ₽'],
@@ -15175,12 +15175,12 @@ function operationRows(tours) {
               '<div class="tripFacts">' +
                 summary(t) +
                 tripActions(t) +
-                btn(role ? 'group:' + t.id : 'tour:' + t.id, 'Открыть выезд') +
+                btn(role ? 'group:' + t.id : 'tour:' + t.id, 'Открыть экскурсию') +
                 '</div>',
             ),
           )
           .join('')
-      : empty('Активных выездов нет')) +
+      : empty('Активных экскурсий нет')) +
     (waiting.length
       ? '<h2>Ожидают регистрации</h2>' +
         block(
@@ -15440,7 +15440,7 @@ function landing() {
       : role === 2
         ? btn('page:1', 'Управление экскурсиями')
         : btn('page:1', 'Мои начисления')) +
-    '<h2>Текущие и ближайшие выезды</h2>' +
+    '<h2>Текущие и ближайшие экскурсии</h2>' +
     block(
       ...[...current, ...next]
         .slice(0, 6)
@@ -15451,7 +15451,7 @@ function landing() {
             role === 3 ? btn('page:0', 'Мои рейсы') : btn('tour:' + t.id, 'Открыть'),
           ),
         ),
-      current.length + next.length ? '' : empty('Нет ближайших выездов'),
+      current.length + next.length ? '' : empty('Нет ближайших экскурсий'),
     )
   )
 }
@@ -15902,11 +15902,11 @@ function clientHome() {
    ],
    [
      'Где найти билет и место встречи?',
-     'Откройте оплаченный выезд в разделе «Мои договоры». Там указаны место и время сбора. Придите немного заранее, покажите гиду именной билет с QR-кодом и документ, удостоверяющий личность.',
+     'Откройте оплаченную экскурсию в разделе «Мои договоры». Там указаны место и время сбора. Придите немного заранее, покажите гиду именной билет с QR-кодом и документ, удостоверяющий личность.',
    ],
    [
      'Что взять на экскурсию?',
-     'Возьмите документ и билет. Выбирайте удобную обувь и одежду по погоде. Даже на автобусных выездах часть программы проходит на улице.',
+     'Возьмите документ и билет. Выбирайте удобную обувь и одежду по погоде. Даже на автобусных экскурсиях часть программы проходит на улице.',
    ],
    [
      'Как отменить участие?',
@@ -16214,7 +16214,7 @@ const dependencies = (k, id) =>
   db.tours.filter((t) => [live, planned].includes(t.status) && (k ? team(t).includes(id) : t.r === id))
 const linked = (k, id) => dependencies(k, id).length > 0
 const dependencyMessage = (k, id) =>
-  'Сначала измените назначения или отмените выезды · ' +
+  'Сначала измените назначения или отмените экскурсии · ' +
   dependencies(k, id)
     .map((t) => '№ ' + t.id + ' ' + title(t))
     .join(', ')
@@ -16502,7 +16502,7 @@ function contractPage(b, t) {
       '<div>' +
       summary(t) +
       '</div></div>' +
-      row('Выезд № ' + t.id, transport(route(t.r))) +
+      row('Экскурсия № ' + t.id, transport(route(t.r))) +
       '<p>До начала программы можно отказаться с полным возвратом. После начала отмена недоступна.</p>',
   )
   const participant = details(
@@ -16581,7 +16581,7 @@ function contractActions(b, t) {
         b.id +
         ' · ' +
         esc(b.name) +
-        '</b><small>Выезд № ' +
+        '</b><small>Экскурсия № ' +
         t.id +
         ' · Выдан ' +
         momentLabel(b.issued) +
@@ -16990,7 +16990,7 @@ document.addEventListener('click', (e) => {
         'Отменить экскурсию',
         (v) => {
           if (!v.reason.trim() || t.status !== planned)
-            return 'Укажите причину отмены запланированного выезда.'
+            return 'Укажите причину отмены запланированной экскурсии.'
           t.status = off
           t.report = v.reason
           group(t).forEach((b) => {
@@ -16999,9 +16999,9 @@ document.addEventListener('click', (e) => {
           })
           for (const id of [t.g, t.d])
             if (id != null)
-              notify(resource(id).kind, 'Выезд № ' + t.id + ' отменён · ' + title(t) + ' · ' + v.reason, id)
+              notify(resource(id).kind, 'Экскурсия № ' + t.id + ' отменена · ' + title(t) + ' · ' + v.reason, id)
           t.reminded = true
-          finish('Выезд отменён')
+          finish('Экскурсия отменена')
         },
       )
       break

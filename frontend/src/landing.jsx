@@ -41,9 +41,9 @@ export function Dashboard() {
             ? 'Управление экскурсиями'
             : 'Мои начисления'}
       </button>
-      <h2>Текущие и ближайшие выезды</h2>
+      <h2>Текущие и ближайшие экскурсии</h2>
       <section>
-        <State q={trips.state} empty={!items.length && 'Нет ближайших выездов'} />
+        <State q={trips.state} empty={!items.length && 'Нет ближайших экскурсий'} />
         {items.map((t) => (
           <div className="row" key={t.id}>
             {!admin && (t.cover || t.photos?.length > 0) && <Cover compact item={t} />}

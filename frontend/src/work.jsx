@@ -119,16 +119,22 @@ export function Group({ id, active, people, state }) {
   return (
     <div id="roster">
       <div className="spread rosterTitle">
-        <h2>Участники · {people.length}</h2>
-        <b>
-          Явка · {people.filter((p) => p.attendance === 'Присутствовал').length} из {people.length}
-        </b>
-        {active && (
-          <button onClick={() => set(!scan)}>{scan ? 'Выключить камеру' : 'Проверить QR или номер'}</button>
-        )}
-        <button className="bare" onClick={() => window.scrollTo(0, 0)}>
-          К выезду ↑
-        </button>
+        <div className="rosterCounts">
+          <h2>Участники · {people.length}</h2>
+          <b>
+            Явка · {people.filter((p) => p.attendance === 'Присутствовал').length} из {people.length}
+          </b>
+        </div>
+        <div className="rosterActions">
+          {active && (
+            <button className="secondary" onClick={() => set(!scan)}>
+              {scan ? 'Выключить камеру' : 'Проверить QR или номер'}
+            </button>
+          )}
+          <button className="bare" onClick={() => window.scrollTo(0, 0)}>
+            К экскурсии ↑
+          </button>
+        </div>
       </div>
       <div className="rosterFilters">
         <label>
@@ -374,7 +380,7 @@ export function Incidents({ initial }) {
     ],
     status: ['Статус', statuses],
     ...dates,
-    tour: ['Выезд', trips.rows.map((t) => [t.id, stamp(t.startsAt) + ' · ' + t.route])],
+    tour: ['Экскурсия', trips.rows.map((t) => [t.id, stamp(t.startsAt) + ' · ' + t.route])],
   }
   const close = () => open(null)
   return (
@@ -399,13 +405,13 @@ export function Incidents({ initial }) {
                 <Summary t={i.trip} />
               </div>
               <Badge>{i.trip.status}</Badge>
-              <button onClick={() => go('incidents', { trip: i.tourId })}>Открыть выезд</button>
+              <button onClick={() => go('incidents', { trip: i.tourId })}>Открыть экскурсию</button>
             </div>
           </section>
         ) : (
           <section className="panel incidentCard" key={i.id}>
             <button className="bare textLink" onClick={() => go('incidents', { trip: i.tourId })}>
-              {i.trip?.route || 'Открыть выезд'}
+              {i.trip?.route || 'Открыть экскурсию'}
             </button>
             <small>{stamp(i.occurredAt)}</small>
             <h3>{i.description}</h3>
@@ -448,7 +454,7 @@ export function Incidents({ initial }) {
             }
           >
             {!edit.id && (
-              <Field label="Выезд" name="tourId" value={edit.tourId}>
+              <Field label="Экскурсия" name="tourId" value={edit.tourId}>
                 {options}
               </Field>
             )}

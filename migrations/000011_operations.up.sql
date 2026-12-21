@@ -11,7 +11,7 @@ UPDATE notifications SET delivered_at=available_at,webhook_at=available_at WHERE
 CREATE INDEX notices_due ON notifications(available_at) WHERE delivered_at IS NULL;
 
 INSERT INTO notifications(event_key,user_id,tour_id,message)
- SELECT gen_random_uuid()::text,x.staff,t.id,'Подтвердите участие в ранее назначенном выезде.'
+ SELECT gen_random_uuid()::text,x.staff,t.id,'Подтвердите участие в ранее назначенной экскурсии.'
  FROM tours t CROSS JOIN LATERAL (VALUES(t.guide_id),(t.driver_id)) AS x(staff)
  WHERE t.status='Запланирована' AND t.deleted_at IS NULL AND x.staff IS NOT NULL;
 

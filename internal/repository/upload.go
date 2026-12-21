@@ -26,7 +26,7 @@ func (r *UploadRepository) Save(ctx context.Context, p media.Upload) error {
 }
 
 // ------------------------------------------------------------------------------
-// Get открывает снимки происшествий администратору, загрузившему гиду и гиду выезда.
+// Get открывает снимки происшествий администратору, загрузившему гиду и гиду экскурсии.
 func (r *UploadRepository) Get(ctx context.Context, id uuid.UUID, u identity.User) (media.Upload, error) {
 	q := r.db.WithContext(ctx).Table("uploads").Where("id=?", id)
 	switch u.Role {

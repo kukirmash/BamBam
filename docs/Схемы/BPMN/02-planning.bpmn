@@ -28,14 +28,14 @@
         <bpmn:flowNodeRef>notify</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="start" name="Новый выезд">
+    <bpmn:startEvent id="start" name="Новая экскурсия">
       <bpmn:outgoing>Flow0</bpmn:outgoing>
     </bpmn:startEvent>
     <bpmn:task id="plan" name="Задать маршрут, время, цену и лимит">
       <bpmn:incoming>Flow0</bpmn:incoming>
       <bpmn:outgoing>Flow1</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="change" name="Изменить параметры выезда">
+    <bpmn:task id="change" name="Изменить параметры экскурсии">
       <bpmn:incoming>Flow8</bpmn:incoming>
       <bpmn:outgoing>Flow9</bpmn:outgoing>
     </bpmn:task>
@@ -103,7 +103,7 @@
       <bpmn:incoming>Flow16</bpmn:incoming>
       <bpmn:outgoing>Flow18</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:endEvent id="end" name="Выезд запланирован">
+    <bpmn:endEvent id="end" name="Экскурсия запланирована">
       <bpmn:incoming>Flow19</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:task id="notify" name="Передать задания сотрудникам">

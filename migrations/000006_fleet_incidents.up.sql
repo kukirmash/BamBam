@@ -7,7 +7,7 @@ CREATE TABLE buses (
     available boolean NOT NULL
 );
 
--- Выезд связывает маршрут и его ресурсы. Происшествие без выезда невозможно.
+-- Экскурсия связывает маршрут и его ресурсы. Происшествие без экскурсии невозможно.
 CREATE TABLE tours (
     id uuid PRIMARY KEY,
     route_id uuid NOT NULL REFERENCES routes(id),

@@ -281,7 +281,7 @@ const dependencies = (k, id) =>
   db.tours.filter((t) => [live, planned].includes(t.status) && (k ? team(t).includes(id) : t.r === id))
 const linked = (k, id) => dependencies(k, id).length > 0
 const dependencyMessage = (k, id) =>
-  'Сначала измените назначения или отмените выезды · ' +
+  'Сначала измените назначения или отмените экскурсии · ' +
   dependencies(k, id)
     .map((t) => '№ ' + t.id + ' ' + title(t))
     .join(', ')
@@ -569,7 +569,7 @@ function contractPage(b, t) {
       '<div>' +
       summary(t) +
       '</div></div>' +
-      row('Выезд № ' + t.id, transport(route(t.r))) +
+      row('Экскурсия № ' + t.id, transport(route(t.r))) +
       '<p>До начала программы можно отказаться с полным возвратом. После начала отмена недоступна.</p>',
   )
   const participant = details(
@@ -648,7 +648,7 @@ function contractActions(b, t) {
         b.id +
         ' · ' +
         esc(b.name) +
-        '</b><small>Выезд № ' +
+        '</b><small>Экскурсия № ' +
         t.id +
         ' · Выдан ' +
         momentLabel(b.issued) +
@@ -1057,7 +1057,7 @@ document.addEventListener('click', (e) => {
         'Отменить экскурсию',
         (v) => {
           if (!v.reason.trim() || t.status !== planned)
-            return 'Укажите причину отмены запланированного выезда.'
+            return 'Укажите причину отмены запланированной экскурсии.'
           t.status = off
           t.report = v.reason
           group(t).forEach((b) => {
@@ -1066,9 +1066,9 @@ document.addEventListener('click', (e) => {
           })
           for (const id of [t.g, t.d])
             if (id != null)
-              notify(resource(id).kind, 'Выезд № ' + t.id + ' отменён · ' + title(t) + ' · ' + v.reason, id)
+              notify(resource(id).kind, 'Экскурсия № ' + t.id + ' отменена · ' + title(t) + ' · ' + v.reason, id)
           t.reminded = true
-          finish('Выезд отменён')
+          finish('Экскурсия отменена')
         },
       )
       break

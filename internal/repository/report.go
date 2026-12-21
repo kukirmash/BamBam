@@ -20,7 +20,7 @@ type ReportRepository struct{ db *gorm.DB }
 func NewReportRepository(db *gorm.DB) *ReportRepository { return &ReportRepository{db} }
 
 // ------------------------------------------------------------------------------
-// Snapshot применяет отдельные временные границы для банка, выездов и нагрузки.
+// Snapshot применяет отдельные временные границы для банка, экскурсий и нагрузки.
 func (r *ReportRepository) Snapshot(ctx context.Context, q report.Query) (report.Snapshot, error) {
 	s := report.Snapshot{Route: "Все маршруты"}
 	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {

@@ -42,6 +42,7 @@ type User struct {
 	Phone        string    `json:"phone"`
 	Email        *string   `json:"email,omitempty"`
 	PasswordHash string    `json:"-"`
+	HasPassport  bool      `gorm:"->" json:"hasPassport,omitempty"`
 }
 
 // ------------------------------------------------------------------------------

@@ -5,7 +5,7 @@ let roleSelected = false,
   rosterStatus = ''
 function openTrip(t) {
   if (!t || role === 3 || (role === 2 && (t.g !== who || t.status === off)))
-    return toast('Нет доступа к выезду')
+    return toast('Нет доступа к экскурсии')
   const state = { role, who, page, filters: filterState() }
   history.replaceState({ ...state, y: scrollY }, '')
   history.pushState({ ...state, trip: t.id }, '', '#excursion-' + t.id)
@@ -83,7 +83,7 @@ function tripPage(t) {
   )
   const facts = block(
     '<div class="tripFacts">' +
-      (role !== 1 ? '<small>Выезд № ' + t.id + '</small>' : '') +
+      (role !== 1 ? '<small>Экскурсия № ' + t.id + '</small>' : '') +
       metadata +
       '<h2>' +
       dateLabel(t.date) +
@@ -140,7 +140,7 @@ function tripPage(t) {
       esc(title(t)),
       role !== 1 && tickets(t).length
         ? btn('toRoster', icon('team') + 'Участники · ' + tickets(t).length)
-        : '<small>Выезд № ' + t.id + '</small>',
+        : '<small>Экскурсия № ' + t.id + '</small>',
     ) +
     '<div class="tripLayout"><div>' +
     hero +
@@ -186,7 +186,7 @@ function tripActions(t) {
       '<div class="tripControls">' +
       btn('assign:' + t.id, 'Замена ресурсов') +
       btn('remind:' + t.id, 'Напомнить') +
-      btn('cancelTour:' + t.id, 'Отменить выезд', 'danger') +
+      btn('cancelTour:' + t.id, 'Отменить экскурсию', 'danger') +
       '</div>'
   if (role === 2 && t.status === planned) content += primary('start:' + t.id, 'Закрыть регистрацию и начать')
   if (role === 2 && t.status === live && (!t.incident || t.decision))
@@ -208,7 +208,7 @@ function roster(t) {
     list.length +
     '</b>' +
     scan +
-    btn('toTrip', 'К выезду ↑', 'bare') +
+    btn('toTrip', 'К экскурсии ↑', 'bare') +
     '</div>' +
     '<div class="rosterFilters">' +
     input('Поиск участника', 'lookup', rosterQuery, 'search', 'placeholder="ФИО, билет или телефон"') +
@@ -407,7 +407,7 @@ function verifyTicket(t, value) {
   if (!/^\d+$/.test(id)) return 'Введите номер билета.'
   const b = booking(id)
   if (!b?.issued) return 'Билет не найден.'
-  if (b.t !== t.id) return 'Билет другого выезда.'
+  if (b.t !== t.id) return 'Билет другой экскурсии.'
   if (b.state !== paid) return 'Билет аннулирован.'
   if (b.present) return 'Этот участник уже отмечен.'
   if (t.status !== planned) return 'Регистрация закрыта.'

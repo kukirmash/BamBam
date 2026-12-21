@@ -71,7 +71,7 @@ func tourError(c *gin.Context, err error) {
 }
 
 // ------------------------------------------------------------------------------
-// create регистрирует выезд и возвращает адрес карточки.
+// create регистрирует экскурсию и возвращает адрес карточки.
 func (h tourHandler) create(c *gin.Context) {
 	var in service.TourInput
 	if !bind(c, &in) {
@@ -87,7 +87,7 @@ func (h tourHandler) create(c *gin.Context) {
 }
 
 // ------------------------------------------------------------------------------
-// get возвращает выезд по UUID.
+// get возвращает экскурсию по UUID.
 func (h tourHandler) get(c *gin.Context, id uuid.UUID) {
 	b, err := h.tours.Get(c.Request.Context(), actor(c), id)
 	if err != nil {
@@ -136,7 +136,7 @@ func (h tourHandler) update(c *gin.Context, id uuid.UUID) {
 }
 
 // ------------------------------------------------------------------------------
-// delete архивирует выезд с сохранением журнала.
+// delete архивирует экскурсию с сохранением журнала.
 func (h tourHandler) delete(c *gin.Context, id uuid.UUID) {
 	if err := h.tours.Delete(c.Request.Context(), actor(c), id); err != nil {
 		tourError(c, err)
@@ -146,7 +146,7 @@ func (h tourHandler) delete(c *gin.Context, id uuid.UUID) {
 }
 
 // ------------------------------------------------------------------------------
-// status меняет состояние без выдачи гиду полной карточки выезда.
+// status меняет состояние без выдачи гиду полной карточки экскурсии.
 func (h tourHandler) status(c *gin.Context, id uuid.UUID) {
 	var in service.StatusInput
 	if !bind(c, &in) {
@@ -160,7 +160,7 @@ func (h tourHandler) status(c *gin.Context, id uuid.UUID) {
 }
 
 // ------------------------------------------------------------------------------
-// tourFilter проверяет UUID, статус и полуоткрытый интервал начала выездов.
+// tourFilter проверяет UUID, статус и полуоткрытый интервал начала экскурсий.
 func tourFilter(c *gin.Context) (tour.Filter, bool) {
 	f := tour.Filter{Status: tour.Status(c.Query("status"))}
 	switch f.Status {
@@ -213,7 +213,7 @@ func (h tourHandler) approve(c *gin.Context, id uuid.UUID) {
 }
 
 // ------------------------------------------------------------------------------
-// preview принимает необязательный идентификатор редактируемого выезда.
+// preview принимает необязательный идентификатор редактируемой экскурсии.
 func (h tourHandler) preview(c *gin.Context) {
 	var in struct {
 		service.TourInput

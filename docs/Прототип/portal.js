@@ -227,7 +227,7 @@ function landing() {
       : role === 2
         ? btn('page:1', 'Управление экскурсиями')
         : btn('page:1', 'Мои начисления')) +
-    '<h2>Текущие и ближайшие выезды</h2>' +
+    '<h2>Текущие и ближайшие экскурсии</h2>' +
     block(
       ...[...current, ...next]
         .slice(0, 6)
@@ -238,7 +238,7 @@ function landing() {
             role === 3 ? btn('page:0', 'Мои рейсы') : btn('tour:' + t.id, 'Открыть'),
           ),
         ),
-      current.length + next.length ? '' : empty('Нет ближайших выездов'),
+      current.length + next.length ? '' : empty('Нет ближайших экскурсий'),
     )
   )
 }

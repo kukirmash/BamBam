@@ -97,7 +97,7 @@ func (h incidentHandler) get(c *gin.Context, id uuid.UUID) {
 }
 
 // ------------------------------------------------------------------------------
-// list выдаёт страницу журнала с необязательным фильтром по UUID выезда.
+// list выдаёт страницу журнала с необязательным фильтром по UUID экскурсии.
 func (h incidentHandler) list(c *gin.Context) {
 	page, limit, ok := pagination(c)
 	if !ok {
@@ -107,7 +107,7 @@ func (h incidentHandler) list(c *gin.Context) {
 	if raw, set := c.GetQuery("tourId"); set {
 		id, err := uuid.Parse(raw)
 		if err != nil || id == uuid.Nil {
-			problem(c, 400, "Некорректный UUID выезда")
+			problem(c, 400, "Некорректный UUID экскурсии")
 			return
 		}
 		tourID = &id

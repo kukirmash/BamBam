@@ -3,7 +3,7 @@ import { useList } from './api'
 import { approval, fullName, money, stamp, State, useApp } from './ui'
 
 const events = {
-  tour: 'Выезд',
+  tour: 'Экскурсия',
   assignment: 'Назначения',
   contract: 'Договор',
   ticket: 'Билет',

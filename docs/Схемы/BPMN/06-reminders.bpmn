@@ -28,14 +28,14 @@
         <bpmn:flowNodeRef>read</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="start" name="Выезд назначен">
+    <bpmn:startEvent id="start" name="Экскурсия назначена">
       <bpmn:outgoing>Flow0</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:task id="check" name="Сверить выезд и действующие билеты">
+    <bpmn:task id="check" name="Сверить экскурсию и действующие билеты">
       <bpmn:incoming>Flow1</bpmn:incoming>
       <bpmn:outgoing>Flow2</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="valid" name="Выезд актуален?" gatewayDirection="Diverging">
+    <bpmn:exclusiveGateway id="valid" name="Экскурсия актуальна?" gatewayDirection="Diverging">
       <bpmn:incoming>Flow2</bpmn:incoming>
       <bpmn:outgoing>Flow4</bpmn:outgoing>
       <bpmn:outgoing>Flow3</bpmn:outgoing>

@@ -157,7 +157,7 @@ func readReview(c *gin.Context) (uuid.UUID, review.Changes, bool) {
 	}
 	if in.TourID != nil {
 		if c.Request.Method != http.MethodPost {
-			problem(c, 422, "Нельзя изменить выезд отзыва")
+			problem(c, 422, "Нельзя изменить экскурсию отзыва")
 			return trip, changes, false
 		}
 		trip = *in.TourID
@@ -228,7 +228,7 @@ func (h reviewHandler) photo(c *gin.Context, id uuid.UUID) {
 }
 
 // ------------------------------------------------------------------------------
-// eligible возвращает страницу UUID выездов для формы публикации.
+// eligible возвращает страницу UUID экскурсий для формы публикации.
 func (h reviewHandler) eligible(c *gin.Context) {
 	page, limit, ok := pagination(c)
 	if !ok {
@@ -243,7 +243,7 @@ func (h reviewHandler) eligible(c *gin.Context) {
 }
 
 // ------------------------------------------------------------------------------
-// list поддерживает выборки по выезду, маршруту и текущему автору.
+// list поддерживает выборки по экскурсии, маршруту и текущему автору.
 func (h reviewHandler) list(c *gin.Context) {
 	page, limit, ok := pagination(c)
 	if !ok {

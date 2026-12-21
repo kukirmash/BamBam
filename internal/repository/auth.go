@@ -89,7 +89,7 @@ func (r *AuthRepository) ByPhone(ctx context.Context, phone string) (identity.Us
 // ------------------------------------------------------------------------------
 // BySession возвращает пользователя, если указанная сессия принадлежит ему и ещё действует.
 func (r *AuthRepository) BySession(ctx context.Context, id, userID uuid.UUID) (identity.User, error) {
-	return user(r.db.WithContext(ctx).Select("users.*").
+	return user(r.db.WithContext(ctx).Select("users.*, EXISTS (SELECT 1 FROM staff_passports WHERE user_id = users.id) AS has_passport").
 		Joins("JOIN sessions ON sessions.user_id = users.id").
 		Where("users.deleted_at IS NULL AND sessions.id = ? AND users.id = ? AND sessions.expires_at > now()", id, userID))
 }
@@ -152,23 +152,40 @@ func (r *AuthRepository) EditProfile(ctx context.Context, id uuid.UUID, apply fu
 }
 
 // ------------------------------------------------------------------------------
-// EditContacts меняет только переданные контакты текущего сотрудника.
-func (r *AuthRepository) EditContacts(ctx context.Context, u identity.User, phone, email *string) (identity.User, error) {
-	fields := map[string]any{}
-	if phone != nil {
-		fields["phone"] = *phone
-	}
-	if email != nil {
-		fields["email"] = gorm.Expr("NULLIF(?, '')", *email)
-	}
+// EditStaffProfile сохраняет контакты и зашифрованную пару в одной транзакции.
+func (r *AuthRepository) EditStaffProfile(ctx context.Context, u identity.User, phone, email *string, series, number []byte) (identity.User, error) {
 	var updated identity.User
-	res := r.db.WithContext(ctx).Model(&updated).Clauses(clause.Returning{}).
-		Where("id=? AND role=? AND deleted_at IS NULL", u.ID, u.Role).Updates(fields)
-	if errors.Is(res.Error, gorm.ErrDuplicatedKey) {
-		return identity.User{}, identity.ErrConflict
-	}
-	if res.Error == nil && res.RowsAffected == 0 {
-		return identity.User{}, identity.ErrNotFound
-	}
-	return updated, res.Error
+	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		var err error
+		updated, err = user(tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("id=? AND role=? AND deleted_at IS NULL", u.ID, u.Role))
+		if err != nil {
+			return err
+		}
+		updated.HasPassport = u.HasPassport
+		if phone != nil || email != nil {
+			if phone != nil {
+				updated.Phone = *phone
+			}
+			if email != nil {
+				updated.Email = email
+				if *email == "" {
+					updated.Email = nil
+				}
+			}
+			err = tx.Model(&updated).Select("Phone", "Email").Updates(&updated).Error
+			if errors.Is(err, gorm.ErrDuplicatedKey) {
+				return identity.ErrConflict
+			}
+			if err != nil {
+				return err
+			}
+		}
+		if series == nil {
+			return nil
+		}
+		updated.HasPassport = true
+		return tx.Exec(`INSERT INTO staff_passports(user_id,passport_series,passport_number) VALUES(?,?,?)
+ ON CONFLICT (user_id) DO UPDATE SET passport_series=EXCLUDED.passport_series,passport_number=EXCLUDED.passport_number`, u.ID, series, number).Error
+	})
+	return updated, err
 }

@@ -100,7 +100,7 @@
       <bpmn:incoming>Flow16</bpmn:incoming>
       <bpmn:outgoing>Flow17</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:subProcess id="issue" name="Подписать договор и выдать QR-билет">
+    <bpmn:subProcess id="issue" name="Учесть платёж и выдать QR-билет">
       <bpmn:incoming>Flow11</bpmn:incoming>
       <bpmn:outgoing>Flow12</bpmn:outgoing>
       <bpmn:startEvent id="issueInner0">
@@ -111,7 +111,7 @@
         <bpmn:outgoing>issueInner2F</bpmn:outgoing>
       </bpmn:task>
       <bpmn:sequenceFlow id="issueInner1F" sourceRef="issueInner0" targetRef="issueInner1"/>
-      <bpmn:task id="issueInner2" name="Учесть оплату и подписать договор">
+      <bpmn:task id="issueInner2" name="Учесть оплату и зафиксировать время подписания договора">
         <bpmn:incoming>issueInner2F</bpmn:incoming>
         <bpmn:outgoing>issueInner3F</bpmn:outgoing>
       </bpmn:task>

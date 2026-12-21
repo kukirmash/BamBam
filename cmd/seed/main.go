@@ -87,7 +87,7 @@ func (s *seed) load(tx *gorm.DB, cfg config.Config) (err error) {
 	}()
 	must(tx.Exec("SELECT pg_advisory_xact_lock(742967123)").Error)
 	var count int64
-	must(tx.Table("schema_migrations").Where("version>=11 AND NOT dirty").Count(&count).Error)
+	must(tx.Table("schema_migrations").Where("version>=13 AND NOT dirty").Count(&count).Error)
 	if count != 1 {
 		return fmt.Errorf("сначала примените миграции")
 	}
@@ -124,6 +124,9 @@ func (s *seed) people(ctx context.Context, tx *gorm.DB, cfg config.Config) {
 				role = identity.RoleDriver
 			}
 			u, err = auth.CreateStaff(ctx, admin, service.StaffInput{Account: a, Available: new(i != 4), Role: role, HourlyRate: []string{"950", "1100", "850", "1000", "900", "780", "820", "850"}[i]})
+			must(err)
+			series, number := fmt.Sprintf("00%02d", i), fmt.Sprintf("%06d", 510000+i)
+			_, err = auth.EditProfile(ctx, *u, service.ProfileEdit{PassportSeries: &series, PassportNumber: &number})
 			must(err)
 			if i < 5 {
 				s.guides = append(s.guides, u.ID)

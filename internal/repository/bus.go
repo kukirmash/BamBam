@@ -82,7 +82,7 @@ func (r *BusRepository) List(ctx context.Context, offset, limit int) ([]fleet.Bu
 }
 
 // ------------------------------------------------------------------------------
-// changeBus блокирует карточку и проверяет действующие выезды перед записью истории.
+// changeBus блокирует карточку и проверяет действующие экскурсии перед записью истории.
 func (r *BusRepository) changeBus(ctx context.Context, id uuid.UUID, apply func(fleet.Bus) (fleet.Bus, error), remove bool) (fleet.Bus, error) {
 	var result fleet.Bus
 	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
@@ -126,7 +126,7 @@ func (r *BusRepository) Update(ctx context.Context, id uuid.UUID, apply func(fle
 }
 
 // ------------------------------------------------------------------------------
-// Delete архивирует автобус без потери связей с прошлыми выездами.
+// Delete архивирует автобус без потери связей с прошлыми экскурсиями.
 func (r *BusRepository) Delete(ctx context.Context, id uuid.UUID) error {
 	_, err := r.changeBus(ctx, id, func(b fleet.Bus) (fleet.Bus, error) { b.SetAvailable(false); return b, nil }, true)
 	return err

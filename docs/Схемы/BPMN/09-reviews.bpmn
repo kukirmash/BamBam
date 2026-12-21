@@ -27,7 +27,7 @@
       <bpmn:outgoing>Flow1</bpmn:outgoing>
       <bpmn:messageEventDefinition id="startDef"/>
     </bpmn:startEvent>
-    <bpmn:task id="lookup" name="Сверить выезд и отметку гида">
+    <bpmn:task id="lookup" name="Сверить экскурсию и отметку гида">
       <bpmn:incoming>Flow1</bpmn:incoming>
       <bpmn:outgoing>Flow2</bpmn:outgoing>
     </bpmn:task>

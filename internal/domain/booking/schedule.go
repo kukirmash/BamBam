@@ -22,7 +22,7 @@ type Stop struct {
 }
 
 // ------------------------------------------------------------------------------
-// Departure описывает выезд без внутренних назначений.
+// Departure описывает экскурсию без внутренних назначений.
 type Departure struct {
 	Status       tour.Status         `json:"status"`
 	Cover        *string             `json:"cover"`

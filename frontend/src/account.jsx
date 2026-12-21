@@ -1,6 +1,8 @@
 import React, { useState } from 'react'
 import { api, cache, useList } from './api'
 import {
+  approval,
+  stamp,
   Badge,
   Field,
   Form,
@@ -26,19 +28,18 @@ export function EditProfile({ close }) {
       <Form
         label="Сохранить"
         save={(v) => {
-          if (user.role !== 'CLIENT') return api('/auth/me', 'PATCH', { phone: v.phone, email: v.email })
-          const [lastName, firstName, ...middle] = v.name.trim().split(/\s+/)
-          if (!firstName) throw Error('Укажите фамилию и имя.')
-          const passport = v.passport.replace(/\s/g, '')
-          return api('/auth/me', 'PATCH', {
-            lastName,
-            firstName,
-            middleName: middle.join(' '),
-            phone: v.phone,
-            email: v.email,
-            birthDate: v.birthDate,
-            ...(passport ? { passportSeries: passport.slice(0, 4), passportNumber: passport.slice(4) } : {}),
-          })
+          const data = { phone: v.phone, email: v.email }
+          if (user.role === 'CLIENT') {
+            const [lastName, firstName, ...middle] = v.name.trim().split(/\s+/)
+            if (!firstName) throw Error('Укажите фамилию и имя.')
+            Object.assign(data, { lastName, firstName, middleName: middle.join(' '), birthDate: v.birthDate })
+          }
+          if (v.passport) {
+            const passport = v.passport.replace(/\s/g, '')
+            data.passportSeries = passport.slice(0, 4)
+            data.passportNumber = passport.slice(4)
+          }
+          return api('/auth/me', 'PATCH', data)
         }}
         done={(u) => {
           cache.setQueryData(['/auth/me', false], u)
@@ -50,7 +51,14 @@ export function EditProfile({ close }) {
             <p>Данные подставляются в новые договоры. Для замены паспорта введите серию и номер.</p>
             <Field label="Фамилия, имя и отчество (при наличии)" name="name" value={fullName(user)} />
             <Field label="Дата рождения" name="birthDate" type="date" value={user.birthDate.slice(0, 10)} />
-            <Field label="Паспорт · серия и номер" name="passport" optional />
+          </>
+        )}
+        {user.role !== 'ADMIN' && (
+          <>
+            {user.role !== 'CLIENT' && (
+              <p>Введите серию и номер паспорта. Оставьте поле пустым, чтобы сохранить прежние данные.</p>
+            )}
+            <Field label="Паспорт · серия и номер" name="passport" optional autoComplete="off" />
           </>
         )}
         <Field label="Телефон" name="phone" type="tel" value={user.phone} />
@@ -66,8 +74,31 @@ export function EditProfile({ close }) {
     </Modal>
   )
 }
+function ProfileCard() {
+  const { user } = useApp()
+  return (
+    <section>
+      <div className="row">
+        <Person name={fullName(user)} />
+        <Badge>{roles[user.role]}</Badge>
+      </div>
+      {Object.entries({
+        'Дата рождения': user.birthDate.slice(0, 10).split('-').reverse().join('.'),
+        Паспорт: user.role === 'CLIENT' || user.hasPassport ? '•••• ••••••' : 'Не указан',
+        Телефон: user.phone,
+        'Электронная почта': user.email || 'Не указана',
+      }).map(([k, v]) => (
+        <div className="row" key={k}>
+          <span>{k}</span>
+          <span>{v}</span>
+        </div>
+      ))}
+    </section>
+  )
+}
+
 export function Profile() {
-  const { user, logout, go } = useApp(),
+  const { logout, go, user } = useApp(),
     [edit, set] = useState(false),
     client = user.role === 'CLIENT'
   const trips = useList(client ? '/departures' : null),
@@ -96,23 +127,7 @@ export function Profile() {
         Личный кабинет
       </Title>
       <div className="account">
-        <section>
-          <div className="row">
-            <Person name={fullName(user)} />
-            <Badge>Клиент</Badge>
-          </div>
-          {Object.entries({
-            'Дата рождения': user.birthDate.slice(0, 10).split('-').reverse().join('.'),
-            Паспорт: '•••• ••••••',
-            Телефон: user.phone,
-            'Электронная почта': user.email || 'Не указана',
-          }).map(([k, v]) => (
-            <div className="row" key={k}>
-              <span>{k}</span>
-              <span>{v}</span>
-            </div>
-          ))}
-        </section>
+        <ProfileCard />
         <section>
           <div className="row">
             <h3>Мои экскурсии</h3>
@@ -162,8 +177,16 @@ export function Profile() {
 }
 function StaffAccount() {
   const [editing, edit] = useState(false)
-  const { user, logout } = useApp(),
-    q = useList(user.role === 'ADMIN' ? null : '/assignments')
+  const { user, logout, go } = useApp()
+  const guide = user.role === 'GUIDE'
+  const admin = user.role === 'ADMIN'
+  const page = guide ? 'assignments' : 'rides'
+  const q = useList(admin ? null : '/assignments')
+  const upcoming = q.rows
+    .filter((t) => t.status === 'Запланирована' && new Date(t.endsAt) > Date.now())
+    .sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt))
+  const pending = upcoming.filter((t) => !(guide ? t.guideApproval : t.driverApproval))
+
   const defaults = { from: date(Date.now() - 30 * 86400000), to: date(Date.now()), route: '' }
   const [period, set] = useState(defaults)
   const rows = q.rows.filter((t) => {
@@ -175,23 +198,80 @@ function StaffAccount() {
     pay = sum((t) => Math.round(t.earnings * 100)) / 100
   return (
     <>
-      <Title>Личный кабинет</Title>
-      <section>
-        <div className="row">
-          <Person name={fullName(user)} />
-          <span>{roles[user.role]}</span>
-          <span>
-            {user.phone} {user.email}
-          </span>
-          <button className="secondary" onClick={() => edit(true)}>
-            Изменить контакты
-          </button>
-          {editing && <EditProfile close={() => edit(false)} />}
-          <button onClick={logout}>Выйти</button>
-        </div>
-      </section>
-      {user.role !== 'ADMIN' && (
+      {admin ? (
         <>
+          <Title>Личный кабинет</Title>
+          <section>
+            <div className="row">
+              <Person name={fullName(user)} />
+              <span>{roles[user.role]}</span>
+              <span>
+                {user.phone} {user.email}
+              </span>
+              <button className="secondary" onClick={() => edit(true)}>
+                Изменить контакты
+              </button>
+              {editing && <EditProfile close={() => edit(false)} />}
+              <button onClick={logout}>Выйти</button>
+            </div>
+          </section>
+        </>
+      ) : (
+        <>
+          <Title
+            action={
+              <button className="secondary" onClick={() => edit(true)}>
+                Изменить данные
+              </button>
+            }
+          >
+            Личный кабинет
+          </Title>
+          <div className="account">
+            <ProfileCard />
+            <section>
+              <div className="row">
+                <h3>{guide ? 'Мои экскурсии' : 'Мои рейсы'}</h3>
+                <button onClick={() => go(page)}>Расписание</button>
+              </div>
+              <div className="row">
+                <span>Предстоящие</span>
+                <span>{upcoming.length}</span>
+              </div>
+              <div className="row">
+                <span>Ждут ответа</span>
+                <span>{pending.length}</span>
+              </div>
+              <div className="row">
+                <span>В пути</span>
+                <span>{q.rows.filter((t) => t.status === 'Проводится').length}</span>
+              </div>
+              <div className="row">
+                <span>Завершено</span>
+                <span>{q.rows.filter((t) => t.status === 'Проведена').length}</span>
+              </div>
+            </section>
+          </div>
+          {editing && <EditProfile close={() => edit(false)} />}
+          <h2>{guide ? 'Ближайшие экскурсии' : 'Ближайшие рейсы'}</h2>
+          <section>
+            <State q={q} empty={!upcoming.length && 'Нет предстоящих экскурсий'} />
+            {upcoming.slice(0, 3).map((t) => (
+              <div key={t.tourId} className="row">
+                <div className="grow">
+                  <Summary t={t} />
+                  {!guide && t.pickupAt && (
+                    <small>
+                      Подача · {stamp(t.pickupAt)} · {t.pickupPlace}
+                    </small>
+                  )}
+                </div>
+                <Badge>{approval(guide ? t.guideApproval : t.driverApproval)}</Badge>
+                <button onClick={() => go(page, { trip: t.tourId })}>Открыть</button>
+              </div>
+            ))}
+          </section>
+          <h2>Начисления за период</h2>
           <form
             className="period"
             onReset={() => set(defaults)}
@@ -215,7 +295,7 @@ function StaffAccount() {
             </button>
             <button className="primary">Рассчитать</button>
           </form>
-          <State q={q} />
+
           {period.from > period.to ? (
             <div className="error">Дата окончания должна быть не раньше даты начала.</div>
           ) : (
@@ -248,6 +328,9 @@ function StaffAccount() {
               />
             </>
           )}
+          <button className="bare" onClick={logout}>
+            Выйти
+          </button>
         </>
       )}
     </>

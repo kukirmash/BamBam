@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="2450" height="720" viewBox="0 0 2450 720"><title>FEO — От заявки до формирования группы</title><rect width="100%" height="100%" fill="white"/>
 <rect x="70.0" y="312.0" width="320" height="160" rx="30" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
 <text x="93.00" y="340.55" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">2</text>
-<text x="230.00" y="381.09" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">Оформить договор</text>
+<text x="230.00" y="381.09" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">Подписать договор</text>
 <text x="230.00" y="405.24" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">и выставить счёт</text>
-<text x="230.00" y="429.39" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">(менеджер)</text>
+<text x="230.00" y="429.39" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="21" fill="#1e1e1e">(клиент, менеджер)</text>
 <rect x="575.0" y="342.0" width="300" height="100" rx="0" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
 <polyline points="633.00,342.00 633.00,442.00" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
 <text x="604.00" y="398.55" text-anchor="middle" font-family="Liberation Sans,Arial,sans-serif" font-size="19" fill="#1e1e1e">D2</text>

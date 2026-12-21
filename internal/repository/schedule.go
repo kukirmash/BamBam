@@ -130,7 +130,7 @@ const departureColumns = `t.id,t.route_id,r.name AS route,r.format,r.description
  concat_ws(' ',u.last_name,u.first_name,u.middle_name) AS guide,p.name AS meeting_point,t.status,r.cover,` + stopColumns
 
 // ------------------------------------------------------------------------------
-// departures объединяет данные выезда для каталога и личного кабинета.
+// departures объединяет данные экскурсии для каталога и личного кабинета.
 func departures(db *gorm.DB) *gorm.DB {
 	return db.Table("tours t").Joins("JOIN routes r ON r.id=t.route_id").
 		Joins("JOIN points p ON p.id=t.meeting_point_id").Joins("JOIN users u ON u.id=t.guide_id").
@@ -138,7 +138,7 @@ func departures(db *gorm.DB) *gorm.DB {
 }
 
 // ------------------------------------------------------------------------------
-// Departures выбирает выезды клиента независимо от публикации и остатка мест.
+// Departures выбирает экскурсии клиента независимо от публикации и остатка мест.
 func (r *BookingRepository) Departures(ctx context.Context, client uuid.UUID, offset, limit int) ([]booking.Departure, error) {
 	var rows []departureRow
 	err := departures(r.db.WithContext(ctx)).Select(departureColumns).
@@ -162,7 +162,7 @@ const (
 )
 
 // ------------------------------------------------------------------------------
-// Departure открывает клиенту выезд из каталога или личной истории.
+// Departure открывает клиенту экскурсию из каталога или личной истории.
 func (r *BookingRepository) Departure(ctx context.Context, client, id uuid.UUID) (booking.Departure, error) {
 	var row departureRow
 	res := departures(r.db.WithContext(ctx)).Select(departureColumns).Where("t.id=?", id).

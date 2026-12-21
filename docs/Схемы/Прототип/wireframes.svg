@@ -24,12 +24,12 @@ path{fill:none;stroke:#aab4c3;stroke-width:1.5}
 <text class="inverse" x="368" y="116">+ Новая экскурсия</text>
 <rect x="148" y="150" width="379" height="46"/>
 <text x="164" y="179">Дата     Поиск     Фильтры     Вид</text>
-<text x="148" y="231" font-weight="bold">День выезда</text>
+<text x="148" y="231" font-weight="bold">День экскурсии</text>
 <rect x="148" y="250" width="379" height="174"/>
 <rect class="soft" x="148" y="250" width="379" height="42"/>
 <text x="158" y="277">Время   Маршрут   Гид   Билеты   Статус</text>
 <path d="M148 336H527 M148 380H527"/>
-<text x="163" y="319">Выезд 1</text><text x="163" y="363">Выезд 2</text><text x="163" y="407">Выезд 3</text>
+<text x="163" y="319">Экскурсия 1</text><text x="163" y="363">Экскурсия 2</text><text x="163" y="407">Экскурсия 3</text>
 </g>
 <g transform="translate(594 38)">
 <text class="title">Клиент · Карточка экскурсии</text>

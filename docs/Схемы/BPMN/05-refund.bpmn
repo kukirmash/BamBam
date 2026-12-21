@@ -47,7 +47,7 @@
         <bpmn:flowNodeRef>reason</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="cancel" name="Отмена выезда">
+    <bpmn:startEvent id="cancel" name="Отмена экскурсии">
       <bpmn:outgoing>Flow0</bpmn:outgoing>
     </bpmn:startEvent>
     <bpmn:task id="close" name="Закрыть продажи и обработать каждый договор">

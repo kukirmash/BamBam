@@ -40,7 +40,7 @@ type Report struct {
 }
 
 // ------------------------------------------------------------------------------
-// Report восстанавливает единственный принятый отчёт по данным завершённого выезда.
+// Report восстанавливает единственный принятый отчёт по данным завершённой экскурсии.
 func (t Tour) Report() (Report, error) {
 	s := t.Snapshot()
 	if (s.Status != Completed && s.Status != Interrupted) || s.ActualStart == nil || s.ActualEnd == nil {

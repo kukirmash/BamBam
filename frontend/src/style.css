@@ -916,6 +916,9 @@ button.date {
   grid-template-columns: repeat(auto-fit, minmax(min(345px, 100%), 1fr));
   gap: 16px;
 }
+.account > section > .row:first-child {
+  min-height: 76px;
+}
 .account .person {
   font-weight: 600;
   font-size: 17px;
@@ -1244,6 +1247,27 @@ dialog .mapMessage {
 .rosterTitle {
   margin: 8px 0 16px;
   flex-wrap: wrap;
+}
+.rosterCounts,
+.rosterActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.rosterActions {
+  margin-left: auto;
+}
+.rosterActions .bare {
+  padding-inline: 0;
+}
+@media (max-width: 640px) {
+  .rosterCounts,
+  .rosterActions {
+    width: 100%;
+    justify-content: space-between;
+    column-gap: 8px;
+  }
 }
 .rosterTitle h2 {
   margin: 0;
