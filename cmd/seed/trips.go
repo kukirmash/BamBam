@@ -116,7 +116,7 @@ func (s *seed) trip(ctx context.Context, tx *gorm.DB, i, day int, start time.Tim
 			mode = "draft"
 			when = s.now
 		case day == 2 && j == 0:
-			mode = "signed"
+			mode = "declined"
 			when = s.now.Add(-4 * time.Minute)
 		}
 		c := s.contract(tx, client, state, when, mode, j == 1 && i%3 == 0)
@@ -224,7 +224,7 @@ func (s *seed) reviews(ctx context.Context, tx *gorm.DB, id uuid.UUID, end time.
 }
 
 // ------------------------------------------------------------------------------
-// contract проводит проект через подписание и модель тестовой оплаты без обращения к банку.
+// contract проводит проект через тестовую оплату без обращения к банку.
 func (s *seed) contract(tx *gorm.DB, u identity.User, t tour.State, when time.Time, mode string, retry bool) booking.Contract {
 	var n int64
 	must(tx.Raw("SELECT nextval('contracts_number_seq')").Scan(&n).Error)
@@ -245,11 +245,6 @@ func (s *seed) contract(tx *gorm.DB, u identity.User, t tour.State, when time.Ti
 		must(c.Revise(u, when.Add(time.Minute)))
 		save()
 	}
-	must(c.Sign(c.Version, when.Add(3*time.Minute)))
-	save()
-	if mode == "signed" {
-		return c
-	}
 	settle := func(op booking.Operation, kind, original string, decline bool) {
 		at := op.RequestedAt.Add(23 * time.Second)
 		res := booking.Result{RequestID: op.RequestID, Amount: op.Amount, Status: booking.Confirmed, BankCode: "demo-" + op.RequestID.String(), ConfirmedAt: &at}
@@ -264,12 +259,15 @@ func (s *seed) contract(tx *gorm.DB, u identity.User, t tour.State, when time.Ti
 		must(tx.Exec("UPDATE bank_requests SET status=?,bank_code=nullif(?,''),confirmed_at=? WHERE request_id=?", res.Status, res.BankCode, res.ConfirmedAt, op.RequestID).Error)
 		save()
 	}
-	if retry {
-		must(c.Pay(c.Amount, when.Add(4*time.Minute)))
+	if retry || mode == "declined" {
+		must(c.Pay(c.Version, c.Amount, when.Add(4*time.Minute)))
 		save()
 		settle(c.Payments[0].Operation, "payment", "", true)
+		if mode == "declined" {
+			return c
+		}
 	}
-	must(c.Pay(c.Amount, when.Add(6*time.Minute)))
+	must(c.Pay(c.Version, c.Amount, when.Add(6*time.Minute)))
 	p := &c.Payments[len(c.Payments)-1]
 	p.Simulation = "approved"
 	save()

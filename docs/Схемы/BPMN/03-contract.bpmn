@@ -5,7 +5,7 @@
     <bpmn:participant id="Bureau" name="Экскурсионное бюро" processRef="Process"/>
     <bpmn:messageFlow id="Flow17" sourceRef="Top" targetRef="start" name="Выбор"/>
     <bpmn:messageFlow id="Flow18" sourceRef="draft" targetRef="Top" name="Проект"/>
-    <bpmn:messageFlow id="Flow19" sourceRef="Top" targetRef="sign" name="Решение"/>
+    <bpmn:messageFlow id="Flow19" sourceRef="Top" targetRef="decision" name="Решение"/>
     <bpmn:messageFlow id="Flow20" sourceRef="send" targetRef="Top" name="Документы"/>
   </bpmn:collaboration>
   <bpmn:process id="Process" name="Оформление договора и резерв места" isExecutable="false">
@@ -15,7 +15,7 @@
         <bpmn:flowNodeRef>verify</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>ok</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>draft</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>sign</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>decision</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>yes</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>bill</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>send</bpmn:flowNodeRef>
@@ -46,11 +46,11 @@
       <bpmn:incoming>Flow3</bpmn:incoming>
       <bpmn:outgoing>Flow4</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="sign" name="Получить решение клиента">
+    <bpmn:task id="decision" name="Проверить запрос клиента">
       <bpmn:incoming>Flow4</bpmn:incoming>
       <bpmn:outgoing>Flow5</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="yes" name="Подписан?" gatewayDirection="Diverging">
+    <bpmn:exclusiveGateway id="yes" name="К оплате?" gatewayDirection="Diverging">
       <bpmn:incoming>Flow5</bpmn:incoming>
       <bpmn:outgoing>Flow13</bpmn:outgoing>
       <bpmn:outgoing>Flow6</bpmn:outgoing>
@@ -110,7 +110,7 @@
       <bpmn:incoming>Flow11</bpmn:incoming>
       <bpmn:outgoing>Flow12</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:boundaryEvent id="expired" name="15 минут" attachedToRef="sign">
+    <bpmn:boundaryEvent id="expired" name="15 минут" attachedToRef="decision">
       <bpmn:outgoing>Flow14</bpmn:outgoing>
       <bpmn:timerEventDefinition id="expiredDef">
         <bpmn:timeDate>${reservationExpiresAt}</bpmn:timeDate>
@@ -120,8 +120,8 @@
     <bpmn:sequenceFlow id="Flow1" sourceRef="verify" targetRef="reserve"/>
     <bpmn:sequenceFlow id="Flow2" sourceRef="reserve" targetRef="ok"/>
     <bpmn:sequenceFlow id="Flow3" sourceRef="ok" targetRef="draft" name="Да"/>
-    <bpmn:sequenceFlow id="Flow4" sourceRef="draft" targetRef="sign"/>
-    <bpmn:sequenceFlow id="Flow5" sourceRef="sign" targetRef="yes"/>
+    <bpmn:sequenceFlow id="Flow4" sourceRef="draft" targetRef="decision"/>
+    <bpmn:sequenceFlow id="Flow5" sourceRef="decision" targetRef="yes"/>
     <bpmn:sequenceFlow id="Flow6" sourceRef="yes" targetRef="bill" name="Да"/>
     <bpmn:sequenceFlow id="Flow7" sourceRef="bill" targetRef="send"/>
     <bpmn:sequenceFlow id="Flow8" sourceRef="send" targetRef="yesJoin"/>
@@ -163,7 +163,7 @@
       <bpmndi:BPMNShape id="draft_di" bpmnElement="draft">
         <dc:Bounds x="986.0" y="242.0" width="154" height="92"/>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="sign_di" bpmnElement="sign">
+      <bpmndi:BPMNShape id="sign_di" bpmnElement="decision">
         <dc:Bounds x="1208.0" y="242.0" width="154" height="92"/>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="yes_di" bpmnElement="yes" isMarkerVisible="true">

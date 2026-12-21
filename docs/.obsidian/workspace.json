@@ -4,43 +4,19 @@
     "type": "split",
     "children": [
       {
-        "id": "f3d2a72b72adee36",
+        "id": "acc7c25ab7806193",
         "type": "tabs",
         "children": [
           {
-            "id": "fd7107c030197ede",
+            "id": "7e871205fbe1c0ba",
             "type": "leaf",
             "state": {
-              "type": "pdf",
+              "type": "excalidraw",
               "state": {
-                "file": "Задания/KR.pdf"
+                "file": "Схемы/UML.excalidraw.md"
               },
-              "icon": "lucide-file-text",
-              "title": "KR"
-            }
-          },
-          {
-            "id": "d5cdacce9052b0ba",
-            "type": "leaf",
-            "state": {
-              "type": "pdf",
-              "state": {
-                "file": "Выполненные работы/6.pdf"
-              },
-              "icon": "lucide-file-text",
-              "title": "6"
-            }
-          },
-          {
-            "id": "eddef138d56dccb6",
-            "type": "leaf",
-            "state": {
-              "type": "pdf",
-              "state": {
-                "file": "Выполненные работы/6.pdf"
-              },
-              "icon": "lucide-file-text",
-              "title": "6"
+              "icon": "excalidraw-icon",
+              "title": "UML.excalidraw"
             }
           }
         ]
@@ -212,12 +188,15 @@
       "obsidian-excalidraw-plugin:Создать новый чертеж": false
     }
   },
-  "active": "fd7107c030197ede",
+  "active": "7e871205fbe1c0ba",
   "lastOpenFiles": [
+    "Схемы/BPMN.excalidraw.md",
+    "Схемы/AS-IS.excalidraw.md",
+    "Задания/KR.pdf",
+    "Выполненные работы/6.pdf",
     "Схемы/UML.excalidraw.md",
     "AUDIT-GO.md",
     "AUDIT-GO-MATRIX.md",
-    "Выполненные работы/6.pdf",
     "Схемы/UML-classes.mmd",
     "BPMN.md",
     "REQ.md",
@@ -226,7 +205,6 @@
     "Прототип.md",
     "UML.md",
     "Требования.md",
-    "Схемы/BPMN.excalidraw.md",
     "Схемы/Прототип/wireframes.svg",
     "Схемы/Прототип/trip.jpg",
     "Схемы/Прототип/schedule.jpg",
@@ -245,9 +223,7 @@
     "Схемы/BPMN/08-results.bpmn",
     "Схемы/BPMN/07-tour.bpmn",
     "Схемы/BPMN/06-reminders.bpmn",
-    "Схемы/BPMN/05-refund.bpmn",
     "Прототип/README.md",
-    "Схемы/AS-IS.excalidraw.md",
     "AS-IS.md",
     "Схемы/AS-IS — Описание работ IDEF3.md",
     "Без названия/Без названия.md"

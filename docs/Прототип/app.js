@@ -588,8 +588,10 @@ function contractPage(b, t) {
         'Документы',
         row('Версия ' + b.version, 'Создан ' + momentLabel(b.created)) +
           (b.signedAt
-            ? row('Подписана версия ' + (b.signedVersion || b.version), momentLabel(b.signedAt)) +
-              row('Счёт № ' + b.id + ' от ' + momentLabel(b.signedAt), money(t.price))
+            ? row('Подписана версия ' + (b.signedVersion || b.version), momentLabel(b.signedAt))
+            : '') +
+          (b.invoiceAt || b.signedAt
+            ? row('Счёт № ' + b.id + ' от ' + momentLabel(b.invoiceAt || b.signedAt), money(t.price))
             : '') +
           (b.payment
             ? row('Квитанция № ' + b.id + ' · ' + b.bankCode, momentLabel(b.payment), money(t.price))
@@ -598,7 +600,7 @@ function contractPage(b, t) {
     : ''
   const checkout = b
     ? contractActions(b, t)
-    : '<p>Место будет закреплено за вами на 15 минут. За это время проверьте договор, подпишите его и начните оплату.</p>' +
+    : '<p>Место будет закреплено за вами на 15 минут. За это время проверьте договор и начните оплату.</p>' +
       (profileError(client)
         ? '<p class="error">' + esc(profileError(client)) + '</p>'
         : primary('confirmReserve:' + t.id, 'Зарезервировать место'))
@@ -608,7 +610,7 @@ function contractPage(b, t) {
       '<h2>' +
       money(t.price) +
       '</h2>' +
-      (b && [reserved, signed].includes(b.state)
+      (b && [reserved, awaitingPayment].includes(b.state)
         ? '<div class="reserveClock"><b id="timer" data-until="' +
           b.until +
           '"></b><small>Начните оплату до ' +
@@ -668,15 +670,12 @@ function contractActions(b, t) {
     (returnedSum(b) ? badge('Возвращено · ' + money(returnedSum(b) / 100)) : '') +
     (b.issue ? 'Возврат на сверке' : b.failed ? 'Возврат отклонён · ' + esc(b.failed) : '') +
     (can && b.state === reserved
-      ? row(
-          btn('profile:' + b.id, 'Данные профиля'),
-          primary('sign:' + b.id + ':' + b.version, 'Подписать договор'),
-        )
+      ? btn('profile:' + b.id, 'Данные профиля')
       : '') +
-    (can && b.state === signed
-      ? '<small>Оплата картой · учебный режим</small>' +
+    (can && [reserved, awaitingPayment].includes(b.state)
+      ? '<small>Оплата означает согласие с условиями договора. После подтверждения оплаты банком договор считается подписанным. Учебный режим.</small>' +
         bankOptions() +
-        primary('pay:' + b.id, 'Оплатить ' + money(t.price))
+        primary('pay:' + b.id + ':' + b.version, 'Оплатить ' + money(t.price))
       : '') +
     (conflict ? badge('На сверке у администратора') : '') +
     (b.state === pending && (!conflict || !role)
@@ -687,7 +686,7 @@ function contractActions(b, t) {
     (can && active(b) && t.status === planned && !b.cancelRequested
       ? btn(
           'cancel:' + b.id,
-          b.state === reserved ? 'Отказаться от подписания' : 'Отказаться от участия',
+          b.state === reserved ? 'Отменить резерв' : 'Отказаться от участия',
           'danger',
         )
       : '') +
@@ -847,7 +846,7 @@ document.addEventListener('click', (e) => {
   )
     return toast('Только для администратора')
   if (
-    ['profile', 'confirmReserve', 'reserve', 'sign', 'cancel', 'review'].includes(action) &&
+    ['profile', 'confirmReserve', 'reserve', 'cancel', 'review'].includes(action) &&
     (role !== 1 || (b && !b.mine))
   )
     return toast('Действие недоступно')
@@ -1082,23 +1081,12 @@ document.addEventListener('click', (e) => {
     case 'book':
       openContract(b)
       break
-    case 'sign':
-      expire()
-      if (+extra !== b.version) {
+    case 'pay': {
+      if (b.state !== pending && +extra !== b.version) {
         render()
-        $('.contractError').textContent =
-          'Версия устарела. Проверьте проект № ' + b.id + ' версии ' + b.version
+        $('.contractError').textContent = 'Версия устарела. Проверьте проект версии ' + b.version
         return
       }
-      if (b.state === reserved) {
-        recordChange(b, signed, 'Клиент')
-        b.signedVersion = b.version
-        b.signedAt = stamp()
-      }
-      save()
-      render()
-      break
-    case 'pay': {
       const result = main.querySelector('[name=outcome]').value
       expire()
       const error = payment(b, result)

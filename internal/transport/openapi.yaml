@@ -1171,34 +1171,11 @@ paths:
         '404': {description: Запись не найдена}
         '409': {description: Конфликт данных или расхождения сверки}
         '422': {description: Проверьте поля}
-  /contracts/{id}/sign:
-    post:
-      tags: [Договоры]
-      summary: Подписать версию (владелец)
-      security: [{bearerAuth: []}]
-      parameters:
-        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: {$ref: '#/components/schemas/Signature'}
-      responses:
-        '200':
-          description: Успешная операция
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/Contract'}
-        '400': {description: Некорректный запрос}
-        '401': {description: Требуется аутентификация}
-        '403': {description: Недостаточно прав}
-        '404': {description: Документ не найден}
-        '409': {description: Конфликт состояния}
-        '422': {description: Проверьте параметры}
   /contracts/{id}/payments:
     post:
       tags: [Договоры]
-      summary: Начать полную оплату (владелец)
+      summary: Оплатить текущую версию договора (владелец)
+      description: Первая попытка фиксирует версию и создаёт счёт. Договор считается подписанным в момент подтверждения полной оплаты банком.
       security: [{bearerAuth: []}]
       parameters:
         - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
@@ -1772,15 +1749,11 @@ components:
       required: [tourId]
       properties:
         tourId: {type: string, format: uuid}
-    Signature:
-      type: object
-      required: [version]
-      properties:
-        version: {type: integer, format: int64}
     Charge:
       type: object
-      required: [amount]
+      required: [version, amount]
       properties:
+        version: {type: integer, minimum: 1}
         mockResult: {type: string, enum: [approved, declined]}
         amount: {type: string, example: '1250.00'}
     CancelContract:

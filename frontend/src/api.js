@@ -107,7 +107,7 @@ export function useData(path, list = false, interval = false) {
 export const useList = (path, interval) => useData(path, true, interval)
 export function useSave(fn, done) {
   return useMutation({
-    // Не ставим подписание и оплату в очередь до восстановления сети.
+    // Не ставим оплату в очередь до восстановления сети.
     mutationFn: (...args) => {
       if (!navigator.onLine) throw Error('Нет сети. Проверьте подключение и повторите действие.')
       return fn(...args)

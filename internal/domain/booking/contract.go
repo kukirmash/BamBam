@@ -56,7 +56,7 @@ type Passenger struct {
 }
 
 // ------------------------------------------------------------------------------
-// Invoice выставляется один раз при подписании договора.
+// Invoice выставляется один раз при первой попытке оплаты.
 type Invoice struct {
 	Number         string          `json:"number"`
 	ContractNumber int64           `json:"contractNumber"`
@@ -77,7 +77,7 @@ type Ticket struct {
 }
 
 // ------------------------------------------------------------------------------
-// Contract объединяет неизменяемые после подписания условия и историю расчётов.
+// Contract объединяет неизменяемые после начала оплаты условия и историю расчётов.
 type Contract struct {
 	Number             int64           `json:"number"`
 	Version            int             `json:"version"`
@@ -119,7 +119,7 @@ func (c *Contract) Revise(u identity.User, now time.Time) error {
 		return ErrForbidden
 	}
 	if c.Status != Reserved || !now.Before(c.ExpiresAt) {
-		return Conflict("проект уже подписан или резерв завершён")
+		return Conflict("оплата уже начата или резерв завершён")
 	}
 	if !u.CanRegister(now) {
 		return ErrProfile
@@ -139,22 +139,6 @@ func (c *Contract) Expire(now time.Time) {
 	if (c.Status == Reserved || c.Status == Awaiting) && !now.Before(c.ExpiresAt) && c.CancellationReason == "" && !c.Pending() {
 		c.Status = Expired
 	}
-}
-
-// ------------------------------------------------------------------------------
-// Sign связывает подтверждение с номером, актуальной версией и временем.
-func (c *Contract) Sign(version int, now time.Time) error {
-	c.Expire(now)
-	if c.Status != Reserved {
-		return Conflict("подписание недоступно")
-	}
-	if c.Version != version {
-		return Conflict(fmt.Sprintf("актуальная версия договора — %d", c.Version))
-	}
-	c.SignedAt = &now
-	c.Status = Awaiting
-	c.Invoice = &Invoice{fmt.Sprintf("INV-%d", c.Number), c.Number, now, c.Amount}
-	return nil
 }
 
 // ------------------------------------------------------------------------------

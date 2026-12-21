@@ -16,7 +16,7 @@ const planned = 'Запланирована',
   off = 'Отменена',
   cut = 'Прервана'
 const reserved = 'Зарезервирован',
-  signed = 'Ожидает оплаты',
+  awaitingPayment = 'Ожидает оплаты',
   pending = 'Платёж в обработке',
   paid = 'Оплачен',
   cancelled = 'Отменён',
@@ -144,7 +144,7 @@ function notify(role, text, who = null) {
 function expire() {
   let changed = false
   for (const b of db.bookings) {
-    if ([reserved, signed].includes(b.state) && b.until <= stamp()) {
+    if ([reserved, awaitingPayment].includes(b.state) && b.until <= stamp()) {
       recordChange(b, expired, 'Истечение резерва')
       changed = true
       notify(1, 'Срок резерва по договору № ' + b.id + ' истёк')
@@ -254,8 +254,9 @@ if (!db.bank) {
     b.version = 1
     b.created = b.until ? b.until - 900000 : b.payment
     if (b.payment || b.state === pending) {
-      b.signedAt ??= b.created
-      const op = requestBank(b, kopecks(tour(b.t).price), null, b.payment || b.signedAt)
+      b.invoiceAt ??= b.created
+      if (b.payment) b.signedAt ??= b.payment
+      const op = requestBank(b, kopecks(tour(b.t).price), null, b.payment || b.invoiceAt)
       if (!b.payment) continue
       settle(op, confirmed, '', b.payment)
       b.bankCode = op.code
@@ -310,11 +311,12 @@ function cancel(b, outcome = 'ok', actor = 'Бюро') {
 function payment(b, outcome, amount = tour(b.t).price) {
   expire()
   const t = tour(b.t)
-  if (![signed, pending].includes(b.state)) return 'Оплата недоступна · ' + b.state
+  if (![reserved, awaitingPayment, pending].includes(b.state)) return 'Оплата недоступна · ' + b.state
   let op = operationsFor(b).find((o) => !o.original && [waiting, disputed].includes(o.status))
-  if (b.state === signed) {
+  if (b.state !== pending) {
     if (t.status !== planned || b.cancelRequested) return 'Продажи закрыты'
     if (kopecks(amount) !== kopecks(t.price)) return 'Оплатите полную сумму счёта · ' + money(t.price)
+    b.invoiceAt ??= stamp()
     op = requestBank(b, kopecks(t.price))
     recordChange(b, pending, 'Клиент')
   }
@@ -333,12 +335,14 @@ function payment(b, outcome, amount = tour(b.t).price) {
     settle(op, rejected, 'Банк отклонил платёж. Списания нет.')
     recordChange(
       b,
-      b.cancelRequested || t.status !== planned ? cancelled : b.until <= stamp() ? expired : signed,
+      b.cancelRequested || t.status !== planned ? cancelled : b.until <= stamp() ? expired : awaitingPayment,
       'Банк',
     )
     return op.reason
   }
   settle(op, confirmed)
+  b.signedVersion ??= b.version
+  b.signedAt ??= op.at
   b.payment = op.at
   b.bankCode = op.code
   if (t.status !== planned || b.cancelRequested) {

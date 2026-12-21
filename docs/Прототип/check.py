@@ -35,9 +35,8 @@ def check(page):
     page.fill("dialog [name=name]", "Иван Иванов")
     submit()
     assert page.evaluate("db.bookings.at(-1).until") == deadline
-    actions(f"sign:{number}:2")
     outcome("mismatch")
-    actions(f"pay:{number} role switch:0 page:7")
+    actions(f"pay:{number}:2 role switch:0 page:7")
     assert "приостановлен" in page.inner_text("main")
     actions(f"book:{number} pay:{number}")
     assert page.locator(".ticket").count() == 1
@@ -74,9 +73,8 @@ def check(page):
     # К-05, К-06. После отмены ответ банка приводит к одному возврату.
     actions("role switch:1 page:0 offer:2 reserve:2 confirmReserve:2")
     number = page.evaluate("db.bookings.at(-1).id")
-    actions(f"sign:{number}:1")
     outcome("wait")
-    actions(f"pay:{number} role switch:0 tour:2 cancelTour:2")
+    actions(f"pay:{number}:1 role switch:0 tour:2 cancelTour:2")
     page.fill("[name=reason]", "Погода")
     submit()
     actions(f"role switch:1 page:1 book:{number} pay:{number}")

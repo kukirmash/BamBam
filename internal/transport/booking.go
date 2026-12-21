@@ -76,7 +76,7 @@ func registerBookings(api *gin.RouterGroup, auth handler, s Services) {
 	}
 	api.POST("/contracts", client, h.reserve)
 	api.PATCH("/contracts/:id", client, h.command("revise"))
-	for _, cmd := range []string{"revise", "sign", "payments", "cancel"} {
+	for _, cmd := range []string{"revise", "payments", "cancel"} {
 		api.POST("/contracts/:id/"+cmd, client, h.command(cmd))
 	}
 	api.POST("/contracts/:id/refunds/retry", auth.adminOnly(), h.command("retry"))

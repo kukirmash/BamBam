@@ -191,8 +191,8 @@ function Contract({ number, checkout, trips }) {
               {!c ? (
                 <>
                   <p>
-                    Место будет закреплено за вами на 15 минут. За это время проверьте договор, подпишите его
-                    и начните оплату.
+                    Место будет закреплено за вами на 15 минут. За это время проверьте договор и начните
+                    оплату.
                   </p>
                   <Action
                     path="/contracts"
@@ -225,16 +225,6 @@ function Contract({ number, checkout, trips }) {
                       <button className="secondary" onClick={() => set(mode === 'edit' ? '' : 'edit')}>
                         Исправить данные
                       </button>
-                      {!mode && (
-                        <Action
-                          className="primary positive"
-                          path={path + '/sign'}
-                          body={{ version: c.version }}
-                          ask={'Подписать версию ' + c.version + ' договора на ' + money(c.amount) + '?'}
-                        >
-                          Подписать договор
-                        </Action>
-                      )}
                     </div>
                   )}
                   {mode === 'edit' && c.status === 'Зарезервирован' && (
@@ -251,29 +241,42 @@ function Contract({ number, checkout, trips }) {
                       </div>
                     </Form>
                   )}
-                  {editable && c.status === 'Ожидает оплаты' && !pending && (
-                    <>
-                      <small>Учебная оплата. Реальные списания не выполняются.</small>
-                      <div className="row">
-                        <Action
-                          className="primary"
-                          path={path + '/payments'}
-                          body={{ amount: c.amount }}
-                          ask={'Отправить в банк запрос на ' + money(c.amount) + '?'}
-                        >
-                          Оплатить {money(c.amount)}
-                        </Action>
-                        {import.meta.env.VITE_BANK_MODE === 'mock' && (
+                  {editable &&
+                    ['Зарезервирован', 'Ожидает оплаты'].includes(c.status) &&
+                    !pending &&
+                    !mode && (
+                      <>
+                        <p>
+                          Оплачивая заказ, вы соглашаетесь с условиями договора № {c.number} (версия{' '}
+                          {c.version}). После подтверждения оплаты банком договор считается подписанным.
+                        </p>
+                        <small>Учебная оплата. Реальные списания не выполняются.</small>
+                        <div className="row">
                           <Action
+                            className="primary"
                             path={path + '/payments'}
-                            body={{ amount: c.amount, mockResult: 'declined' }}
+                            body={{ version: c.version, amount: c.amount }}
+                            ask={
+                              'Оплатить ' +
+                              money(c.amount) +
+                              ' и принять условия договора версии ' +
+                              c.version +
+                              '?'
+                            }
                           >
-                            Проверить отказ банка
+                            Оплатить {money(c.amount)}
                           </Action>
-                        )}
-                      </div>
-                    </>
-                  )}
+                          {import.meta.env.VITE_BANK_MODE === 'mock' && (
+                            <Action
+                              path={path + '/payments'}
+                              body={{ version: c.version, amount: c.amount, mockResult: 'declined' }}
+                            >
+                              Проверить отказ банка
+                            </Action>
+                          )}
+                        </div>
+                      </>
+                    )}
                   {pending && (
                     <p role="status">
                       Запрос передан в очередь банка. Статус обновится после ответа адаптера.
@@ -300,7 +303,7 @@ function Contract({ number, checkout, trips }) {
                   {editable && ['Зарезервирован', 'Ожидает оплаты', 'Оплачен'].includes(c.status) && (
                     <details>
                       <summary className="danger">
-                        {c.status === 'Зарезервирован' ? 'Отказаться от подписания' : 'Отказаться от участия'}
+                        {c.status === 'Зарезервирован' ? 'Отменить резерв' : 'Отказаться от участия'}
                       </summary>
                       <Form
                         submitClass="destructive"

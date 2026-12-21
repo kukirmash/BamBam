@@ -298,7 +298,7 @@ function filterBookings(list, mode, fn) {
         }
       : mode === 'finance'
         ? { payment: ['Операция', [paid, 'В обработке', 'Сверка', 'Возвращено', 'Отказ банка']] }
-        : { status: statusField(reserved, signed, pending, paid, cancelled, expired) }
+        : { status: statusField(reserved, awaitingPayment, pending, paid, cancelled, expired) }
   return listing(
     list,
     { ...fields, route: byRoute(), ...dates, sort: dayOrder },

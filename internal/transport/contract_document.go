@@ -28,12 +28,12 @@ func makePaper(c booking.Contract, trip booking.Departure) contractPaper {
 	zone := time.FixedZone("MSK", 3*3600)
 	stamp := func(v time.Time) string { return v.In(zone).Format("02.01.2006 в 15:04") }
 	title := "Договор"
-	confirmation := "Клиент не подписал договор."
+	confirmation := "Договор не подписан."
 	if c.SignedAt != nil {
 		confirmation = fmt.Sprintf("Клиент подтвердил версию %d договора № %d %s.", c.Version, c.Number, stamp(*c.SignedAt))
-	} else if c.Status == booking.Reserved {
+	} else if c.Status == booking.Reserved || c.Status == booking.Awaiting {
 		title = "Проект договора"
-		confirmation = "Проект не подписан. Срок резерва до " + stamp(c.ExpiresAt) + "."
+		confirmation = "Оплата означает согласие с условиями договора. Договор считается подписанным после подтверждения полной оплаты банком. Срок резерва до " + stamp(c.ExpiresAt) + "."
 	}
 	p := contractPaper{
 		Title: fmt.Sprintf("%s № %d", title, c.Number),

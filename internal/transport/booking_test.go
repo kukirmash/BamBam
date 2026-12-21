@@ -111,14 +111,13 @@ func TestBookingHTTP(t *testing.T) {
 		if revised.Passenger.FirstName != "Николай" || revised.Version != 2 || !revised.ExpiresAt.Equal(c.ExpiresAt) {
 			t.Fatal(revised)
 		}
-		call(owner, "POST", cp+"/sign", `{"version":1}`, 409)
-		call(owner, "POST", cp+"/sign", `{"version":2}`, 200)
-		call(owner, "GET", cp+"/invoice", "", 200)
-		call(owner, "POST", cp+"/payments", `{"amount":1}`, 409)
+		call(owner, "POST", cp+"/payments", `{"version":1,"amount":150}`, 409)
+		call(owner, "POST", cp+"/payments", `{"version":2,"amount":1}`, 409)
 		for range 2 {
-			c = readContract(t, call(owner, "POST", cp+"/payments", `{"amount":150}`, 200))
+			c = readContract(t, call(owner, "POST", cp+"/payments", `{"version":2,"amount":150}`, 200))
 		}
-		if len(c.Payments) != 1 {
+		call(owner, "GET", cp+"/invoice", "", 200)
+		if c.SignedAt != nil || len(c.Payments) != 1 {
 			t.Fatal(c)
 		}
 		id := c.Payments[0].RequestID.String()

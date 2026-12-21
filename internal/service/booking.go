@@ -149,11 +149,9 @@ func (s *BookingService) Execute(ctx context.Context, u identity.User, n int64, 
 				profile.PassportSeries, profile.PassportNumber = series, number
 			}
 			return nil
-		case "sign":
-			return c.Sign(cmd.Version, now)
 		case "payments":
 			before := len(c.Payments)
-			if err := c.Pay(cmd.Amount, now); err != nil {
+			if err := c.Pay(cmd.Version, cmd.Amount, now); err != nil {
 				return err
 			}
 			if len(c.Payments) > before && !s.manualBank {

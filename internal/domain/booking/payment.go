@@ -86,16 +86,23 @@ func (c Contract) Pending() bool {
 
 // ------------------------------------------------------------------------------
 // Pay принимает только полную сумму и сохраняет незавершённую попытку при повторе.
-func (c *Contract) Pay(amount decimal.Decimal, now time.Time) error {
+func (c *Contract) Pay(version int, amount decimal.Decimal, now time.Time) error {
 	c.Expire(now)
-	if c.Status != Awaiting || c.CancellationReason != "" {
+	if (c.Status != Reserved && c.Status != Awaiting) || c.CancellationReason != "" {
 		return Conflict("оплата недоступна")
+	}
+	if version != c.Version {
+		return Conflict(fmt.Sprintf("актуальная версия договора — %d", c.Version))
 	}
 	if !validAmount(amount) || !amount.Equal(c.Amount) {
 		return Conflict("сумма счёта — " + c.Amount.StringFixed(2))
 	}
 	if c.Pending() {
 		return nil
+	}
+	if c.Status == Reserved {
+		c.Invoice = &Invoice{fmt.Sprintf("INV-%d", c.Number), c.Number, now, c.Amount}
+		c.Status = Awaiting
 	}
 	c.Payments = append(c.Payments, Payment{Operation: startOperation(amount, now), Refunds: []Refund{}})
 	return nil
@@ -170,6 +177,11 @@ func (c *Contract) ApplyResult(id uuid.UUID, res Result, duplicateCode bool, now
 			return err
 		}
 		if p.Status == Confirmed && p.Receipt == nil {
+			// Сохраняем дату у договоров, подписанных по прежним правилам.
+			if c.SignedAt == nil {
+				signed := *p.ConfirmedAt
+				c.SignedAt = &signed
+			}
 			p.Receipt = &Receipt{fmt.Sprintf("REC-%d", c.Number), *p.ConfirmedAt, p.BankCode, p.Amount}
 			if c.CancellationReason == "" {
 				c.Status = Paid

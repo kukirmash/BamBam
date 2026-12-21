@@ -1,5 +1,11 @@
 export PROJECT_ROOT=$(shell pwd)
 
+# Docker выбирает контекст до того, как Compose загружает .env.
+ifneq ($(wildcard .env),)
+DOCKER_CONTEXT ?= $(shell sed -n 's/^DOCKER_CONTEXT=//p' .env)
+export DOCKER_CONTEXT
+endif
+
 .PHONY: docker-start docker-stop pg-up pg-down pg-clean
 .PHONY: migrate-create migrate-up migrate-down migrate-down-all migrate-version migrate-force
 
@@ -69,3 +75,46 @@ migrate-force:
 		echo 'Укажите номер версии, например make migrate-force version=1' >&2; exit 1;; \
 	esac; \
 	docker compose run --rm migrate force "$$MIGRATION_VERSION"
+
+.PHONY: backend-start backend-stop frontend-start frontend-stop start stop
+
+# Запуск и остановка приложения без изменения состояния PostgreSQL.
+start: backend-start frontend-start
+stop: frontend-stop backend-stop
+
+backend-start: port = 8080
+backend-start: prepare = go build -o out/api ./cmd/api
+backend-start: command = "$(CURDIR)/out/api"
+frontend-start: port = 5173
+frontend-start: prepare = test -x frontend/node_modules/.bin/vite || npm --prefix frontend ci
+frontend-start: environment = --setenv="API_TARGET=$$API_TARGET"
+frontend-start: command = npm --prefix frontend run dev -- --host 127.0.0.1 --strictPort
+
+# systemd управляет всей группой процессов, включая дочерние процессы npm.
+backend-start frontend-start: %-start:
+	@set -e; \
+	unit=bambam-$*; \
+	if systemctl --user is-active --quiet "$$unit"; then \
+		echo "$$unit уже запущен"; exit 0; \
+	fi; \
+	port_open() { bash -c 'exec 3<>/dev/tcp/127.0.0.1/$(port)' 2>/dev/null; }; \
+	if port_open; then echo 'Порт $(port) занят' >&2; exit 1; fi; \
+	$(prepare); \
+	since=$$(date +%s); \
+	systemd-run --user --same-dir --collect --service-type=exec --unit="$$unit" \
+		--setenv=PATH $(environment) $(command); \
+	for attempt in $$(seq 1 50); do \
+		systemctl --user is-active --quiet "$$unit" || break; \
+		if port_open; then echo "$$unit доступен на 127.0.0.1:$(port)"; exit 0; fi; \
+		sleep 0.2; \
+	done; \
+	echo "$$unit не открыл порт $(port)" >&2; \
+	systemctl --user stop "$$unit" 2>/dev/null || true; \
+	journalctl --user -u "$$unit" --since="@$$since" -n 10 --no-pager; exit 1
+
+backend-stop frontend-stop: %-stop:
+	@if systemctl --user is-active --quiet bambam-$*; then \
+		systemctl --user stop bambam-$*; \
+	else \
+		echo 'bambam-$* уже остановлен'; \
+	fi

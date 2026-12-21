@@ -104,11 +104,13 @@ func TestOperations(t *testing.T) {
 	call(f.admin, "PATCH", tp, `{"guideId":"`+f.otherID.String()+`"}`, 409)
 	call(client, "PATCH", cp, `{"version":1,"firstName":"Нина","passportSeries":"2222","passportNumber":"123456"}`, 200)
 	call(client, "PATCH", cp, `{"version":1,"phone":"+79000000110"}`, 409)
-	call(client, "POST", cp+"/sign", `{"version":2}`, 200)
+	c = readContract(t, call(client, "POST", cp+"/payments", `{"version":2,"amount":150,"mockResult":"declined"}`, 200))
+	if c.SignedAt != nil || c.Invoice == nil {
+		t.Fatal(c)
+	}
 	call(client, "PATCH", cp, `{"version":2,"firstName":"Нина"}`, 409)
-	call(client, "POST", cp+"/payments", `{"amount":150,"mockResult":"declined"}`, 200)
-	c = readContract(t, call(client, "POST", cp+"/payments", `{"amount":150}`, 200))
-	if c.Status != booking.Paid || c.Ticket == nil || !strings.Contains(c.Ticket.Name, "Нина") {
+	c = readContract(t, call(client, "POST", cp+"/payments", `{"version":2,"amount":150}`, 200))
+	if c.SignedAt == nil || c.Status != booking.Paid || c.Ticket == nil || !strings.Contains(c.Ticket.Name, "Нина") {
 		t.Fatal(c)
 	}
 	_, other := reviewClient(t, f, "+79000000901")
@@ -132,8 +134,7 @@ func TestOperations(t *testing.T) {
 		t.Fatal(data)
 	}
 	secondPath := fmt.Sprintf("/contracts/%d", second.Number)
-	call(other, "POST", secondPath+"/sign", `{"version":1}`, 200)
-	call(other, "POST", secondPath+"/payments", `{"amount":150}`, 200)
+	call(other, "POST", secondPath+"/payments", `{"version":1,"amount":150}`, 200)
 	cancelled := readContract(t, call(other, "POST", secondPath+"/cancel", `{"reason":"Перенос"}`, 200))
 	if len(cancelled.Payments[0].Refunds) != 1 || cancelled.Payments[0].Refunds[0].Status != booking.Confirmed {
 		t.Fatal("refund")

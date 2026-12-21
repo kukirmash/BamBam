@@ -1,0 +1,21 @@
+# Для Linux, когда VPN перехватывает трафик к подсетям Docker.
+services:
+  postgres:
+    network_mode: host
+    ports: !reset []
+    command: ["postgres", "-c", "listen_addresses=127.0.0.1", "-p", "${POSTGRES_PORT:?}", "-c", "hba_file=/etc/bambam-pg_hba.conf"]
+    configs:
+      - source: pg_hba
+        target: /etc/bambam-pg_hba.conf
+    environment:
+      PGPORT: ${POSTGRES_PORT:?}
+
+  migrate:
+    network_mode: host
+    entrypoint: ["migrate", "-path", "/migrations", "-database", "postgres://127.0.0.1:${POSTGRES_PORT:?}?sslmode=disable"]
+
+configs:
+  pg_hba:
+    content: |
+      local all all trust
+      host all all 127.0.0.1/32 scram-sha-256

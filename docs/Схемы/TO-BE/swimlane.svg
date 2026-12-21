@@ -9,7 +9,7 @@
 <polyline points="271,705 271,1035" stroke-width="1"/>
 <text x="156.0" y="878.2800000000008" font-family="Arial, Liberation Sans, sans-serif" font-size="24" stroke="none" fill="#1e1e1e" text-anchor="middle">Банк-эквайер</text>
 <rect x="332.5" y="138" width="265" height="124" rx="0"/>
-<text x="465.0" y="208.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Выбрать счёт</text>
+<text x="465.0" y="208.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Проверить проект</text>
 <text x="465.0" y="231.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">и нажать «Оплатить»</text>
 <rect x="332.5" y="473" width="265" height="124" rx="0"/>
 <text x="465.0" y="543.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Проверить договор,</text>
@@ -27,7 +27,7 @@
 <polyline points="1328,505 1328,565" stroke-width="1"/>
 <text x="1353.6666666666665" y="544.6599999999996" font-family="Arial, Liberation Sans, sans-serif" font-size="28" stroke="none" fill="#1e1e1e" text-anchor="middle">X</text>
 <rect x="1597.5" y="473" width="265" height="124" rx="0"/>
-<text x="1730.0" y="543.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Учесть оплату</text>
+<text x="1730.0" y="543.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Подписать договор</text>
 <text x="1730.0" y="566.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">и выдать документы</text>
 <rect x="1597.5" y="138" width="265" height="124" rx="0"/>
 <text x="1730.0" y="208.4" font-family="Arial, Liberation Sans, sans-serif" font-size="20" stroke="none" fill="#1e1e1e" text-anchor="middle">Получить квитанцию</text>
