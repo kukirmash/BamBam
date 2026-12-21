@@ -50,13 +50,7 @@ export function EditProfile({ close }) {
             <p>Данные подставляются в новые договоры. Для замены паспорта введите серию и номер.</p>
             <Field label="Фамилия, имя и отчество (при наличии)" name="name" value={fullName(user)} />
             <Field label="Дата рождения" name="birthDate" type="date" value={user.birthDate.slice(0, 10)} />
-            <Field
-              label="Паспорт · серия и номер"
-              name="passport"
-              optional
-              pattern="[0-9]{4} ?[0-9]{6}"
-              placeholder="•••• ••••••"
-            />
+            <Field label="Паспорт · серия и номер" name="passport" optional />
           </>
         )}
         <Field label="Телефон" name="phone" type="tel" value={user.phone} />

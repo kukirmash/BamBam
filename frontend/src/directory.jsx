@@ -21,7 +21,8 @@ import {
   roles,
 } from './ui'
 import { Cover, Format } from './catalog'
-import { History, Personal } from './contracts'
+import { Personal } from './contracts'
+import { History } from './history'
 import { localPhoto } from './photos'
 import { captions } from './art'
 function Location({ item }) {

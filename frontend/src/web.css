@@ -651,3 +651,39 @@ button.destructive:hover:not(:disabled) {
     flex-shrink: 0;
   }
 }
+
+.changeHistory {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.changeHistory .historyEntry {
+  padding: 12px 0;
+}
+.historyEntry small {
+  display: block;
+  margin-top: 4px;
+  font-weight: 400;
+  color: var(--sub);
+}
+.historyEntry dl {
+  margin: 10px 0 0;
+  padding: 12px;
+  background: #f6f8fc;
+  border-radius: 10px;
+}
+.historyEntry dl > div + div {
+  margin-top: 10px;
+}
+.historyEntry dt {
+  color: var(--sub);
+  font-size: 13px;
+}
+.historyEntry dd {
+  margin: 2px 0 0;
+}
+.historyEntry dd span {
+  color: var(--sub);
+}
+.historyEntry strong {
+  font-weight: 500;
+}

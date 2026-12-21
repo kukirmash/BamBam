@@ -1,3 +1,4 @@
+import { History } from './history'
 import { ContractPaper, DocumentActions } from './contract-paper'
 import { Cover, Format } from './catalog'
 import { useTrips } from './trips'
@@ -36,31 +37,9 @@ export function Personal({ p }) {
       </div>
       <Field name="middleName" label="Отчество" optional value={p.middleName} />
       <Field name="birthDate" type="date" label="Дата рождения" value={p.birthDate?.slice(0, 10)} />
-      <Field name="phone" label="Телефон" value={p.phone} pattern="[+]7[0-9]{10}" />
+      <Field name="phone" label="Телефон" value={p.phone} />
       <Field name="email" label="Электронная почта" type="email" optional value={p.email} />
     </>
-  )
-}
-export function History({ filter }) {
-  const [show, set] = useState(false),
-    q = useList(show ? '/history?' + new URLSearchParams(filter) : null)
-  return (
-    <details onToggle={(e) => set(e.currentTarget.open)}>
-      <summary>История изменений</summary>
-      <State q={q} empty={!q.rows.length && 'Нет изменений'} />
-      {q.rows.map((h) => (
-        <details key={h.id}>
-          <summary>
-            {stamp(h.occurredAt)} · {h.kind}
-          </summary>
-          <small>Автор {h.actor}</small>
-          <p>До изменения</p>
-          <pre>{JSON.stringify(h.previous, null, 2)}</pre>
-          <p>После изменения</p>
-          <pre>{JSON.stringify(h.currentState, null, 2)}</pre>
-        </details>
-      ))}
-    </details>
   )
 }
 function Operation({ op, refund }) {
@@ -236,8 +215,8 @@ function Contract({ number, checkout, trips }) {
                       <Personal p={{ ...user, ...p }} />
                       <small>Если паспорт изменился, заполните оба поля. Срок резерва не изменится.</small>
                       <div className="row">
-                        <Field name="passportSeries" optional label="Серия" pattern="[0-9]{4}" />
-                        <Field name="passportNumber" optional label="Номер" pattern="[0-9]{6}" />
+                        <Field name="passportSeries" optional label="Серия" />
+                        <Field name="passportNumber" optional label="Номер" />
                       </div>
                     </Form>
                   )}

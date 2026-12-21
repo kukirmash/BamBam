@@ -1,3 +1,4 @@
+import { maskProps } from './masks'
 import React, { useEffect, useRef, useState, createContext, useContext } from 'react'
 import { paths } from './art'
 import { api, useData, useSave } from './api'
@@ -122,7 +123,7 @@ export function Field({ label, name, type = 'text', value, optional, children, .
       ) : type === 'textarea' ? (
         <textarea {...props} />
       ) : (
-        <input type={type} {...props} />
+        <input type={type} {...props} {...maskProps(name, value)} />
       )}
     </label>
   )
@@ -136,7 +137,7 @@ export function Form({ save, done, label = 'Сохранить', submitClass = '
         e.preventDefault()
         if (m.isPending) return
         const data = Object.fromEntries(new FormData(e.currentTarget))
-        if (data.phone) data.phone = normalizePhone(data.phone)
+        if (data.phone) data.phone = data.phone.replace(/[^+0-9]/g, '')
         m.mutate(data)
       }}
     >
@@ -255,49 +256,18 @@ export function AccountFields({ staff = false }) {
         </>
       ) : (
         <div className="row">
-          <Field
-            name="passportSeries"
-            label="Серия паспорта"
-            inputMode="numeric"
-            pattern="[0-9]{4}"
-            placeholder="0000"
-          />
-          <Field
-            label="Номер паспорта"
-            name="passportNumber"
-            inputMode="numeric"
-            pattern="[0-9]{6}"
-            placeholder="000000"
-          />
+          <Field name="passportSeries" label="Серия паспорта" />
+          <Field name="passportNumber" label="Номер паспорта" />
         </div>
       )}
     </>
   )
 }
-function normalizePhone(value) {
-  const digits = value.replace(/[\s()–-]/g, '')
-  if (/^\d{10}$/.test(digits)) return '+7' + digits
-  return digits.replace(/^[78](?=\d{10}$)/, '+7')
-}
 export function Credentials({ create }) {
   const [visible, show] = useState(false)
   return (
     <>
-      <Field
-        label="Телефон"
-        name="phone"
-        type="tel"
-        autoComplete="username"
-        placeholder="+79001234567"
-        onInput={(e) => {
-          const field = e.currentTarget
-          field.setCustomValidity(
-            /^[+]7[0-9]{10}$/.test(normalizePhone(field.value))
-              ? ''
-              : 'Введите 10 цифр номера с кодом +7 или 8.',
-          )
-        }}
-      />
+      <Field label="Телефон" name="phone" autoComplete="username" />
       <div className="passwordField">
         <Field
           label="Пароль"

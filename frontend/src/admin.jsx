@@ -22,7 +22,7 @@ import {
   useApp,
 } from './ui'
 import { Cover, Format } from './catalog'
-import { History } from './contracts'
+import { History } from './history'
 
 export const Directory = React.lazy(() => import('./directory').then((m) => ({ default: m.Directory })))
 export { Reports } from './reports'
@@ -108,7 +108,7 @@ function Plan({ t, routes, staff, close }) {
         <Field name="startsAt" label="Начало, МСК" type="datetime-local" value={local(t.startsAt)} />
         <Field name="endsAt" label="Окончание, МСК" type="datetime-local" value={local(t.endsAt)} />
       </div>
-      <div className="row">
+      <div className="row planPrice">
         <Field name="price" label="Цена, ₽" type="number" step=".01" min=".01" value={t.price} />
         <Field name="seatLimit" label="Лимит мест" type="number" min="1" value={t.seatLimit} />
       </div>
@@ -158,16 +158,16 @@ export function AdminActions({ t, data, contracts }) {
       <History filter={{ tourId: t.id }} />
       <div className="tripControls">
         {t.status === 'Запланирована' && (
-          <>
-            <button className="secondary" onClick={() => set('edit')}>
-              Замена ресурсов
-            </button>
-            <button className="danger" onClick={() => set('cancel')}>
-              Отменить выезд
-            </button>
-          </>
+          <button className="secondary" onClick={() => set('edit')}>
+            Замена ресурсов
+          </button>
         )}
         <button onClick={() => go('incidents', { tourId: t.id })}>Происшествия</button>
+        {t.status === 'Запланирована' && (
+          <button className="danger" onClick={() => set('cancel')}>
+            Отменить выезд
+          </button>
+        )}
         <Action path={path} method="DELETE" ask="Архивировать выезд?" done={back}>
           Архивировать
         </Action>
